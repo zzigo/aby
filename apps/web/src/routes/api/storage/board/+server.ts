@@ -48,7 +48,8 @@ export const GET: RequestHandler = (event) => api('storage.board', async () => {
     )).size;
     const operation = latest.get(`audio:${first.albumId ? 'album' : 'work'}:${id}`) ?? null;
     const migrationState = first.asset.objectKey.startsWith(config.storagePrefix) ? 'canonical' : 'pending-migration';
-    const health = migrationState === 'canonical' ? (healthByAssetId.get(first.asset.id) ?? 'unknown') : 'unknown';
+    const rawHealth = migrationState === 'canonical' ? healthByAssetId.get(first.asset.id) : undefined;
+    const health = rawHealth === 'ok' || rawHealth === 'missing' ? rawHealth : 'unknown';
     const visibleAnomalies = migrationState === 'pending-migration'
       ? anomalies.filter((anomaly) => anomaly !== 'path differs from current metadata')
       : anomalies;
