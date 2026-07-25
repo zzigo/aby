@@ -9,7 +9,7 @@
 
 {#if !page.url.pathname.startsWith('/share/')}
   <header class="site-header">
-    <a class="wordmark" href={resolve('/player')} aria-label="Aby home">Aby</a>
+    <a class="wordmark" href={resolve('/player')} aria-label="Aby home"><span class="brand-mark" aria-hidden="true">𓏌</span>Aby</a>
     <span>Temporal media intelligence</span>
     <nav aria-label="Primary navigation">
       <a class:active={page.url.pathname.startsWith('/player')} href={resolve('/player')}>Listen</a>
