@@ -450,6 +450,7 @@
   }
 
   function editAlbumById(albumId: string) {
+    autoOpenRelink = false;
     openActionsId = null;
     suppressClickId = '';
     const completeAlbum = items.filter((item) => item.albumId === albumId);
