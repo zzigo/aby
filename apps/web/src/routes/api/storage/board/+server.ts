@@ -3,18 +3,25 @@ import { api, ownerFor } from '$lib/server/errors';
 import { getAvRepository } from '$lib/server/av-repository';
 import { getRepository } from '$lib/server/repository';
 import { getMediaRelocationRepository } from '$lib/server/media-relocation-repository';
+import { getHealthScanRepository } from '$lib/server/health-scan-repository';
 import { audioDestinationPrefix, audioPathAnomalies, composerSurnameSlug, currentAudioPrefix } from '$lib/server/media-path';
 import { proposeAvDestination } from '$lib/server/av-tree';
+import { readConfig } from '$lib/server/config';
 import type { CatalogItem } from '@zztt/aby-domain';
 import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = (event) => api('storage.board', async () => {
   const ownerId = ownerFor(event);
-  const [catalog, videos, operations] = await Promise.all([
+  const config = readConfig();
+  const [catalog, videos, operations, latestScan] = await Promise.all([
     getRepository().listCatalog(ownerId),
     getAvRepository().listItems(ownerId),
-    getMediaRelocationRepository().list(ownerId)
+    getMediaRelocationRepository().list(ownerId),
+    getHealthScanRepository().getLatest(ownerId).catch(() => null)
   ]);
+  const healthByAssetId = new Map(
+    (latestScan?.state === 'completed' ? latestScan.results : []).map((result) => [result.assetId, result.status])
+  );
   const latest = new Map<string, (typeof operations)[number]>();
   for (const operation of operations) {
     const key = `${operation.mediaKind}:${operation.entityType}:${operation.entityId}`;
@@ -40,14 +47,20 @@ export const GET: RequestHandler = (event) => api('storage.board', async () => {
       (item.asset.canonicalMetadata.bookletPages ?? []).map((page) => page.objectKey)
     )).size;
     const operation = latest.get(`audio:${first.albumId ? 'album' : 'work'}:${id}`) ?? null;
+    const migrationState = first.asset.objectKey.startsWith(config.storagePrefix) ? 'canonical' : 'pending-migration';
+    const health = migrationState === 'canonical' ? (healthByAssetId.get(first.asset.id) ?? 'unknown') : 'unknown';
+    const visibleAnomalies = migrationState === 'pending-migration'
+      ? anomalies.filter((anomaly) => anomaly !== 'path differs from current metadata')
+      : anomalies;
     return {
       mediaKind: 'audio', entityType: first.albumId ? 'album' : 'work', entityId: id,
       title: first.albumTitle || first.workTitle, setTitle: metadata.albumSet?.title,
       collectionCode, entitySlug, container, sourcePrefix: currentAudioPrefix(first.asset.objectKey),
       destinationPrefix: operation?.destinationPrefix ?? destinationPrefix, fileCount: items.length + bookletCount,
       sizeBytes: items.reduce((total, item) => total + (item.asset.technicalMetadata.sizeBytes ?? 0), 0),
-      anomalies: [...new Set(anomalies)],
+      anomalies: [...new Set(visibleAnomalies)],
       coverUrl: first.coverUrl,
+      migrationState, health,
       operation
     };
   });
