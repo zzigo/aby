@@ -50,6 +50,31 @@ export function assertScoreObjectKey(value: string): string {
   return key;
 }
 
+export function assertBrowsablePrefix(value: string): string {
+  const config = readConfig();
+  const key = normalizeObjectKey(value);
+  const withinBoundary = key.startsWith('ref/') || key.startsWith('mov/') || key.startsWith(config.storagePrefix);
+  if (!key || key.split('/').some((part) => !part || part === '.' || part === '..') || !withinBoundary) {
+    throw new AbyError('invalid_browse_prefix', 'Prefix must stay within ref/, mov/, or aby/', 400);
+  }
+  return key;
+}
+
+export async function listWasabiObjectsUnderPrefix(prefix: string): Promise<Array<{ key: string; sizeBytes: number }>> {
+  const key = assertBrowsablePrefix(prefix);
+  const config = readConfig();
+  const bucket = config.WASABI_BUCKET!;
+  const physicalPrefix = toWasabiKey(key.endsWith('/') ? key : `${key}/`, config.wasabiRootPrefix);
+  const response = await wasabiClient().send(new ListObjectsV2Command({ Bucket: bucket, Prefix: physicalPrefix }));
+  const root = config.wasabiRootPrefix ? normalizeObjectKey(config.wasabiRootPrefix).replace(/\/+$/, '') + '/' : '';
+  return (response.Contents ?? [])
+    .filter((object) => object.Key && !object.Key.endsWith('/'))
+    .map((object) => ({
+      key: root && object.Key!.startsWith(root) ? object.Key!.slice(root.length) : object.Key!,
+      sizeBytes: object.Size ?? 0
+    }));
+}
+
 export function toWasabiKey(logicalObjectKey: string, rootPrefix = ''): string {
   const key = normalizeObjectKey(logicalObjectKey);
   const root = rootPrefix ? normalizeObjectKey(rootPrefix).replace(/\/+$/, '') + '/' : '';
