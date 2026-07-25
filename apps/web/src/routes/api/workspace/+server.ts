@@ -18,13 +18,17 @@ export const GET: RequestHandler = (event) => api('workspace.list', async () => 
       destination: item.asset.objectKey, sizeBytes: item.asset.technicalMetadata.sizeBytes ?? 0,
       durationMs: item.asset.technicalMetadata.durationMs, tags: item.asset.canonicalMetadata.tags ?? [],
       externalIds: Object.fromEntries((item.asset.canonicalMetadata.identificationCandidates ?? []).map((candidate) => [candidate.authority, candidate.externalId])),
-      createdAt: item.asset.createdAt
+      createdAt: item.asset.createdAt,
+      albumGroupKey: item.albumId ?? `work:${item.asset.workId}`,
+      albumGroupLabel: item.albumTitle ?? item.workTitle
     })),
     ...catalog.flatMap((item) => item.segments.map((segment) => ({
       id: segment.id, type: 'capture-fragment', media: item.asset.technicalMetadata.videoCodec ? 'video' : 'audio',
       title: segment.label ?? `${item.recordingTitle} fragment`, work: item.workTitle, creator: item.creator ?? '',
       year: item.releaseDate?.slice(0, 4) ?? '', state: 'accepted', source: item.asset.objectKey, destination: '',
-      sizeBytes: 0, durationMs: segment.endTimeMs - segment.startTimeMs, tags: [], externalIds: {}, createdAt: item.asset.createdAt
+      sizeBytes: 0, durationMs: segment.endTimeMs - segment.startTimeMs, tags: [], externalIds: {}, createdAt: item.asset.createdAt,
+      albumGroupKey: item.albumId ?? `work:${item.asset.workId}`,
+      albumGroupLabel: item.albumTitle ?? item.workTitle
     }))),
     ...avItems.map((item) => {
       const operation = operationByItem.get(item.id);
@@ -34,13 +38,15 @@ export const GET: RequestHandler = (event) => api('workspace.list', async () => 
         source: item.sourceObjectKey, destination: item.destinationObjectKey, sizeBytes: item.technicalMetadata.sizeBytes,
         durationMs: item.technicalMetadata.durationMs ?? 0, tags: [...item.tags,item.kind,item.treeStrategy,item.treeValue],
         externalIds: item.externalIds, createdAt: item.createdAt,
-        operation: operation ? { id: operation.id, state: operation.state, transferredBytes: operation.transferredBytes, speedBytesPerSecond: operation.speedBytesPerSecond, etaSeconds: operation.etaSeconds, beaconAt: operation.beaconAt } : null
+        operation: operation ? { id: operation.id, state: operation.state, transferredBytes: operation.transferredBytes, speedBytesPerSecond: operation.speedBytesPerSecond, etaSeconds: operation.etaSeconds, beaconAt: operation.beaconAt } : null,
+        albumGroupKey: `av:${item.id}`, albumGroupLabel: item.title
       };
     }),
     ...captures.map((capture) => ({
       id: capture.id, type: 'capture-fragment', media: capture.mediaKind, title: capture.label ?? 'Untitled capture', work: '', creator: '', year: '',
       state: 'shared', source: capture.assetId ?? capture.avItemId ?? '', destination: capture.shareUrl,
-      sizeBytes: 0, durationMs: capture.endTimeMs - capture.startTimeMs, tags: [], externalIds: {}, createdAt: capture.createdAt
+      sizeBytes: 0, durationMs: capture.endTimeMs - capture.startTimeMs, tags: [], externalIds: {}, createdAt: capture.createdAt,
+      albumGroupKey: `capture:${capture.id}`, albumGroupLabel: capture.label ?? 'Untitled capture'
     }))
   ];
   return { rows, columns: ['type','media','title','work','creator','year','state','source','destination','sizeBytes','durationMs','tags','externalIds','createdAt','operation'] };
