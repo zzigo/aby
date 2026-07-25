@@ -381,6 +381,7 @@
         ...(role.tracks?.trim() ? { tracks: role.tracks.trim() } : { tracks: undefined })
       })),
       notes: notes || null,
+      ...(collectionCode.trim() ? { collectionCode: collectionCode.trim() } : {}),
       albumSet: setTitle.trim() && setPosition.trim() ? {
         title: setTitle.trim(),
         position: setPosition.trim(),
