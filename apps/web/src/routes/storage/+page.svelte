@@ -208,7 +208,7 @@
     load();
     void startHealthScan();
     poll=setInterval(()=>{ if (operations.some((operation)=>['copying','verifying','retiring'].includes(operation.state))) load(true); },2000);
-    return ()=>{ if(poll) clearInterval(poll); };
+    return ()=>{ if(poll) clearInterval(poll); if(healthPoll) clearInterval(healthPoll); };
   });
 </script>
 
