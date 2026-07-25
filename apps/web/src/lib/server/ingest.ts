@@ -132,7 +132,7 @@ export async function inspectWasabiSource(
   }
 
   // Detect if there's a companion CUE sheet in the directory
-  let cueKey = siblingKeys.find(key => extname(key).toLowerCase() === '.cue');
+  let cueKey = input.preferLooseFiles ? undefined : siblingKeys.find(key => extname(key).toLowerCase() === '.cue');
   let activeSourceObjectKey = sourceObjectKey;
   if (cueKey && extname(sourceObjectKey).toLowerCase() !== '.cue') {
     console.log(`[CUE] Companion CUE sheet detected at ${cueKey}. Swapping to parse CUE.`);

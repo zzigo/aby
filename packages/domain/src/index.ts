@@ -275,7 +275,8 @@ export const SourceIngestPreviewRequestSchema = z.object({
   creatorDisplay: z.string().trim().min(1).max(500),
   workTitle: z.string().trim().min(1).max(500),
   recordingTitle: z.string().trim().min(1).max(500).optional(),
-  analyze: z.boolean().default(false)
+  analyze: z.boolean().default(false),
+  preferLooseFiles: z.boolean().default(false)
 });
 export type SourceIngestPreviewRequest = z.infer<typeof SourceIngestPreviewRequestSchema>;
 

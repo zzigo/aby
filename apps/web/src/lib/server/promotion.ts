@@ -12,6 +12,7 @@ import {
   copyWasabiSourceToCanonical,
   deleteWasabiCanonicalObject,
   downloadWasabiObject,
+  downloadWasabiSourceObject,
   headWasabiSourceObject,
   uploadWasabiArtifact
 } from './storage';
@@ -61,7 +62,7 @@ export async function promoteIngestCandidate(ownerId: string, previewId: string,
             throw new AbyError('source_changed', `Parent audio file size changed or missing for ${track.objectKey}`, 409);
           }
           localParentPath = join(directory, `parent-${randomUUID()}${extname(track.objectKey).toLowerCase()}`);
-          await downloadWasabiObject(track.objectKey, localParentPath);
+          await downloadWasabiSourceObject(track.objectKey, localParentPath);
           localParentFiles.set(track.objectKey, localParentPath);
         }
 

@@ -45,6 +45,7 @@
   let destinationFolder = $state('');
   let isDestFolderCustomized = $state(false);
   let directoryPattern = $state('aby/audio/{collection}/{author}/{album}');
+  let preferLooseFiles = $state(false);
   let status = $state('Ready for one bounded inspection.');
   let busy = $state(false);
   let autoSeparation = $state(true);
@@ -63,6 +64,7 @@
     const userId = data.user?.id ?? 'anonymous';
     autoSeparation = localStorage.getItem(`aby.config.auto-separation:${userId}`) !== 'false';
     directoryPattern = localStorage.getItem('aby.config.directory-pattern') || 'aby/audio/{collection}/{author}/{album}';
+    preferLooseFiles = localStorage.getItem('aby.config.prefer-loose-files') === 'true';
     if (data.user) {
       try {
         const response = await fetch('/api/settings');
@@ -167,6 +169,11 @@
     autoSeparation = !autoSeparation;
     const userId = data.user?.id ?? 'anonymous';
     localStorage.setItem(`aby.config.auto-separation:${userId}`, String(autoSeparation));
+  }
+
+  function togglePreferLooseFiles() {
+    preferLooseFiles = !preferLooseFiles;
+    localStorage.setItem('aby.config.prefer-loose-files', String(preferLooseFiles));
   }
 
   async function saveSetup() {
@@ -278,9 +285,10 @@
         creatorDisplay: selectedSource.creatorDisplay,
         workTitle: selectedSource.workTitle,
         recordingTitle: selectedSource.recordingTitle,
-        analyze: false
+        analyze: false,
+        preferLooseFiles
       });
-      
+
       applyPreview(result.preview);
       status = `Inspected: ${result.preview.objectKey}. Real candidate ready.`;
     } catch (error) {
@@ -356,7 +364,8 @@
         creatorDisplay: selectedSource.creatorDisplay,
         workTitle: selectedSource.workTitle,
         recordingTitle: selectedSource.recordingTitle,
-        analyze: false
+        analyze: false,
+        preferLooseFiles
       });
       applyPreview(result.preview);
       status = `Inspected: ${result.preview.objectKey}. Real candidate ready.`;
@@ -412,7 +421,8 @@
         creatorDisplay: selectedDiscogsFolder.creatorDisplay,
         workTitle: selectedDiscogsFolder.workTitle,
         recordingTitle: selectedDiscogsFolder.recordingTitle,
-        analyze: false
+        analyze: false,
+        preferLooseFiles
       });
       applyPreview(result.preview);
       status = `Discogs ${result.discogs.id} + ${selectedDiscogsFolder.trackCount ?? 1} Wasabi tracks ready for editable review.`;
@@ -498,6 +508,11 @@
           <button class="secondary signal-outline" onclick={surpriseMe} disabled={busy} style="flex: 1;">SURPRISE ME · AUDIO</button>
           <button class="secondary" onclick={toggleSurf} disabled={busy} style="flex: 1;">Surf sources</button>
         </div>
+
+        <label style="display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 12px;">
+          <input type="checkbox" checked={preferLooseFiles} onchange={togglePreferLooseFiles} />
+          Prefer loose track files over a companion CUE sheet
+        </label>
 
         <div class="discogs-folder-adopt">
           <header>
