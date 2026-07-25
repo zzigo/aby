@@ -160,6 +160,7 @@
                   <small>{card.fileCount} tracks · {formatBytes(card.sizeBytes)}</small>
                   {#if card.operation && ['copying', 'verifying', 'retiring'].includes(card.operation.state)}
                     <small class="moving">MOVING… {progress(card.operation)}%</small>
+                    <span class="move-progress"><i style={`width:${progress(card.operation)}%`}></i></span>
                   {/if}
                 </span>
               </div>
@@ -202,6 +203,8 @@
   .meta strong{font-size:10px;font-weight:500;color:#f2f3ef;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .meta small{color:var(--muted);font:8px ui-monospace,monospace}
   .meta small.moving{color:var(--signal)}
+  .move-progress{display:block;margin-top:2px;height:3px;background:#242620;overflow:hidden}
+  .move-progress i{display:block;height:100%;background:var(--signal);transition:width .4s ease}
   .new-lane{flex:0 0 180px;align-items:flex-start;justify-content:flex-start;border-style:dashed;background:transparent}
   .new-lane button{width:100%;height:40px;margin:10px;border:1px dashed var(--line);background:transparent;color:var(--muted);font:10px ui-monospace,monospace}
   .new-lane input{margin:10px;width:calc(100% - 20px);height:32px;border:1px solid var(--signal);background:#20231d;color:#f2f3ef;padding:0 10px;font:10px ui-monospace,monospace}
