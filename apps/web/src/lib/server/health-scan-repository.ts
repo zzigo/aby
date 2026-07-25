@@ -44,12 +44,20 @@ export class HealthScanRepository {
     this.#pool = new pg.Pool({ connectionString: databaseUrl, max: 5 });
   }
 
-  async create(ownerId: string, total: number): Promise<HealthScan> {
-    const result = await this.#pool.query(
-      `INSERT INTO aby.health_scans (id, owner_id, total) VALUES ($1, $2, $3) RETURNING *`,
-      [randomUUID(), ownerId, total]
-    );
-    return mapHealthScan(result.rows[0]);
+  async create(ownerId: string, total: number): Promise<{ scan: HealthScan; created: boolean }> {
+    try {
+      const result = await this.#pool.query(
+        `INSERT INTO aby.health_scans (id, owner_id, total) VALUES ($1, $2, $3) RETURNING *`,
+        [randomUUID(), ownerId, total]
+      );
+      return { scan: mapHealthScan(result.rows[0]), created: true };
+    } catch (error) {
+      if ((error as { code?: string }).code === '23505') {
+        const existing = await this.getLatest(ownerId);
+        if (existing) return { scan: existing, created: false };
+      }
+      throw error;
+    }
   }
 
   async get(ownerId: string, id: string): Promise<HealthScan | null> {

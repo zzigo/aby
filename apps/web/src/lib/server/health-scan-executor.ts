@@ -18,7 +18,8 @@ export async function startHealthScan(ownerId: string) {
     .map((item) => item.asset)
     .filter((asset) => asset.objectKey.startsWith(config.storagePrefix));
 
-  const scan = await repository.create(ownerId, canonicalAssets.length);
+  const { scan, created } = await repository.create(ownerId, canonicalAssets.length);
+  if (!created) return scan;
   running.add(scan.id);
 
   void (async () => {
