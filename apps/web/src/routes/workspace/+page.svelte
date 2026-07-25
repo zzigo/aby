@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { resolve } from '$app/paths';
+  import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 
   type WorkspaceRow = Record<string, any> & { id: string; type: string; media: string; title: string };
   const labels: Record<string,string> = { type:'TYPE',media:'MEDIA',title:'TITLE',work:'WORK',creator:'CREATOR',year:'YEAR',state:'STATE',source:'SOURCE',destination:'DESTINATION',sizeBytes:'SIZE',durationMs:'DURATION',tags:'TAGS',externalIds:'EXTERNAL IDS',createdAt:'CREATED',operation:'PROCESS' };
@@ -19,7 +20,7 @@
   let sortColumn = $state<string | null>(null);
   let sortDirection = $state<1 | -1>(1);
   let columnFilters = $state<Record<string, string>>({});
-  let expandedGroups = $state<Set<string>>(new Set());
+  let expandedGroups = new SvelteSet<string>();
 
   const filteredRows = $derived.by(() => {
     const needle = query.trim().toLocaleLowerCase();
@@ -44,7 +45,7 @@
     });
   });
   const groups = $derived.by(() => {
-    const map = new Map<string, { key: string; label: string; rows: WorkspaceRow[] }>();
+    const map = new SvelteMap<string, { key: string; label: string; rows: WorkspaceRow[] }>();
     for (const row of sortedRows) {
       const key = row.albumGroupKey ?? row.id;
       const entry = map.get(key);
@@ -62,9 +63,7 @@
     } else { sortColumn = column; sortDirection = 1; }
   }
   function toggleGroup(key: string) {
-    const next = new Set(expandedGroups);
-    if (next.has(key)) next.delete(key); else next.add(key);
-    expandedGroups = next;
+    if (expandedGroups.has(key)) expandedGroups.delete(key); else expandedGroups.add(key);
   }
   function toggleGroupSelection(group: { key: string; rows: WorkspaceRow[] }) {
     const groupIds = group.rows.map((row) => row.id);

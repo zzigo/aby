@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { ListObjectsV2Command } from '@aws-sdk/client-s3';
-import { basename, dirname } from 'node:path';
+import { basename } from 'node:path';
 import type { RequestHandler } from './$types';
 import { api, AbyError, jsonBody, ownerFor } from '$lib/server/errors';
 import { getRepository } from '$lib/server/repository';

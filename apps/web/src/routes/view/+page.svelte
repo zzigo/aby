@@ -20,7 +20,6 @@
 
   let sidebarOpen = $state(true);
   let consoleHeight = $state(220);
-  let isDraggingConsole = $state(false);
   type DebugLog = { time: string; text: string; type: 'info' | 'warn' | 'error' | 'success' };
   let debugLogs = $state<DebugLog[]>([]);
 
@@ -38,14 +37,12 @@
 
   function startConsoleResize(event: PointerEvent) {
     event.preventDefault();
-    isDraggingConsole = true;
     const initialY = event.clientY;
     const initialHeight = consoleHeight;
     const move = (next: PointerEvent) => {
       consoleHeight = Math.min(500, Math.max(100, initialHeight + (initialY - next.clientY)));
     };
     const stop = () => {
-      isDraggingConsole = false;
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', stop);
     };
@@ -413,7 +410,7 @@
                   {#if debugLogs.length===0}
                     <div class="log-row info"><span class="log-text">Console initialized. No events yet.</span></div>
                   {/if}
-                  {#each debugLogs as log}
+                  {#each debugLogs as log, index (index)}
                     <div class={`log-row ${log.type}`}>
                       <span class="log-time">[{log.time}]</span>
                       <span class="log-text">{log.text}</span>
@@ -423,7 +420,7 @@
                 {#if proposals.length}
                   <div class="console-proposals">
                     <strong>RECOMMENDED ACTIONS:</strong>
-                    {#each proposals as proposal}
+                    {#each proposals as proposal (proposal.label)}
                       <div class="proposal-item">
                         <p>{proposal.description}</p>
                         <button class="proposal-action" class:primary={proposal.primary} onclick={proposal.action}>{proposal.label}</button>

@@ -16,12 +16,6 @@ import { parseTrackFilename } from './track-title';
 import { repairLegacyDiacritics } from './text-repair';
 import { composerSurnameSlug } from './media-path';
 
-function pathSegment(value: string): string {
-  const segment = value.normalize('NFC').replace(/\p{Cc}/gu, '').replaceAll('/', '／').trim();
-  if (!segment || segment === '.' || segment === '..') throw new AbyError('invalid_catalog_path', 'Catalog path segments cannot be empty', 400);
-  return segment;
-}
-
 export { parseTrackFilename } from './track-title';
 
 export function albumSlug(value: string): string {
@@ -132,7 +126,7 @@ export async function inspectWasabiSource(
   }
 
   // Detect if there's a companion CUE sheet in the directory
-  let cueKey = input.preferLooseFiles ? undefined : siblingKeys.find(key => extname(key).toLowerCase() === '.cue');
+  const cueKey = input.preferLooseFiles ? undefined : siblingKeys.find(key => extname(key).toLowerCase() === '.cue');
   let activeSourceObjectKey = sourceObjectKey;
   if (cueKey && extname(sourceObjectKey).toLowerCase() !== '.cue') {
     console.log(`[CUE] Companion CUE sheet detected at ${cueKey}. Swapping to parse CUE.`);
