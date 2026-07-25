@@ -326,7 +326,7 @@
                                 <button class="sub-btn danger" onclick={()=>retire(card)}>RETIRE SOURCES</button>
                               {/if}
                               {#if card.operation.state === 'retirement_pending' || (card.operation.state === 'failed' && card.operation.transferredBytes > 0)}
-                                <button class="sub-btn" onclick={() => dismissOperation(card.operation.id)}>SOLVED</button>
+                                <button class="sub-btn" onclick={() => dismissOperation(card.operation!.id)}>SOLVED</button>
                               {/if}
                             </div>
                           {:else}
@@ -406,7 +406,7 @@
                             <button class="sub-btn danger" onclick={()=>retire(card)}>RETIRE SOURCES</button>
                           {/if}
                           {#if card.operation.state === 'retirement_pending' || (card.operation.state === 'failed' && card.operation.transferredBytes > 0)}
-                            <button class="sub-btn" onclick={() => dismissOperation(card.operation.id)}>SOLVED</button>
+                            <button class="sub-btn" onclick={() => dismissOperation(card.operation!.id)}>SOLVED</button>
                           {/if}
                         </div>
                       {:else}
