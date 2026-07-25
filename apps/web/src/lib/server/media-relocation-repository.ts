@@ -179,6 +179,14 @@ export class MediaRelocationRepository {
     return { deleted: result.rowCount ?? 0 };
   }
 
+  async deleteOne(ownerId: string, id: string): Promise<{ deleted: boolean }> {
+    const result = await this.#pool.query(
+      'DELETE FROM aby.media_relocation_operations WHERE id=$1 AND owner_id=$2',
+      [id, ownerId]
+    );
+    return { deleted: (result.rowCount ?? 0) > 0 };
+  }
+
   async update(ownerId: string, id: string, patch: OperationPatch): Promise<MediaRelocationOperation> {
     const current = await this.get(ownerId, id);
     if (!current) throw new AbyError('relocation_not_found', 'Storage relocation not found', 404);
