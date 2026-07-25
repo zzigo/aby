@@ -11,7 +11,9 @@
   type Card = {
     mediaKind:'audio'|'video'; entityType:string; entityId:string; title:string; setTitle?:string;
     collectionCode:string; entitySlug:string; container:string; sourcePrefix:string;
-    destinationPrefix:string; fileCount:number; sizeBytes:number; anomalies:string[]; operation:Operation|null;
+    destinationPrefix:string; fileCount:number; sizeBytes:number; anomalies:string[];
+    migrationState: 'canonical' | 'pending-migration'; health: 'ok' | 'missing' | 'unknown';
+    operation:Operation|null;
   };
 
   let cards = $state<Card[]>([]);
@@ -27,6 +29,11 @@
   let monitorOpen = $state(true);
   let batchBusy = $state(false);
   let poll: ReturnType<typeof setInterval> | undefined;
+  let healthScan = $state<{ id: string; state: string; total: number; checked: number } | null>(null);
+  let healthPoll: ReturnType<typeof setInterval> | undefined;
+  let siblingsFor = $state<string | null>(null);
+  let siblingsFiles = $state<Array<{ key: string; sizeBytes: number }>>([]);
+  let siblingsLoading = $state(false);
 
   const visible = $derived(cards.filter((card) =>
     (!anomaliesOnly || card.anomalies.length || card.operation) &&
@@ -89,13 +96,60 @@
     } finally { loading=false; }
   }
   async function refreshAndClear() {
-    message='Clearing untouched stopped plans and refreshing storage…';
+    message = 'Clearing untouched stopped plans…';
     try {
-      const result=await json('/api/storage/operations',{method:'DELETE'});
-      selected=null; await load(true);
-      message=`Refreshed. ${result.deleted} stopped plans cleared${result.preserved?`; ${result.preserved} partial failures preserved for review`:''}.`;
-    } catch(error) {
-      message=error instanceof Error?error.message:'Refresh failed';
+      const result = await json('/api/storage/operations', { method: 'DELETE' });
+      selected = null;
+      await load(true);
+      message = `Refreshed. ${result.deleted} stopped plans cleared${result.preserved ? `; ${result.preserved} partial failures preserved for review` : ''}.`;
+      await startHealthScan();
+    } catch (error) {
+      message = error instanceof Error ? error.message : 'Refresh failed';
+    }
+  }
+
+  async function startHealthScan() {
+    try {
+      const body = await json('/api/storage/health-scan', { method: 'POST' });
+      healthScan = body.scan;
+      if (!healthPoll) {
+        healthPoll = setInterval(async () => {
+          const latest = await json('/api/storage/health-scan/latest');
+          healthScan = latest.scan;
+          if (healthScan?.state !== 'running') {
+            clearInterval(healthPoll);
+            healthPoll = undefined;
+            await load(true);
+          }
+        }, 2000);
+      }
+    } catch (error) {
+      message = error instanceof Error ? error.message : 'Health scan failed to start';
+    }
+  }
+
+  async function dismissOperation(operationId: string) {
+    try {
+      await json(`/api/storage/operations/${operationId}`, { method: 'DELETE' });
+      await load(true);
+      message = 'Marked as solved.';
+    } catch (error) {
+      message = error instanceof Error ? error.message : 'Could not dismiss operation';
+    }
+  }
+
+  async function toggleSiblings(prefix: string) {
+    if (siblingsFor === prefix) { siblingsFor = null; return; }
+    siblingsFor = prefix;
+    siblingsLoading = true;
+    siblingsFiles = [];
+    try {
+      const body = await json(`/api/storage/siblings?prefix=${encodeURIComponent(prefix)}`);
+      siblingsFiles = body.files ?? [];
+    } catch (error) {
+      message = error instanceof Error ? error.message : 'Could not list Wasabi folder';
+    } finally {
+      siblingsLoading = false;
     }
   }
   async function plan(card:Card) {
@@ -152,6 +206,7 @@
 
   onMount(()=>{
     load();
+    void startHealthScan();
     poll=setInterval(()=>{ if (operations.some((operation)=>['copying','verifying','retiring'].includes(operation.state))) load(true); },2000);
     return ()=>{ if(poll) clearInterval(poll); };
   });
@@ -189,10 +244,10 @@
                 <thead>
                   <tr>
                     <th style="width: 25%;">TITLE / ANOMALIES</th>
-                    <th style="width: 30%;">DESTINATION PREFIX</th>
-                    <th style="width: 15%;">FROM</th>
+                    <th style="width: 25%;">SOURCE</th>
+                    <th style="width: 25%;">DESTINATION</th>
                     <th style="width: 10%;">INFO</th>
-                    <th style="width: 20%;">STATUS & ACTIONS</th>
+                    <th style="width: 15%;">STATUS & ACTIONS</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -206,6 +261,14 @@
                         <div class="title-cell">
                           <strong>{card.title}</strong>
                           {#if card.setTitle}<small class="set-name">SET: {card.setTitle}</small>{/if}
+                          {#if card.migrationState === 'pending-migration'}
+                            <span class="anomaly-badge pending">PENDING MIGRATION</span>
+                          {:else if card.health === 'missing'}
+                            <span class="anomaly-badge missing">MISSING IN WASABI</span>
+                            {#if card.entityType === 'album'}
+                              <a class="relink-link" href={`/player?relink=${card.entityId}`}>RELINK →</a>
+                            {/if}
+                          {/if}
                           {#if card.anomalies.length}
                             <div class="anomalies-list">
                               {#each card.anomalies as anomaly (anomaly)}
@@ -217,11 +280,29 @@
                       </td>
                       <td>
                         <div class="dest-cell">
-                          <input bind:value={card.destinationPrefix} />
+                          <code class="path-code">{card.sourcePrefix}</code>
+                          <button class="browse-btn" onclick={() => toggleSiblings(card.sourcePrefix)}>📁</button>
+                          {#if siblingsFor === card.sourcePrefix}
+                            <div class="siblings-popover">
+                              {#if siblingsLoading}<small>Loading…</small>
+                              {:else if !siblingsFiles.length}<small>No files found.</small>
+                              {:else}{#each siblingsFiles as file (file.key)}<div class="sibling-row"><code>{file.key}</code></div>{/each}{/if}
+                            </div>
+                          {/if}
                         </div>
                       </td>
                       <td>
-                        <code class="path-code">{card.sourcePrefix}</code>
+                        <div class="dest-cell">
+                          <input bind:value={card.destinationPrefix} />
+                          <button class="browse-btn" onclick={() => toggleSiblings(card.destinationPrefix)}>📁</button>
+                          {#if siblingsFor === card.destinationPrefix}
+                            <div class="siblings-popover">
+                              {#if siblingsLoading}<small>Loading…</small>
+                              {:else if !siblingsFiles.length}<small>No files found.</small>
+                              {:else}{#each siblingsFiles as file (file.key)}<div class="sibling-row"><code>{file.key}</code></div>{/each}{/if}
+                            </div>
+                          {/if}
+                        </div>
                       </td>
                       <td>
                         <div class="info-cell">
@@ -243,6 +324,9 @@
                               {/if}
                               {#if card.operation.state==='retirement_pending'}
                                 <button class="sub-btn danger" onclick={()=>retire(card)}>RETIRE SOURCES</button>
+                              {/if}
+                              {#if card.operation.state === 'retirement_pending' || (card.operation.state === 'failed' && card.operation.transferredBytes > 0)}
+                                <button class="sub-btn" onclick={() => dismissOperation(card.operation.id)}>SOLVED</button>
                               {/if}
                             </div>
                           {:else}
@@ -320,6 +404,9 @@
                           {/if}
                           {#if card.operation.state==='retirement_pending'}
                             <button class="sub-btn danger" onclick={()=>retire(card)}>RETIRE SOURCES</button>
+                          {/if}
+                          {#if card.operation.state === 'retirement_pending' || (card.operation.state === 'failed' && card.operation.transferredBytes > 0)}
+                            <button class="sub-btn" onclick={() => dismissOperation(card.operation.id)}>SOLVED</button>
                           {/if}
                         </div>
                       {:else}
@@ -548,7 +635,16 @@
     font-size: 8px;
     border-radius: 2px;
   }
+  .anomaly-badge.pending { border-color: #6c7265; color: #9da198; }
+  .anomaly-badge.missing { border-color: #8d453b; color: #e69789; }
+  .relink-link { display: inline-block; margin-top: 4px; color: var(--signal); font: 9px ui-monospace, monospace; text-decoration: underline; }
+  .browse-btn { margin-left: 6px; border: 1px solid #2c3028; background: transparent; color: var(--muted); cursor: pointer; }
+  .siblings-popover { position: absolute; z-index: 20; margin-top: 4px; padding: 8px; max-height: 200px; overflow-y: auto; background: #1b1e19; border: 1px solid #2a2f26; }
+  .sibling-row code { font: 8px ui-monospace, monospace; color: #ccc; }
 
+  .dest-cell {
+    position: relative;
+  }
   .dest-cell input {
     width: 100%;
     height: 28px;
@@ -581,7 +677,7 @@
   .actions-cell {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 8px;
   }
   .operation-badge {
     width: 100%;
@@ -614,9 +710,10 @@
   }
   .sub-btn {
     flex: 1;
-    height: 24px;
-    padding: 0 6px;
-    font-size: 8px;
+    height: 36px;
+    padding: 0 10px;
+    font-size: 10px;
+    letter-spacing: .04em;
     font-family: ui-monospace, monospace;
     background: #161814;
     border: 1px solid #2c3028;
@@ -624,7 +721,7 @@
     cursor: pointer;
   }
   .sub-btn:hover {
-    border-color: #4c5245;
+    border-color: #6c7265;
     color: #fff;
   }
   .sub-btn.signal {
