@@ -64,11 +64,11 @@ CREATE INDEX IF NOT EXISTS health_scans_owner_state_idx
 
 **Board integration:** `GET /api/storage/board` gains a `migrationState: 'canonical' | 'pending-migration'` field per audio/video card (derived from whether `objectKey` starts with `aby/`), and a `health: 'ok' | 'missing' | 'unknown'` field populated by joining the latest completed scan's `results` by `assetId`ॉ(`unknown` before any scan has run). Cards with `migrationState === 'pending-migration'` suppress the existing "path differs from current metadata" anomaly (still show other genuine anomalies like duplicate folders) and instead render a neutral "PENDING MIGRATION" badge.
 
-### 2. Repair pointer
+### 2. Repair pointer — reuse the existing relink feature, don't rebuild it
 
-- Only actionable when a card's `health === 'missing'`.
-- SOURCE cell becomes an editable input (currently read-only `<code>`), pre-filled with the current (broken) path, plus a **REPAIR POINTER** button.
-- `POST /api/storage/repair-pointer` — body `{ assetId, correctedObjectKey }`. Server does `headWasabiObjectOrNull(correctedObjectKey)`; if found, updates `aby.assets.object_key` directly (no copy, no relocation job) and returns success; if not found, returns a 404-style `AbyError` ("The corrected path does not exist in Wasabi either") without mutating anything.
+While building the health scan, discovered that this already exists: `POST /api/albums/[id]/relink` + `GET /api/albums/[id]/relink/candidates` (`apps/web/src/routes/api/albums/[id]/relink/`) scan real Wasabi folders, score candidates by size/filename match against the album's tracks, and call the existing `repository.relinkAsset(ownerId, assetId, targetObjectKey)` (already implemented in both `MemoryAbyRepository` and the DB repository) to fix the DB pointer — no data copy, exactly the "repair, don't move" semantics this section originally asked for. It's already wired to a "RELINK ALBUM FOLDER" button + modal in `AlbumEditor.svelte`.
+
+Revised plan: no new repair endpoint. When a card's `health === 'missing'`, STORAGE shows a **RELINK →** link that navigates to that album in Gallery with the relink dialog opened (a `?relink=<albumId>` query param that `AlbumEditor.svelte` reads on mount to auto-open `relinkDialogOpen`). SOURCE stays read-only in STORAGE; the fix happens where the existing UI already lives.
 
 ### 3. SOLVED dismiss
 
