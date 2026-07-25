@@ -56,7 +56,12 @@ export const POST: RequestHandler = (event) => api('storage.operations.plan', as
         throw new AbyError('audio_destination_conflict', `A booklet and track resolve to ${destinationObjectKey}`, 409);
       }
       destinations.add(destinationObjectKey);
-      const source = await headWasabiObject(page.objectKey);
+      let source;
+      try {
+        source = await headWasabiObject(page.objectKey);
+      } catch {
+        throw new AbyError('booklet_source_missing', `Booklet page ${page.pageNumber} is recorded at ${page.objectKey} but that file no longer exists in Wasabi`, 409);
+      }
       return {
         role: 'booklet' as const, sourceObjectKey: page.objectKey, destinationObjectKey,
         sizeBytes: source.sizeBytes ?? 0, state: 'planned' as const
