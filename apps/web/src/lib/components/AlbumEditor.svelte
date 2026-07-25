@@ -58,10 +58,11 @@
     dirty: boolean;
   }
 
-  let { items: initialItems, onclose, onsaved }: {
+  let { items: initialItems, onclose, onsaved, autoOpenRelink = false }: {
     items: CatalogItem[];
     onclose: () => void;
     onsaved: (items: CatalogItem[]) => void;
+    autoOpenRelink?: boolean;
   } = $props();
   let albumItems = $state(untrack(() => initialItems));
   let trackEdits = $state<TrackNameEdit[]>(untrack(() => initialItems.map((item) => ({
@@ -130,7 +131,7 @@
   let supplementalsLoading = $state(false);
   const discogsSetMembers = $derived(candidate?.tracklist?.filter((track) => /^CD\d+$/i.test(track.position ?? '')) ?? []);
 
-  let relinkDialogOpen = $state(false);
+  let relinkDialogOpen = $state(autoOpenRelink);
   let relinkCandidates = $state<Array<{ prefix: string; totalFiles: number; matchCount: number; sizeMatches: number; nameMatches: number; score: number }>>([]);
   let loadingCandidates = $state(false);
   let customRelinkPath = $state('');

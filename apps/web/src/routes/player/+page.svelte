@@ -38,6 +38,7 @@
   let openActionsId = $state<string | null>(null);
   let editingItem = $state<CatalogItem | null>(null);
   let editingAlbumItems = $state<CatalogItem[] | null>(null);
+  let autoOpenRelink = $state(false);
   let coverFlipped = $state(false);
   let bookletPageIndex = $state(-1);
   let bookletAssetId = $state('');
@@ -266,10 +267,15 @@
       const requestedAssetId = typeof navigationState.assetId === 'string'
         ? navigationState.assetId
         : new URL(window.location.href).searchParams.get('asset');
+      const relinkAlbumId = new URL(window.location.href).searchParams.get('relink');
       selected = items.find((item) => item.asset.id === requestedAssetId)
         ?? items.find((item) => item.asset.id === $currentPlayback?.assetId)
         ?? items[0]
         ?? null;
+      if (relinkAlbumId) {
+        editAlbumById(relinkAlbumId);
+        autoOpenRelink = true;
+      }
       try {
         const storedFavorites: unknown = JSON.parse(localStorage.getItem(`aby.favorite-folders:${storageSuffix}`) ?? '[]');
         const storedRecents: unknown = JSON.parse(localStorage.getItem(`aby.recent-folders:${storageSuffix}`) ?? '[]');
@@ -866,7 +872,7 @@
   {#key editingItem.asset.id}<TrackEditor item={editingItem} onclose={() => editingItem = null} onsaved={replaceItem} onlyrics={acceptLyrics} />{/key}
 {/if}
 {#if editingAlbumItems?.[0]}
-  {#key editingAlbumItems[0].albumId}<AlbumEditor items={editingAlbumItems} onclose={() => editingAlbumItems = null} onsaved={replaceAlbumItems} />{/key}
+  {#key editingAlbumItems[0].albumId}<AlbumEditor items={editingAlbumItems} {autoOpenRelink} onclose={() => editingAlbumItems = null} onsaved={replaceAlbumItems} />{/key}
 {/if}
 
 <style>
