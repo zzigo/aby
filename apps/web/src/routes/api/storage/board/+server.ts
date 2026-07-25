@@ -47,6 +47,7 @@ export const GET: RequestHandler = (event) => api('storage.board', async () => {
       destinationPrefix: operation?.destinationPrefix ?? destinationPrefix, fileCount: items.length + bookletCount,
       sizeBytes: items.reduce((total, item) => total + (item.asset.technicalMetadata.sizeBytes ?? 0), 0),
       anomalies: [...new Set(anomalies)],
+      coverUrl: first.coverUrl,
       operation
     };
   });
