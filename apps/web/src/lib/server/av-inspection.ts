@@ -79,10 +79,31 @@ export async function inspectAvSource(ownerId: string, requestedKey: string): Pr
     discoverAvSidecars(sourceObjectKey)
   ]);
   const originalFilename = basename(sourceObjectKey);
+  let vobParts: Array<{ sourceObjectKey: string; destinationObjectKey: string; sizeBytes: number }> | undefined;
+  if (extname(sourceObjectKey).toLowerCase() === '.vob') {
+    const siblings = await listWasabiSiblingKeys(sourceObjectKey);
+    const vobSiblings = siblings.filter((sibling) => extname(sibling).toLowerCase() === '.vob');
+    if (vobSiblings.length > 1) {
+      const sizes = await Promise.all(vobSiblings.map(async (key) => {
+        try {
+          const h = await headWasabiSourceObject(key);
+          return h.sizeBytes ?? 0;
+        } catch {
+          return 0;
+        }
+      }));
+      vobParts = vobSiblings.map((key, index) => ({
+        sourceObjectKey: key,
+        destinationObjectKey: '',
+        sizeBytes: sizes[index] ?? 0
+      }));
+    }
+  }
   let technicalMetadata: AvCatalogItem['technicalMetadata'] = {
     sizeBytes: head.sizeBytes ?? 0,
     ...(head.contentType ? { contentType: head.contentType } : {}),
-    ...(head.etag ? { etag: head.etag } : {})
+    ...(head.etag ? { etag: head.etag } : {}),
+    ...(vobParts ? { vobParts } : {})
   };
   let tags: Record<string, string> = {};
   let probeState: AvInspection['probeState'] = 'partial';

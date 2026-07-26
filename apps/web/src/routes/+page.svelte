@@ -44,7 +44,7 @@
   let trackEdits = $state<IngestTrackEdit[]>([]);
   let destinationFolder = $state('');
   let isDestFolderCustomized = $state(false);
-  let directoryPattern = $state('aby/audio/{collection}/{author}/{album}');
+  let directoryPattern = $state('aby/aud/{collection}/{author}/{album}');
   let preferLooseFiles = $state(false);
   let status = $state('Ready for one bounded inspection.');
   let busy = $state(false);
@@ -63,7 +63,7 @@
   onMount(async () => {
     const userId = data.user?.id ?? 'anonymous';
     autoSeparation = localStorage.getItem(`aby.config.auto-separation:${userId}`) !== 'false';
-    directoryPattern = localStorage.getItem('aby.config.directory-pattern') || 'aby/audio/{collection}/{author}/{album}';
+    directoryPattern = localStorage.getItem('aby.config.directory-pattern') || 'aby/aud/{collection}/{author}/{album}';
     preferLooseFiles = localStorage.getItem('aby.config.prefer-loose-files') === 'true';
     if (data.user) {
       try {
@@ -631,7 +631,7 @@
           <input 
             bind:value={destinationFolder} 
             oninput={() => isDestFolderCustomized = true} 
-            placeholder="aby/audio/..." 
+            placeholder="aby/aud/..." 
             style="width: 100%; height: 32px; font-family: monospace; font-size: 11px; padding: 4px 8px; border: 1px solid var(--line); background: #000; color: #fff; box-sizing: border-box; margin-top: 4px;" 
           />
         </label>
@@ -742,7 +742,7 @@
         <label>Quality {conversionQuality}<input type="range" min="0" max="10" step="1" bind:value={conversionQuality} /></label>
         <label style="grid-column: span 2; display: flex; flex-direction: column; gap: 4px; margin-top: 8px;">
           <span>Directory Naming Pattern</span>
-          <input bind:value={directoryPattern} placeholder={'aby/audio/{collection}/{author}/{album}'} style="width: 100%; height: 32px; font-family: monospace; font-size: 11px; padding: 4px 8px; border: 1px solid var(--line); background: #000; color: #fff; box-sizing: border-box;" />
+          <input bind:value={directoryPattern} placeholder={'aby/aud/{collection}/{author}/{album}'} style="width: 100%; height: 32px; font-family: monospace; font-size: 11px; padding: 4px 8px; border: 1px solid var(--line); background: #000; color: #fff; box-sizing: border-box;" />
         </label>
         <button class="save-setup" onclick={saveSetup}>Save Setup</button>
         <small class="setup-message">{setupMessage}</small>

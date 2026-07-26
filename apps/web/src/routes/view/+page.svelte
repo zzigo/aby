@@ -19,6 +19,7 @@
   let videoProxy=$state<VideoProxyState>({state:'missing',progress:0}); let videoDeliveryKind=$state<'original'|'web-proxy'>('original'); let videoProxyTimer:ReturnType<typeof setInterval>|undefined;
 
   let sidebarOpen = $state(true);
+  let activePartIndex = $state(0);
   let consoleHeight = $state(220);
   type DebugLog = { time: string; text: string; type: 'info' | 'warn' | 'error' | 'success' };
   let debugLogs = $state<DebugLog[]>([]);
@@ -138,6 +139,7 @@
   function formatTime(ms:number){const seconds=Math.max(0,Math.floor(ms/1000));return `${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}`;}
   async function selectItem(item:AvCatalogItem){
     stopVideoProxyPoll();selected=item;captureIn=null;captureOut=null;lastCapture=null;audioTracks=[];audioProxyStates={};proxyAudioUrl='';subtitleChoices=[];selectedAudio=null;primarySubtitle=null;secondarySubtitle=null;videoProxy={state:'missing',progress:0};videoDeliveryKind='original';
+    activePartIndex = 0;
     
     debugLogs = [];
     logDebug(`Initializing playback for: "${item.title}" (${item.year ?? 'No year'})`, 'info');
@@ -172,6 +174,52 @@
       logDebug('Web MP4 proxy is ready and in use.', 'success');
     }
   }
+
+  async function loadPart(index: number) {
+    if (!selected) return;
+    activePartIndex = index;
+    stopVideoProxyPoll();
+    videoUrl = '';
+    message = `Resolving part ${index + 1} playback...`;
+    
+    const response = await fetch(`/api/av/items/${selected.id}/playback?part=${index + 1}`);
+    const body = await response.json();
+    if (!response.ok || !selected) {
+      message = body.error?.message ?? 'Playback unavailable';
+      logDebug(`Part ${index + 1} resolution failed: ${message}`, 'error');
+      return;
+    }
+    
+    videoUrl = body.url;
+    videoProxy = body.videoProxy ?? { state: 'missing', progress: 0 };
+    videoDeliveryKind = body.deliveryKind ?? 'original';
+    audioTracks = body.audioTracks ?? [];
+    
+    logDebug(`Part ${index + 1} playback URL resolved via ${body.deliveryKind === 'web-proxy' ? 'MP4 Web Proxy' : 'Original Source'}`, 'success');
+    
+    const embedded: SubtitleChoice[] = (body.subtitleTracks ?? []).map((track: SubtitleTrack) => ({
+      key: `embedded:${track.index}`, source: 'embedded', stream: track.index,
+      language: track.language ?? 'und', title: track.title ?? track.codec ?? `track ${track.index}`,
+      forced: track.forced, hearingImpaired: track.hearingImpaired
+    }));
+    const sidecars: SubtitleChoice[] = (body.sidecarSubtitles ?? []).map((track: any, idx: number) => ({
+      key: `sidecar:${idx}`, source: 'sidecar', sidecar: idx,
+      language: track.language ?? 'und', title: track.title ?? track.sourceObjectKey.split('/').at(-1) ?? `sidecar ${idx+1}`,
+      forced: track.forced, hearingImpaired: track.hearingImpaired
+    }));
+    subtitleChoices = [...embedded, ...sidecars];
+    selectedAudio = audioTracks[0] ? `native:${audioTracks[0].index}` : null;
+    primarySubtitle = subtitleChoices.find((choice) => !choice.forced)?.key ?? subtitleChoices[0]?.key ?? null;
+    
+    await updateAudio();
+    void loadAudioProxies();
+    
+    if (videoProxy.state === 'running') {
+      logDebug(`Part ${index + 1} Web MP4 proxy conversion is running...`, 'warn');
+      startVideoProxyPoll(selected);
+    }
+  }
+
   function closePlayer(){stopVideoProxyPoll();selected=null;videoUrl='';proxyAudioUrl='';captureIn=null;captureOut=null;lastCapture=null;audioTracks=[];subtitleChoices=[];videoProxy={state:'missing',progress:0};}
   function updateSpeed(){if(video)video.playbackRate=speed;if(proxyAudio)proxyAudio.playbackRate=speed;}
   async function updateAudio(){if(!video||selectedAudio===null)return;const [mode,indexText]=selectedAudio.split(':');const stream=Number(indexText);if(mode==='proxy'){video.muted=true;const response=await fetch(`/api/av/items/${selected?.id}/audio-proxies/${stream}/playback`);const body=await response.json();if(!response.ok){message=body.error?.message??'Stereo proxy unavailable';return;}proxyAudioUrl=body.url;message='Using synchronized OGG stereo proxy.';return;}proxyAudioUrl='';video.muted=false;const nativeTracks=(video as HTMLVideoElement&{audioTracks?:ArrayLike<{enabled:boolean}>}).audioTracks;if(!nativeTracks){message='Native track switching is unavailable here. Build the independent OGG stereo proxy.';return;}audioTracks.forEach((track,position)=>{const native=nativeTracks[position];if(native)native.enabled=track.index===stream;});message='';}
@@ -208,22 +256,21 @@
   function startVideoProxyPoll(item:AvCatalogItem){stopVideoProxyPoll();videoProxyTimer=setInterval(()=>void loadVideoProxy(item,true),2000);}
   async function loadVideoProxy(item=selected,switchWhenReady=false){
     if(!item)return;
-    const response=await fetch(`/api/av/items/${item.id}/video-proxy`);
+    const response=await fetch(`/api/av/items/${item.id}/video-proxy?part=${activePartIndex + 1}`);
     const body=await response.json();
     if(!response.ok||selected?.id!==item.id)return;
     const oldState = videoProxy.state;
     videoProxy=body.proxy;
     if(videoProxy.state==='ready'){
       stopVideoProxyPoll();
-      logDebug('Video proxy conversion completed successfully!', 'success');
+      logDebug(`Video proxy conversion for part ${activePartIndex + 1} completed successfully!`, 'success');
       if(switchWhenReady){
-        const playback=await fetch(`/api/av/items/${item.id}/video-proxy/playback`);
+        const playback=await fetch(`/api/av/items/${item.id}/video-proxy/playback?part=${activePartIndex + 1}`);
         const delivery=await playback.json();
         if(playback.ok&&selected?.id===item.id){
           videoUrl=delivery.url;
           videoDeliveryKind='web-proxy';
-          message='MP4 ready and selected. The archival source is unchanged.';
-          logDebug('Reloaded player to use Web MP4 proxy.', 'success');
+          message=`MP4 ready and selected for part ${activePartIndex + 1}.`;
         }
       }
     }else if(videoProxy.state==='failed'){
@@ -231,14 +278,14 @@
       message=videoProxy.error??'MP4 conversion failed.';
       logDebug(`Video proxy conversion failed: ${message}`, 'error');
     }else if(videoProxy.state==='running' && oldState!=='running'){
-      logDebug('Video conversion job in progress...', 'info');
+      logDebug(`Video conversion job for part ${activePartIndex + 1} in progress...`, 'info');
     }
   }
   async function buildVideoProxy(){
     if(!selected||videoProxy.state==='running'||videoProxy.state==='ready')return;
     const item=selected;
-    logDebug('Starting video conversion to MP4 (h264/aac)...', 'warn');
-    const response=await fetch(`/api/av/items/${item.id}/video-proxy`,{method:'POST'});
+    logDebug(`Starting video conversion to MP4 for part ${activePartIndex + 1}...`, 'warn');
+    const response=await fetch(`/api/av/items/${item.id}/video-proxy?part=${activePartIndex + 1}`,{method:'POST'});
     const body=await response.json();
     if(!response.ok){
       message=body.error?.message??'MP4 conversion could not start';
@@ -246,7 +293,7 @@
       return;
     }
     videoProxy=body.proxy;
-    message='Converting to web MP4 with ffmpeg. The archival source remains untouched.';
+    message=`Converting part ${activePartIndex + 1} to web MP4.`;
     startVideoProxyPoll(item);
   }
   function sourceVideoFormat(item:AvCatalogItem){const extension=item.sourceObjectKey.split('.').at(-1)?.toLocaleUpperCase()??'VIDEO';return [extension,item.technicalMetadata.videoCodec?.toLocaleUpperCase()].filter(Boolean).join(' · ');}
@@ -326,6 +373,19 @@
         {#if sidebarOpen}
           <aside class="sidebar-panel">
             <div class="sidebar-controls">
+              {#if selected.technicalMetadata.vobParts && selected.technicalMetadata.vobParts.length > 1}
+                <div class="vob-parts-picker">
+                  <strong>PARTS / SEGMENTS</strong>
+                  <div class="parts-grid">
+                    {#each selected.technicalMetadata.vobParts as part, index}
+                      <button class="part-btn" class:active={activePartIndex === index} onclick={() => loadPart(index)}>
+                        Part {index + 1}
+                      </button>
+                    {/each}
+                  </div>
+                </div>
+              {/if}
+
               <div class="video-convert">
                 <strong>VIDEO</strong>
                 <span>{videoDeliveryKind==='web-proxy'?'MP4 · H.264/AAC':sourceVideoFormat(selected)}</span>
@@ -522,6 +582,37 @@
     color: var(--signal);
     font: 8px ui-monospace, monospace;
     white-space: nowrap;
+  }
+
+  .vob-parts-picker {
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+  }
+  .parts-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    width: 100%;
+  }
+  .parts-grid button {
+    height: 28px;
+    font: 8px ui-monospace, monospace;
+    cursor: pointer;
+    border: 1px solid #343730;
+    background: #171916;
+    color: #dfe2da;
+    display: grid;
+    place-items: center;
+    padding: 0;
+  }
+  .parts-grid button.active {
+    border-color: var(--signal);
+    color: var(--signal);
+    background: #20231d;
   }
 
   .debug-console {

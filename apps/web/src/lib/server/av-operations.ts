@@ -68,7 +68,10 @@ export async function executeStorageOperation(ownerId: string, operationId: stri
       ...sidecar, destinationObjectKey: `${dirname(storedItem.destinationObjectKey)}/${basename(sidecar.sourceObjectKey)}`
     }))
   });
-  const totalSizeBytes = item.technicalMetadata.sizeBytes + (item.technicalMetadata.sidecarSubtitles ?? []).reduce((total, subtitle) => total + subtitle.sizeBytes, 0);
+  const vobTotalSize = (item.technicalMetadata.vobParts ?? []).length > 0
+    ? item.technicalMetadata.vobParts!.reduce((total, part) => total + part.sizeBytes, 0)
+    : item.technicalMetadata.sizeBytes;
+  const totalSizeBytes = vobTotalSize + (item.technicalMetadata.sidecarSubtitles ?? []).reduce((total, subtitle) => total + subtitle.sizeBytes, 0);
   if (operation.sizeBytes !== totalSizeBytes) await repository.updateOperation(ownerId, operationId, { sizeBytes: totalSizeBytes });
   running.add(operationId);
   const startedAt = new Date().toISOString();
@@ -76,7 +79,9 @@ export async function executeStorageOperation(ownerId: string, operationId: stri
   await repository.setItemState(ownerId, operation.avItemId, 'copying');
 
   const files = [
-    { source: operation.sourceObjectKey, destination: operation.destinationObjectKey, sizeBytes: item.technicalMetadata.sizeBytes },
+    ...((item.technicalMetadata.vobParts ?? []).length > 0
+      ? item.technicalMetadata.vobParts!.map((part) => ({ source: part.sourceObjectKey, destination: part.destinationObjectKey, sizeBytes: part.sizeBytes }))
+      : [{ source: operation.sourceObjectKey, destination: operation.destinationObjectKey, sizeBytes: item.technicalMetadata.sizeBytes }]),
     ...(item.technicalMetadata.sidecarSubtitles ?? []).map((subtitle) => ({ source: subtitle.sourceObjectKey, destination: subtitle.destinationObjectKey, sizeBytes: subtitle.sizeBytes }))
   ];
   void (async () => {

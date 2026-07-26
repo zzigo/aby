@@ -177,11 +177,14 @@ export class PostgresAvRepository implements AvRepository {
           postgresJson(input.countries), postgresJson(input.languages), postgresJson(input.tags), input.summary ?? null, input.editionNotes ?? null, input.posterUrl ?? null,
           postgresJson(input.credits), postgresJson(input.externalIds), postgresJson(input.metadataSources), postgresJson(technicalMetadata), input.treeStrategy, input.treeValue]
       );
+      const vobTotalSize = (technicalMetadata.vobParts ?? []).length > 0
+        ? technicalMetadata.vobParts!.reduce((total, part) => total + part.sizeBytes, 0)
+        : technicalMetadata.sizeBytes;
       const operationResult = await client.query(
         `INSERT INTO aby.storage_operations
          (id,owner_id,av_item_id,source_object_key,destination_object_key,size_bytes)
          VALUES($1,$2,$3,$4,$5,$6) RETURNING *`,
-        [operationId, ownerId, itemId, input.sourceObjectKey, input.destinationObjectKey, technicalMetadata.sizeBytes + (technicalMetadata.sidecarSubtitles ?? []).reduce((total, subtitle) => total + subtitle.sizeBytes, 0)]
+        [operationId, ownerId, itemId, input.sourceObjectKey, input.destinationObjectKey, vobTotalSize + (technicalMetadata.sidecarSubtitles ?? []).reduce((total, subtitle) => total + subtitle.sizeBytes, 0)]
       );
       await client.query('COMMIT');
       return { item: mapItem(itemResult.rows[0]), operation: mapOperation(operationResult.rows[0]) };
@@ -239,9 +242,34 @@ export class PostgresAvRepository implements AvRepository {
       const row = found.rows[0];
       if (!row) throw new AbyError('operation_not_found', 'Storage operation not found', 404);
       if (row.state !== 'pending') throw new AbyError('operation_destination_locked', 'Destination can only be edited while the operation is pending', 409);
-      const directory = destinationObjectKey.slice(0, destinationObjectKey.lastIndexOf('/'));
+      const hasVobParts = Array.isArray(row.technical_metadata.vobParts) && row.technical_metadata.vobParts.length > 0;
+      let finalDestKey = destinationObjectKey;
+      let updatedVobParts = row.technical_metadata.vobParts;
+      let directory = destinationObjectKey.slice(0, destinationObjectKey.lastIndexOf('/'));
+      
+      if (hasVobParts) {
+        const ext = extname(destinationObjectKey).toLowerCase();
+        let baseFolder = destinationObjectKey.slice(0, destinationObjectKey.lastIndexOf('.'));
+        if (baseFolder.endsWith(' - Part 1')) {
+          baseFolder = baseFolder.substring(0, baseFolder.length - 9);
+        }
+        directory = baseFolder;
+        const baseName = basename(baseFolder);
+        
+        finalDestKey = `${directory}/${baseName} - Part 1${ext}`;
+        updatedVobParts = row.technical_metadata.vobParts.map((part: any, index: number) => {
+          const partExt = extname(part.sourceObjectKey).toLowerCase();
+          const targetExt = ext === '.mp4' ? '.mp4' : partExt;
+          return {
+            ...part,
+            destinationObjectKey: `${directory}/${baseName} - Part ${index + 1}${targetExt}`
+          };
+        });
+      }
+
       const technicalMetadata: TechnicalMetadata = {
         ...row.technical_metadata,
+        ...(hasVobParts ? { vobParts: updatedVobParts } : {}),
         ...(row.technical_metadata.sidecarSubtitles ? {
           sidecarSubtitles: row.technical_metadata.sidecarSubtitles.map((subtitle: NonNullable<TechnicalMetadata['sidecarSubtitles']>[number]) => ({
             ...subtitle,
@@ -249,13 +277,14 @@ export class PostgresAvRepository implements AvRepository {
           }))
         } : {})
       };
+
       const itemResult = await client.query(
         'UPDATE aby.av_catalog_items SET destination_object_key=$1,technical_metadata=$2,updated_at=now() WHERE id=$3 AND owner_id=$4 RETURNING *',
-        [destinationObjectKey, postgresJson(technicalMetadata), row.av_item_id, ownerId]
+        [finalDestKey, postgresJson(technicalMetadata), row.av_item_id, ownerId]
       );
       const operationResult = await client.query(
         'UPDATE aby.storage_operations SET destination_object_key=$1 WHERE id=$2 AND owner_id=$3 RETURNING *',
-        [destinationObjectKey, id, ownerId]
+        [finalDestKey, id, ownerId]
       );
       await client.query('COMMIT');
       return { item: mapItem(itemResult.rows[0]), operation: mapOperation(operationResult.rows[0]) };

@@ -54,7 +54,12 @@ export const TechnicalMetadataSchema = z.object({
     forced: z.boolean().optional(),
     hearingImpaired: z.boolean().optional()
   })).optional(),
-  tags: z.record(z.string(), z.string()).default({})
+  tags: z.record(z.string(), z.string()).default({}),
+  vobParts: z.array(z.object({
+    sourceObjectKey: z.string(),
+    destinationObjectKey: z.string(),
+    sizeBytes: z.number().int().nonnegative()
+  })).optional()
 });
 export type TechnicalMetadata = z.infer<typeof TechnicalMetadataSchema>;
 

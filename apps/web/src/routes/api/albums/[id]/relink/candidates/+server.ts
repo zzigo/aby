@@ -26,7 +26,7 @@ export const GET: RequestHandler = (event) => api('album.relink.candidates', asy
   const root = config.wasabiRootPrefix ? normalizeObjectKey(config.wasabiRootPrefix).replace(/\/+$/, '') + '/' : '';
 
   const prefixes = [
-    `${root}aby/audio/`,
+    `${root}${config.audioPrefix}`,
     `${root}${config.sourceAudioPrefix}`
   ];
 

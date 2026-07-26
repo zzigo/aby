@@ -49,6 +49,34 @@
   let busy = $state(false); let status = $state('Choose an audiovisual source. No bytes move during inspection or commit.');
   let searchTimer: ReturnType<typeof setTimeout> | undefined; let operationTimer: ReturnType<typeof setInterval> | undefined;
 
+  function clientSlug(val: string): string {
+    return val.normalize('NFKD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+  }
+
+  const proposedPath = $derived.by(() => {
+    if (!inspection) return '';
+    const extension = inspection.sourceObjectKey.slice(inspection.sourceObjectKey.lastIndexOf('.')).toLowerCase();
+    const finalExt = transcodeVideo ? '.mp4' : extension;
+    const cleanTitle = title.normalize('NFC').replace(/\p{Cc}/gu, '').replaceAll('/', '／').trim();
+    const filename = year ? `${year}-${cleanTitle}${finalExt}` : `${cleanTitle}${finalExt}`;
+    const decade = year ? `${Math.floor(year / 10) * 10}s` : 'undated';
+    
+    if (treeStrategy === 'author') {
+      const parts = (director || '').trim().split(/\s+/).filter(Boolean);
+      const surname = parts.at(-1) ? clientSlug(parts.at(-1)!) : 'unknown';
+      return `aby/mov/${decade}/${surname}/${filename}`;
+    } else if (treeStrategy === 'decade') {
+      return `aby/mov/${decade}/${filename}`;
+    } else {
+      const val = clientSlug(treeValue || 'general');
+      return `aby/mov/${val}/${filename}`;
+    }
+  });
+
   onMount(() => {
     if (canInspect) { void loadOperations(); void loadSubtitleProviders(); void loadSubtitleSettings(); }
     operationTimer = setInterval(() => { if (operations.some((operation) => operation.state === 'running')) void loadOperations(); }, 2_000);
@@ -415,11 +443,6 @@
                 {/each}
               </section>
 
-              <div class="tree">
-                <label>TREE STRATEGY<select bind:value={treeStrategy}><option value="author">AUTHOR</option><option value="decade">DECADE</option><option value="saga">SAGA / COLLECTION</option><option value="custom">CUSTOM FOLDER</option></select></label>
-                <label>FOLDER VALUE<input bind:value={treeValue} /></label>
-              </div>
-
               <div class="wizard-nav-row">
                 <button class="back-btn" onclick={() => activeStep = 1}>← Source Selection</button>
                 <button class="continue-btn" onclick={() => activeStep = 3}>Proceed to Optimization (Step 3) →</button>
@@ -505,11 +528,54 @@
               <div><dt>Subtitles to Copy</dt><dd>{selectedSidecars.length} file(s)</dd></div>
             </dl>
 
+            <div class="strategy-selector">
+              <h3>Cataloging Strategy</h3>
+              <div class="strategy-options">
+                <label class="strategy-card" class:selected={treeStrategy === 'decade'}>
+                  <div class="radio-wrapper">
+                    <input type="radio" name="strategy" value="decade" bind:group={treeStrategy} />
+                  </div>
+                  <div class="strategy-details">
+                    <strong>By Decade</strong>
+                    <p>Organize under decade folders (e.g. <code>{year ? `${Math.floor(year/10)*10}s` : 'undated'}</code>)</p>
+                  </div>
+                </label>
+
+                <label class="strategy-card" class:selected={treeStrategy === 'author'}>
+                  <div class="radio-wrapper">
+                    <input type="radio" name="strategy" value="author" bind:group={treeStrategy} />
+                  </div>
+                  <div class="strategy-details">
+                    <strong>By Author / Director</strong>
+                    <p>Organize under director's surname folder (e.g. <code>{director ? clientSlug(director.split(/\s+/).filter(Boolean).at(-1) || '') : 'unknown'}</code>)</p>
+                  </div>
+                </label>
+
+                <label class="strategy-card" class:selected={treeStrategy === 'custom'}>
+                  <div class="radio-wrapper">
+                    <input type="radio" name="strategy" value="custom" bind:group={treeStrategy} />
+                  </div>
+                  <div class="strategy-details">
+                    <strong>Thematic / Free Folder</strong>
+                    <p>Organize under a custom folder of your choice</p>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            {#if treeStrategy === 'custom'}
+              <div class="destination-field-group">
+                <label>THEME / CUSTOM FOLDER NAME:
+                  <input bind:value={treeValue} placeholder="e.g. sci-fi, classics, experimental" />
+                </label>
+              </div>
+            {/if}
+
             <div class="destination-field-group">
-              <label>FINAL CANONICAL STORAGE DESTINATION (Inside `aby/video/`):
-                <input bind:value={treeValue} placeholder="Final folder value" />
+              <label>FINAL CANONICAL STORAGE DESTINATION (Inside `aby/mov/`):
+                <input value={proposedPath} disabled style="background: #111310; border-color: #282b26; opacity: 0.85;" />
               </label>
-              <small>This defines where the file will reside canonically under Wasabi. The database reference will link to this location.</small>
+              <small>This is the server-proposed target key where your film will be stored canonically under Wasabi.</small>
             </div>
 
             <div class="commit-action-row">
@@ -539,6 +605,19 @@
 </main>
 
 <style>
+  /* Strategy Cards */
+  .strategy-selector { margin-top: 16px; display: grid; gap: 8px; }
+  .strategy-selector h3 { margin: 0; font-size: 13.8px; font-weight: bold; }
+  .strategy-options { display: grid; gap: 10px; }
+  .strategy-card { padding: 14px; border: 1px solid #20231d; background: #10120f; border-radius: 4px; display: flex; gap: 12px; align-items: flex-start; cursor: pointer; transition: border-color 0.2s, background 0.2s; }
+  .strategy-card:hover { border-color: #2c3029; }
+  .strategy-card.selected { border-color: var(--signal); background: #151813; }
+  .strategy-card input[type="radio"] { margin-top: 3px; accent-color: var(--signal); }
+  .strategy-details { display: grid; gap: 4px; }
+  .strategy-details strong { font-size: 12.65px; color: #fff; }
+  .strategy-details p { margin: 0; color: var(--muted); font-size: 10.35px; line-height: 1.4; }
+  .strategy-details code { background: #000; padding: 2px 4px; border-radius: 2px; color: var(--signal); font-family: ui-monospace, monospace; }
+
   /* Wizard Progress Steps */
   .wizard-steps { display: flex; gap: 4px; margin-bottom: 24px; background: #151714; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
   .step-tab { flex: 1; min-height: 48px; border: 0; background: transparent; color: var(--muted); font: 11.5px ui-monospace, monospace; text-align: left; padding: 12px 18px; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: background 0.2s, color 0.2s; }

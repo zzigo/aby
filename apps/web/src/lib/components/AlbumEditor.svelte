@@ -844,7 +844,7 @@
               <div class="custom-path-input-group">
                 <input 
                   bind:value={customRelinkPath} 
-                  placeholder="e.g. aby/audio/21L/bach/goldberg/" 
+                  placeholder="e.g. aby/aud/21L/bach/goldberg/" 
                   disabled={busy}
                 />
                 <button 

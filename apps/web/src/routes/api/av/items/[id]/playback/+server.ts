@@ -16,6 +16,23 @@ export const GET: RequestHandler = (event) => api('av.item.playback', async () =
       ...sidecar, destinationObjectKey: `${dirname(storedItem.destinationObjectKey)}/${basename(sidecar.sourceObjectKey)}`
     }))
   });
-  const delivery = await playableVideoDelivery(item);
-  return { ...delivery, ...await selectableAvStreams(item.id,delivery.url,item.technicalMetadata), sidecarSubtitles: item.technicalMetadata.sidecarSubtitles ?? [] };
+  const partIndex = event.url.searchParams.has('part') ? Number(event.url.searchParams.get('part')) - 1 : 0;
+  let playbackItem = item;
+  if (Array.isArray(item.technicalMetadata.vobParts) && item.technicalMetadata.vobParts.length > 0) {
+    const part = item.technicalMetadata.vobParts[partIndex];
+    if (part) {
+      playbackItem = {
+        ...item,
+        sourceObjectKey: part.sourceObjectKey,
+        destinationObjectKey: part.destinationObjectKey,
+        technicalMetadata: {
+          ...item.technicalMetadata,
+          sizeBytes: part.sizeBytes,
+          vobParts: undefined
+        }
+      };
+    }
+  }
+  const delivery = await playableVideoDelivery(playbackItem);
+  return { ...delivery, ...await selectableAvStreams(item.id,delivery.url,playbackItem.technicalMetadata), sidecarSubtitles: item.technicalMetadata.sidecarSubtitles ?? [] };
 });
