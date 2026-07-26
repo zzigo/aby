@@ -24,10 +24,13 @@ export const POST: RequestHandler = (event) => api('av.items.create', async () =
   });
   const head = await headWasabiSourceObject(sourceObjectKey);
   const inspection = inspectionId ? getAvInspection(ownerId, inspectionId, sourceObjectKey) : null;
-  const sidecarSubtitles = (inspection?.sidecarSubtitles ?? []).map((sidecar) => ({
-    ...sidecar,
-    destinationObjectKey: `${dirname(destinationObjectKey)}/${basename(sidecar.sourceObjectKey)}`
-  }));
+  const selectedSubtitleKeys = Array.isArray(body.selectedSubtitleKeys) ? new Set(body.selectedSubtitleKeys) : null;
+  const sidecarSubtitles = (inspection?.sidecarSubtitles ?? [])
+    .filter((sidecar) => !selectedSubtitleKeys || selectedSubtitleKeys.has(sidecar.sourceObjectKey))
+    .map((sidecar) => ({
+      ...sidecar,
+      destinationObjectKey: `${dirname(destinationObjectKey)}/${basename(sidecar.sourceObjectKey)}`
+    }));
   const created = await getAvRepository().createItem(ownerId, config.WASABI_BUCKET!, {
     ...input, sourceObjectKey, destinationObjectKey
   }, {

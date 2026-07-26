@@ -304,7 +304,7 @@ export async function playbackUrl(asset: Asset): Promise<{ url: string; expiresA
     if (!config.demoMode) throw new AbyError('fixture_disabled', 'Local fixtures are disabled', 403);
     return { url: '/demo/aby-phase-0.wav', expiresAt: new Date(Date.now() + 60_000).toISOString() };
   }
-  const key = assertAbyObjectKey(asset.objectKey, config.storagePrefix);
+  const key = assertBrowsablePrefix(asset.objectKey);
   const expiresIn = config.ABY_PRESIGNED_URL_TTL_SECONDS;
   const url = await getSignedUrl(wasabiClient(), new GetObjectCommand({
     Bucket: asset.bucket || config.WASABI_BUCKET!, Key: toWasabiKey(key, config.wasabiRootPrefix),
