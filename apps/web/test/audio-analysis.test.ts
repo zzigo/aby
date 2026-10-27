@@ -3,7 +3,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { analyzerArgs, audioAnalysisArtifactKey, resolveAnalyzerProject } from '../src/lib/server/audio-analysis';
-import { createCapture, deleteCapture, getCapture, listCaptures, pruneExpiredCaptures } from '../src/lib/server/analysis-captures';
+import { createCapture, deleteCapture, getCapture, listCaptures, normalizeYoutubeUrl, pruneExpiredCaptures } from '../src/lib/server/analysis-captures';
 import { MemoryAbyRepository } from '../src/lib/server/repository';
 import { ANALYSIS_LAYERS, readoutAt } from '../src/lib/analysis/layers';
 import { isAudioAnalysisDocument, summarizeDocument, type AudioAnalysisDocument } from '../src/lib/analysis/types';
@@ -25,7 +25,7 @@ afterAll(async () => {
 });
 
 function bodyOf(bytes: Uint8Array): ReadableStream<Uint8Array> {
-  return new Blob([bytes]).stream();
+  return new Blob([bytes as Uint8Array<ArrayBuffer>]).stream();
 }
 
 async function waitFor<T>(read: () => Promise<T>, done: (value: T) => boolean, timeoutMs: number): Promise<T> {
@@ -120,6 +120,23 @@ describe('ephemeral captures', () => {
     expect(result.analysis!.summary.loudness.integratedLufs).toBeCloseTo(-23, 0);
     expect(result.capture.summary?.durationS).toBeCloseTo(8, 0);
   }, 200_000);
+});
+
+describe('YouTube links', () => {
+  test('normalise watch, short, shorts and music links to one canonical URL', () => {
+    const canonical = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
+    expect(normalizeYoutubeUrl('https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PL123&t=42')).toBe(canonical);
+    expect(normalizeYoutubeUrl(' https://youtu.be/dQw4w9WgXcQ?si=abc ')).toBe(canonical);
+    expect(normalizeYoutubeUrl('https://youtube.com/shorts/dQw4w9WgXcQ')).toBe(canonical);
+    expect(normalizeYoutubeUrl('https://music.youtube.com/watch?v=dQw4w9WgXcQ')).toBe(canonical);
+  });
+
+  test('reject other hosts, playlists without a video and malformed ids', () => {
+    expect(() => normalizeYoutubeUrl('https://vimeo.com/123')).toThrow('Only youtube.com');
+    expect(() => normalizeYoutubeUrl('https://www.youtube.com/playlist?list=PL123')).toThrow('video id');
+    expect(() => normalizeYoutubeUrl('https://www.youtube.com/watch?v=--option')).toThrow('video id');
+    expect(() => normalizeYoutubeUrl('file:///etc/passwd')).toThrow('YouTube');
+  });
 });
 
 describe('derived analyses in the memory repository', () => {

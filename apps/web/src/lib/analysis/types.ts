@@ -108,12 +108,13 @@ export type AnalysisState =
 export interface AnalysisCapture {
   id: string;
   label: string;
-  source: 'blackhole-cli' | 'browser' | 'upload';
+  source: 'blackhole-cli' | 'browser' | 'upload' | 'youtube';
+  sourceUrl?: string;
   contentType: string;
   sizeBytes: number;
   createdAt: string;
   expiresAt: string;
-  status: 'analyzing' | 'ready' | 'failed';
+  status: 'downloading' | 'analyzing' | 'ready' | 'failed';
   error?: string;
   durationS?: number;
   summary?: AudioAnalysisSummary;

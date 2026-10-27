@@ -15,12 +15,12 @@
     setPlaybackCatalog,
     type PlaybackContextItem
   } from '$lib/player';
-  import SpectrogramView from '$lib/components/SpectrogramView.svelte';
+  import AssetAnalysisView from '$lib/components/AssetAnalysisView.svelte';
   import WaveformView from '$lib/components/WaveformView.svelte';
   import TrackEditor from '$lib/components/TrackEditor.svelte';
   import AlbumEditor from '$lib/components/AlbumEditor.svelte';
 
-  const views = ['Cover', 'Waveform', 'Spectrogram'] as const;
+  const views = ['Cover', 'Waveform', 'Analysis'] as const;
   type CatalogMode = 'album' | 'work' | 'creator' | 'folder' | 'tag';
   let { data }: { data: PageData } = $props();
   let items = $state<CatalogItem[]>([]);
@@ -718,7 +718,7 @@
       {:else if viewIndex === 1}
         <WaveformView asset={selected.asset} />
       {:else if viewIndex === 2}
-        <SpectrogramView asset={selected.asset} onplay={() => playItem(selected!)} />
+        <AssetAnalysisView asset={selected.asset} onplay={() => playItem(selected!)} />
       {/if}
     {:else if loading}
       <div class="instrument-empty">Opening the instrument…</div>

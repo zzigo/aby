@@ -54,7 +54,11 @@ const EnvironmentSchema = z.object({
   ABY_ANALYSIS_CAPTURE_TTL_HOURS: z.coerce.number().min(1).max(24 * 30).default(24),
   ABY_ANALYSIS_CAPTURE_MAX_BYTES: z.coerce.number().int().min(1_048_576).max(4_294_967_296).default(524_288_000),
   ABY_CAPTURE_TOKEN: z.string().trim().min(24).optional(),
-  ABY_CAPTURE_OWNER_ID: optionalText
+  ABY_CAPTURE_OWNER_ID: optionalText,
+  ABY_YTDLP_PATH: z.string().trim().default('yt-dlp'),
+  ABY_YTDLP_COOKIES: optionalText,
+  ABY_YTDLP_MAX_DURATION_S: z.coerce.number().int().min(10).max(14_400).default(3_600),
+  ABY_YTDLP_TIMEOUT_MS: z.coerce.number().int().min(10_000).max(3_600_000).default(600_000)
 });
 
 export type AbyConfig = ReturnType<typeof readConfig>;

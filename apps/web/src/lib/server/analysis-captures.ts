@@ -1,8 +1,9 @@
+import { spawn } from 'node:child_process';
 import { randomUUID, timingSafeEqual } from 'node:crypto';
 import { createWriteStream } from 'node:fs';
 import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, extname, join } from 'node:path';
 import { Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import type { ReadableStream as WebReadableStream } from 'node:stream/web';
@@ -27,6 +28,29 @@ const EXTENSIONS: Record<string, string> = {
   'audio/flac': 'flac', 'audio/x-flac': 'flac', 'audio/mpeg': 'mp3', 'audio/ogg': 'ogg',
   'audio/webm': 'webm', 'audio/mp4': 'm4a', 'audio/aac': 'aac', 'audio/x-m4a': 'm4a', 'audio/aiff': 'aiff', 'audio/x-aiff': 'aiff'
 };
+const CONTENT_TYPES: Record<string, string> = {
+  '.webm': 'audio/webm', '.m4a': 'audio/mp4', '.mp4': 'audio/mp4', '.opus': 'audio/ogg', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.flac': 'audio/flac'
+};
+const YOUTUBE_HOSTS = new Set(['youtube.com', 'www.youtube.com', 'm.youtube.com', 'music.youtube.com', 'youtu.be']);
+
+/** Accepts single YouTube videos only and returns a canonical watch URL (no playlists or extra parameters). */
+export function normalizeYoutubeUrl(value: string): string {
+  let url: URL;
+  try {
+    url = new URL(value.trim());
+  } catch {
+    throw new AbyError('youtube_url_invalid', 'Paste a YouTube video link', 400);
+  }
+  if (url.protocol !== 'https:' && url.protocol !== 'http:') throw new AbyError('youtube_url_invalid', 'Paste a YouTube video link', 400);
+  if (!YOUTUBE_HOSTS.has(url.hostname.toLowerCase())) throw new AbyError('youtube_url_invalid', 'Only youtube.com and youtu.be links are supported', 400);
+  const id = url.hostname.toLowerCase() === 'youtu.be'
+    ? url.pathname.slice(1).split('/')[0]
+    : url.pathname.startsWith('/shorts/') || url.pathname.startsWith('/live/')
+      ? url.pathname.split('/')[2]
+      : url.searchParams.get('v');
+  if (!id || !/^[A-Za-z0-9_-]{11}$/.test(id)) throw new AbyError('youtube_url_invalid', 'The link does not contain a YouTube video id', 400);
+  return `https://www.youtube.com/watch?v=${id}`;
+}
 
 export function captureRoot(): string {
   return readConfig().ABY_ANALYSIS_CAPTURE_DIR ?? join(tmpdir(), 'aby-analysis-captures');
@@ -110,7 +134,7 @@ export async function getCapture(ownerId: string, id: string): Promise<{ capture
 
 export async function captureAudioFile(ownerId: string, id: string): Promise<{ path: string; contentType: string; sizeBytes: number }> {
   const meta = await readMeta(id);
-  if (!meta || meta.ownerId !== ownerId) throw new AbyError('capture_not_found', 'Capture not found', 404);
+  if (!meta || meta.ownerId !== ownerId || !meta.fileName) throw new AbyError('capture_not_found', 'Capture not found', 404);
   const path = join(captureDirectory(id), meta.fileName);
   return { path, contentType: meta.contentType, sizeBytes: (await stat(path)).size };
 }
@@ -142,6 +166,80 @@ async function analyzeCapture(meta: StoredCapture): Promise<void> {
     const current = await readMeta(meta.id);
     if (current) await writeMeta({ ...current, status: 'failed', error: error instanceof Error ? error.message : String(error) });
   }
+}
+
+function runYtDlp(url: string, directory: string): Promise<{ title: string; filePath: string }> {
+  const config = readConfig();
+  const args = [
+    '--no-playlist', '--no-progress', '--no-warnings', '--no-simulate',
+    '-f', 'bestaudio/best', '--max-filesize', String(config.ABY_ANALYSIS_CAPTURE_MAX_BYTES),
+    '--match-filter', `duration <= ${config.ABY_YTDLP_MAX_DURATION_S} & !is_live`,
+    '-o', join(directory, 'audio.%(ext)s'),
+    '--print', 'before_dl:title=%(title)s', '--print', 'after_move:file=%(filepath)s',
+    ...(config.ABY_YTDLP_COOKIES ? ['--cookies', config.ABY_YTDLP_COOKIES] : []),
+    url
+  ];
+  return new Promise((resolvePromise, reject) => {
+    const child = spawn(config.ABY_YTDLP_PATH, args, { stdio: ['ignore', 'pipe', 'pipe'] });
+    let stdout = '';
+    let stderr = '';
+    const timeout = setTimeout(() => child.kill('SIGKILL'), config.ABY_YTDLP_TIMEOUT_MS);
+    child.stdout.setEncoding('utf8').on('data', (chunk: string) => { stdout += chunk; });
+    child.stderr.setEncoding('utf8').on('data', (chunk: string) => { stderr = `${stderr}${chunk}`.slice(-4_000); });
+    child.on('error', (error) => {
+      clearTimeout(timeout);
+      reject(new AbyError('ytdlp_unavailable', `Could not start ${config.ABY_YTDLP_PATH}: ${error.message}`, 503));
+    });
+    child.on('close', (code) => {
+      clearTimeout(timeout);
+      const title = /^title=(.*)$/m.exec(stdout)?.[1]?.trim() ?? '';
+      const filePath = /^file=(.*)$/m.exec(stdout)?.[1]?.trim() ?? '';
+      if (code === 0 && filePath) resolvePromise({ title, filePath });
+      else {
+        const detail = stderr.split('\n').filter((line) => line.includes('ERROR')).pop() ?? stderr.trim().split('\n').pop() ?? '';
+        reject(new AbyError('youtube_download_failed', detail.replace(/^ERROR:\s*/, '') || (stdout.includes('title=') ? 'Video rejected by the duration/size filter' : 'Download failed'), 502));
+      }
+    });
+  });
+}
+
+async function downloadAndAnalyze(meta: StoredCapture, url: string): Promise<void> {
+  const directory = captureDirectory(meta.id);
+  try {
+    const { title, filePath } = await runYtDlp(url, directory);
+    const fileName = basename(filePath);
+    if (!fileName.startsWith('audio.')) throw new AbyError('youtube_download_failed', 'Unexpected download path', 502);
+    const next: StoredCapture = {
+      ...meta, fileName, status: 'analyzing', sizeBytes: (await stat(join(directory, fileName))).size,
+      contentType: CONTENT_TYPES[extname(fileName).toLowerCase()] ?? 'application/octet-stream',
+      label: meta.label || title.slice(0, 200) || url
+    };
+    await writeMeta(next);
+    await analyzeCapture(next);
+  } catch (error) {
+    log('warn', 'analysis.youtube_failed', { captureId: meta.id, error });
+    await writeMeta({ ...meta, status: 'failed', error: error instanceof Error ? error.message : String(error) });
+  }
+}
+
+/** Downloads the audio of one YouTube video on the server and analyses it like any capture. */
+export async function createCaptureFromYoutube(ownerId: string, input: { url: string; label?: string }): Promise<AnalysisCapture> {
+  const url = normalizeYoutubeUrl(input.url);
+  const config = readConfig();
+  await pruneExpiredCaptures();
+  const id = randomUUID();
+  await mkdir(captureDirectory(id), { recursive: true });
+  const createdAt = new Date();
+  const meta: StoredCapture = {
+    id, ownerId, fileName: '', contentType: 'application/octet-stream', sizeBytes: 0,
+    label: (input.label ?? '').trim().slice(0, 200), source: 'youtube', sourceUrl: url,
+    createdAt: createdAt.toISOString(),
+    expiresAt: new Date(createdAt.getTime() + config.ABY_ANALYSIS_CAPTURE_TTL_HOURS * 3_600_000).toISOString(),
+    status: 'downloading'
+  };
+  await writeMeta(meta);
+  void downloadAndAnalyze(meta, url);
+  return publicCapture(meta);
 }
 
 export async function createCapture(ownerId: string, input: {

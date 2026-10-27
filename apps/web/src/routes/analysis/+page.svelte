@@ -30,7 +30,7 @@
   let playFrame = 0;
   let pollTimer: ReturnType<typeof setTimeout> | undefined;
 
-  const analyzing = $derived(captures.some((capture) => capture.status === 'analyzing'));
+  const analyzing = $derived(captures.some((capture) => capture.status === 'analyzing' || capture.status === 'downloading'));
   const status = $derived(selected?.status === 'ready' && analysis ? 'ready' : selected?.status === 'failed' ? 'failed' : selected ? 'running' : 'missing');
 
   async function refresh() {
@@ -127,6 +127,30 @@
     (event.currentTarget as HTMLInputElement).value = '';
   }
 
+  let youtubeUrl = $state('');
+
+  async function analyzeYoutube(event: SubmitEvent) {
+    event.preventDefault();
+    if (!youtubeUrl.trim()) return;
+    uploading = true;
+    try {
+      const response = await fetch('/api/analysis/captures/youtube', {
+        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url: youtubeUrl, label })
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error?.message ?? 'YouTube capture failed');
+      youtubeUrl = '';
+      label = '';
+      message = '';
+      selectedId = result.capture.id;
+      await refresh();
+    } catch (error) {
+      message = error instanceof Error ? error.message : 'YouTube capture failed';
+    } finally {
+      uploading = false;
+    }
+  }
+
   async function remove(capture: AnalysisCapture) {
     await fetch(`/api/analysis/captures/${capture.id}`, { method: 'DELETE' });
     if (selectedId === capture.id) selectedId = null;
@@ -184,7 +208,7 @@
   <section class="capture-panel" aria-label="Capture">
     <header>
       <h1>Analysis</h1>
-      <p>Record any app through BlackHole 16ch, or drop a file. Captures expire automatically.</p>
+      <p>Record any app through BlackHole 16ch, paste a YouTube link, or drop a file. Captures expire automatically.</p>
     </header>
     <div class="recorder">
       <select bind:value={deviceId} onfocus={() => { if (!devices.length) void loadDevices(); }} aria-label="Input device">
@@ -196,6 +220,10 @@
         <span class="dot"></span>{recording ? `STOP ${clock(elapsed)}` : uploading ? 'UPLOADING…' : 'REC'}
       </button>
       <label class="file">FILE<input type="file" accept="audio/*" onchange={uploadFile} disabled={uploading || recording} /></label>
+      <form class="youtube" onsubmit={analyzeYoutube}>
+        <input bind:value={youtubeUrl} type="url" inputmode="url" placeholder="YOUTUBE LINK · youtube.com/watch?v=…" aria-label="YouTube link" />
+        <button type="submit" disabled={uploading || !youtubeUrl.trim()}>ANALYZE</button>
+      </form>
       <span class="meter" aria-hidden="true"><i style={`width:${Math.min(100, level * 100)}%`} class:hot={level > 0.98}></i></span>
     </div>
     {#if message}<p class="message">{message}</p>{/if}
@@ -225,11 +253,11 @@
       <div class="stage" bind:this={stage} onpointerdown={seekFromPointer} role="slider" tabindex="0" aria-label="Seek" aria-valuemin={0} aria-valuemax={analysis?.source.durationS ?? 0} aria-valuenow={playheadS}>
         <AnalysisCanvas {analysis} {playheadS} drawWave />
         {#if analysis}<span class="playhead" style={`left:${(playheadS / analysis.source.durationS) * 100}%`}></span>{/if}
-        {#if !analysis}<div class="stage-empty">{selected.status === 'failed' ? selected.error : 'Analyzing… loudness, tonal balance, harmonicity, rhythm, timbre'}</div>{/if}
+        {#if !analysis}<div class="stage-empty">{selected.status === 'failed' ? selected.error : selected.status === 'downloading' ? 'Downloading audio from YouTube…' : 'Analyzing… loudness, tonal balance, harmonicity, rhythm, timbre'}</div>{/if}
       </div>
       <AnalysisLayerBar {analysis} status={status} error={selected.error ?? ''} />
       <div class="transport">
-        <audio bind:this={audio} src={`/api/analysis/captures/${selected.id}/audio`} preload="metadata" onplay={() => playing = true} onpause={() => playing = false}></audio>
+        <audio bind:this={audio} src={selected.status === 'downloading' ? undefined : `/api/analysis/captures/${selected.id}/audio`} preload="metadata" onplay={() => playing = true} onpause={() => playing = false}></audio>
         <button onclick={() => audio && (audio.paused ? audio.play() : audio.pause())}>{playing ? 'PAUSE' : 'PLAY'}</button>
         <span>{clock(playheadS)} / {clock(analysis?.source.durationS ?? selected.durationS ?? 0)}</span>
         <span class="hint">space play · 1–8 layers · 0 all · r rec</span>
@@ -254,6 +282,7 @@
   .rec.live{border-color:#ff5a4a;color:#ff8e78}
   .rec.live .dot{animation:blink 1s steps(2) infinite}
   .file{padding:0 12px}.file input{display:none}
+  .youtube{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;gap:6px}.youtube input{min-height:32px;padding:0 8px;border:1px solid var(--line);background:#0d0e0d;color:#e9ebe4;font:inherit}.youtube button{border:1px solid var(--line);background:transparent;color:var(--signal);font:inherit;letter-spacing:.1em;padding:0 12px;cursor:pointer}.youtube button:disabled{opacity:.4}
   .meter{grid-column:1/-1;height:4px;background:#1a1b1a}.meter i{display:block;height:100%;background:var(--signal)}.meter i.hot{background:#ff5a4a}
   .message{margin:0;color:#ff8e78;line-height:1.5}
   .capture-list{list-style:none;margin:0;padding:0;display:grid;gap:1px;overflow:auto}
@@ -261,7 +290,7 @@
   .capture-list li.active{outline:1px solid var(--signal)}
   .pick{display:grid;gap:2px;padding:8px 10px;border:0;background:transparent;color:#e9ebe4;font:inherit;text-align:left;cursor:pointer;min-width:0}
   .pick b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .pick span{color:var(--muted)}.pick .ready{color:var(--signal)}.pick .failed{color:#ff8e78}.pick .analyzing{animation:pulse 1s ease-in-out infinite alternate}
+  .pick span{color:var(--muted)}.pick .ready{color:var(--signal)}.pick .failed{color:#ff8e78}.pick .analyzing,.pick .downloading{animation:pulse 1s ease-in-out infinite alternate}
   .remove{border:0;background:transparent;color:var(--muted);font-size:16px;cursor:pointer}
   .empty{padding:10px;color:var(--muted)}
   .viewer{display:flex;flex-direction:column;min-height:0}

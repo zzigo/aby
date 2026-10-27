@@ -21,6 +21,13 @@ Library assets: `POST /api/assets/:id/analysis` starts a run (202), `GET` return
 summary (tool `aby-audio-analysis`) and `aby.jobs` the idempotent job row. A changed
 checksum invalidates the analysis automatically.
 
+YouTube: `POST /api/analysis/captures/youtube` with `{ url, label? }` downloads the audio of a
+single video on the server with yt-dlp (no playlists, no live streams, duration and size
+bounded) into a capture, then analyses it. The label defaults to the video title.
+
+Player: views are COVER · WAVEFORM · ANALYSIS. WAVEFORM keeps the PNG waveform with the layer
+overlay; ANALYSIS draws the analysis waveform with the layers, the layer bar and the summary.
+
 Captures: `POST /api/analysis/captures?label=…&source=browser|blackhole-cli|upload` with
 the raw audio body; `GET /api/analysis/captures[/:id]`, `GET …/:id/audio` (byte ranges),
 `DELETE …/:id`. They live under `ABY_ANALYSIS_CAPTURE_DIR` (default `$TMPDIR/aby-analysis-captures`)
@@ -61,6 +68,10 @@ change peaks the rhythmic novelty at the change.
 | `ABY_ANALYSIS_CAPTURE_TTL_HOURS` | 24 | capture lifetime |
 | `ABY_ANALYSIS_CAPTURE_MAX_BYTES` | 500 MB | per upload |
 | `ABY_CAPTURE_TOKEN`, `ABY_CAPTURE_OWNER_ID` | unset | bearer token for the CLI capture skill, mapped to one owner |
+| `ABY_YTDLP_PATH` | `yt-dlp` | yt-dlp binary for YouTube links |
+| `ABY_YTDLP_COOKIES` | unset | Netscape cookies file, often needed from datacenter IPs |
+| `ABY_YTDLP_MAX_DURATION_S` | 3600 | longest video accepted |
+| `ABY_YTDLP_TIMEOUT_MS` | 600 000 | per download |
 | `BODY_SIZE_LIMIT` (adapter-node) | 512K | must be raised in production, e.g. `600M`, for capture uploads |
 
 Setup: `bun run analysis:setup` (uv sync, downloads Essentia), `bun run analysis:test`.
@@ -72,6 +83,10 @@ tracker; every other descriptor is NumPy/SciPy/ffmpeg.
 
 - Captures of streams measure what the player outputs: app volume and platform
   normalisation change LUFS and peaks. See the capture skill for the checklist.
+- YouTube downloads go against YouTube's terms of service and are often refused from
+  datacenter IPs ("Sign in to confirm you're not a bot"); a cookies file from a logged-in
+  browser session usually unblocks it. Recent yt-dlp also needs a JavaScript runtime (deno)
+  for YouTube. Spotify has no equivalent path (DRM).
 - Analysis runs in-process (bounded to one run at a time); a persistent queue is the
   Phase 2 worker item in the roadmap. A restart forgets a running job; POST again.
 - Timbral zones are unsupervised and descriptor-based; they mark changes of spectral
