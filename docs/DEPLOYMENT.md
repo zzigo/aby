@@ -35,6 +35,26 @@ The command uses the `hetzner` SSH host alias and `ExitOnForwardFailure`; all re
 7. Reload the PM2 process: `pm2 reload aby-web --update-env`.
 8. Verify public health status from `https://aby.zztt.org/api/health`.
 
+## Continuous deployment
+
+`.github/workflows/deploy.yml` runs on every push to `main` (and manually via
+"Run workflow"): `bun test` on GitHub's runner, then over SSH as `zz` it fast-forwards
+`/opt/apps/aby` to the pushed commit, installs, syncs the audio analyzer with uv,
+runs tests and migrations, builds, reloads `aby-web` and checks `/api/health`.
+`bun run validate` is not part of it while the pre-existing typecheck errors remain.
+
+Repository secrets (Settings → Secrets and variables → Actions):
+
+| Secret | Value |
+| --- | --- |
+| `VPS_HOST` | `46.225.154.68` |
+| `VPS_USER` | `zz` |
+| `VPS_SSH_KEY` | private half of a dedicated ed25519 deploy key |
+| `VPS_KNOWN_HOSTS` | optional; output of `ssh-keyscan -t ed25519 46.225.154.68` (otherwise scanned at run time) |
+
+The public half goes into `/home/zz/.ssh/authorized_keys`. Use a key that exists only for
+this workflow so it can be revoked by deleting that one line.
+
 ## Public endpoint
 
 Cloudflare has an unproxied A record `aby.zztt.org -> 46.225.154.68`. Caddy manages the public certificate and proxies `https://aby.zztt.org` to the loopback application. Verification requires both a valid TLS chain and `status: ok` from `https://aby.zztt.org/api/health`.
