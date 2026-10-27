@@ -14,6 +14,8 @@ Current bounded slice: one manually selected legacy Wasabi object, SHA-256/ffpro
 
 Waveform pyramid, loudness and interpretable Essentia descriptors; versioned analysis artifacts; worker concurrency and retry controls.
 
+In place: `services/audio-analysis` (schema `aby.audio-analysis` v1), checksum-bound artifacts, layered waveform view and ephemeral BlackHole captures (see ANALYSIS.md). Pending: persistent queue with retries, waveform pyramid.
+
 ## Phase 3 — embeddings and segmentation
 
 Separate CLAP/MERT collections, hybrid retrieval, manual and multiscale candidate segmentation, on-demand clips and similarity explorer.

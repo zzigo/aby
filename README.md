@@ -43,12 +43,14 @@ apps/web                 SvelteKit product UI and authenticated API boundary
 packages/domain          Domain types, validation and lifecycle contracts
 packages/sdk             Stable client for external consumers
 services/media-ingest    Checksum and technical metadata worker primitives
+services/audio-analysis  Python analyzer: loudness, tonal balance, harmonicity, rhythm, timbre
 migrations               Aby-owned PostgreSQL migrations
 docs                     Architecture, boundaries, operations and roadmap
 ```
 
 See [Phase 0](docs/PHASE-0.md) for assumptions and validation scope.
 See [VPS deployment](docs/DEPLOYMENT.md) for the live layout, tunnel and release sequence.
+See [Audio analysis](docs/ANALYSIS.md) for descriptors, layers 1–8 and the BlackHole capture flow.
 See [Cataloging](docs/CATALOGING.md) for the canonical Wasabi tree, three-letter codes and object-by-object adoption protocol.
 
 ## VPS workspace and tunnel

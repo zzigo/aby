@@ -20,6 +20,9 @@
     "db:migrate": "bun --filter @aby/web db:migrate",
     "ingest:preview": "bun --filter @aby/web ingest:preview",
     "spectrogram:generate": "bun --filter @aby/web spectrogram:generate",
+    "analysis:setup": "uv sync --project services/audio-analysis",
+    "analysis:test": "uv run --project services/audio-analysis --group dev pytest services/audio-analysis/tests",
+    "capture": "bun scripts/capture-blackhole.ts",
     "logto:provision": "bun scripts/provision-logto.ts",
     "tunnel:vps": "bash scripts/tunnel-vps.sh"
   },

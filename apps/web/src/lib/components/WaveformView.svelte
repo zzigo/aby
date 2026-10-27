@@ -2,6 +2,10 @@
   import type { Asset } from '@zztt/aby-domain';
   import { currentPlayback, currentPlaybackTimeMs } from '$lib/player';
   import { formatDuration } from '$lib/presentation';
+  import { followAssetAnalysis, type ClientAnalysisView } from '$lib/analysis/client';
+  import { activeLayers } from '$lib/analysis/layer-state';
+  import AnalysisCanvas from './AnalysisCanvas.svelte';
+  import AnalysisLayerBar from './AnalysisLayerBar.svelte';
 
   let { asset }: { asset: Asset } = $props();
   let waveformUrl = $state('');
@@ -16,6 +20,8 @@
   let seekDragging = $state(false);
   let cursorMs = $state(0);
   let feedback = $state('');
+  let analysisView = $state<ClientAnalysisView>({ status: 'missing', analysis: null, error: '' });
+  let analysisFollower: ReturnType<typeof followAssetAnalysis> | null = null;
   const durationMs = $derived(asset.technicalMetadata.durationMs);
   const inPercent = $derived(inMs === null || durationMs <= 0 ? 0 : inMs / durationMs * 100);
   const outPercent = $derived(outMs === null || durationMs <= 0 ? 0 : outMs / durationMs * 100);
@@ -45,6 +51,15 @@
       })
       .finally(() => { if (!controller.signal.aborted) pending = false; });
     return () => controller.abort();
+  });
+
+  $effect(() => {
+    const assetId = asset.id;
+    void asset.checksumSha256;
+    analysisView = { status: 'missing', analysis: null, error: '' };
+    const follower = followAssetAnalysis(assetId, (view) => { analysisView = view; });
+    analysisFollower = follower;
+    return () => { follower.stop(); if (analysisFollower === follower) analysisFollower = null; };
   });
 
   function timeAt(clientX: number) {
@@ -175,9 +190,10 @@
 </script>
 
 <div class="waveform-view" ontouchstart={(event) => event.stopPropagation()} ontouchend={(event) => event.stopPropagation()} role="region" aria-label="Waveform">
-  <div bind:this={container} class="waveform">
+  <div bind:this={container} class="waveform" class:layered={Boolean(analysisView.analysis) && $activeLayers.size > 0}>
     {#if waveformUrl}<img src={waveformUrl} alt={`Waveform for ${asset.canonicalMetadata.recordingTitle}`} />
     {:else}<div class:pending class="waveform-grid"></div>{/if}
+    <AnalysisCanvas analysis={analysisView.analysis} playheadS={playheadMs / 1000} />
     <div class="region-lane" onpointerdown={startRegion} onpointermove={moveRegion} onpointerup={endRegion} onpointercancel={endRegion} ondblclick={clearSelection} onkeydown={(event) => { if (event.key === 'Escape') clearSelection(); }} role="button" tabindex="0" aria-label="Drag to select waveform region">
       {#if inMs !== null}<span class="marker in" style={`left:${inPercent}%`}>IN</span>{/if}
       {#if outMs !== null}<span class="marker out" style={`left:${outPercent}%`}>OUT</span>{/if}
@@ -192,6 +208,7 @@
     <span class="playhead" style={`left:${playheadPercent}%`}></span>
     <span class="clock start">00:00</span><span class="clock end">{formatDuration(durationMs)}</span>
   </div>
+  <AnalysisLayerBar analysis={analysisView.analysis} status={analysisView.status} error={analysisView.error} onanalyze={() => analysisFollower?.start()} />
   <div class="waveform-footer">
     <span>{inMs === null ? 'IN —' : `IN ${formatDuration(inMs)}`} · {outMs === null ? 'OUT —' : `OUT ${formatDuration(outMs)}`}</span>
     {#if inMs !== null && outMs !== null}<button onclick={saveSegment}>SAVE</button>{/if}
@@ -201,5 +218,5 @@
 </div>
 
 <style>
-  .waveform-view{width:100%;height:100%;display:grid;grid-template-rows:1fr 34px;background:#090a09}.waveform{position:relative;min-height:0;overflow:hidden;touch-action:none;user-select:none}.waveform img{width:100%;height:100%;display:block;object-fit:fill;opacity:.88}.waveform-grid{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#1b1d1a 0 1px,transparent 1px 8.333%),linear-gradient(#171916,#0a0b0a)}.waveform-grid.pending{animation:pulse 1.2s ease-in-out infinite alternate}.region-lane,.transport-lane{position:absolute;z-index:2;left:0;right:0}.region-lane{top:0;height:50%;cursor:crosshair}.transport-lane{bottom:0;height:50%;cursor:ew-resize}.midline{position:absolute;z-index:1;top:50%;right:0;left:0;height:1px;background:#ffffff16;pointer-events:none}.selection{position:absolute;top:0;bottom:0;border:0;border-left:1px solid var(--signal);border-right:1px solid var(--signal);background:#c6ff5224;cursor:grab}.handle{position:absolute;top:0;bottom:0;width:28px;transform:translateX(-50%);border:0;background:transparent;cursor:ew-resize;z-index:3}.marker{position:absolute;top:10px;transform:translateX(-50%);z-index:4;color:var(--signal);font:8px ui-monospace,monospace}.playhead{position:absolute;top:0;bottom:0;width:1px;background:#fff;box-shadow:0 0 8px #fff;pointer-events:none;z-index:5}.playhead::after{content:'';position:absolute;top:calc(50% - 4px);left:50%;width:7px;height:7px;border-radius:50%;background:#fff;transform:translate(-50%,-50%)}.clock{position:absolute;z-index:4;bottom:8px;color:var(--muted);font:9px ui-monospace,monospace;pointer-events:none}.clock.start{left:9px}.clock.end{right:9px}.waveform-footer{display:flex;align-items:center;gap:12px;padding:0 12px;border-top:1px solid var(--line);color:var(--muted);font:9px ui-monospace,monospace}.waveform-footer button{margin-left:auto;border:0;background:transparent;color:var(--signal);font:inherit}.failure{color:#ff8e78}@keyframes pulse{to{opacity:.45}}
+  .waveform-view{width:100%;height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto 34px;background:#090a09}.waveform.layered img{opacity:.42}.waveform{position:relative;min-height:0;overflow:hidden;touch-action:none;user-select:none}.waveform img{width:100%;height:100%;display:block;object-fit:fill;opacity:.88}.waveform-grid{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#1b1d1a 0 1px,transparent 1px 8.333%),linear-gradient(#171916,#0a0b0a)}.waveform-grid.pending{animation:pulse 1.2s ease-in-out infinite alternate}.region-lane,.transport-lane{position:absolute;z-index:2;left:0;right:0}.region-lane{top:0;height:50%;cursor:crosshair}.transport-lane{bottom:0;height:50%;cursor:ew-resize}.midline{position:absolute;z-index:1;top:50%;right:0;left:0;height:1px;background:#ffffff16;pointer-events:none}.selection{position:absolute;top:0;bottom:0;border:0;border-left:1px solid var(--signal);border-right:1px solid var(--signal);background:#c6ff5224;cursor:grab}.handle{position:absolute;top:0;bottom:0;width:28px;transform:translateX(-50%);border:0;background:transparent;cursor:ew-resize;z-index:3}.marker{position:absolute;top:10px;transform:translateX(-50%);z-index:4;color:var(--signal);font:8px ui-monospace,monospace}.playhead{position:absolute;top:0;bottom:0;width:1px;background:#fff;box-shadow:0 0 8px #fff;pointer-events:none;z-index:5}.playhead::after{content:'';position:absolute;top:calc(50% - 4px);left:50%;width:7px;height:7px;border-radius:50%;background:#fff;transform:translate(-50%,-50%)}.clock{position:absolute;z-index:4;bottom:8px;color:var(--muted);font:9px ui-monospace,monospace;pointer-events:none}.clock.start{left:9px}.clock.end{right:9px}.waveform-footer{display:flex;align-items:center;gap:12px;padding:0 12px;border-top:1px solid var(--line);color:var(--muted);font:9px ui-monospace,monospace}.waveform-footer button{margin-left:auto;border:0;background:transparent;color:var(--signal);font:inherit}.failure{color:#ff8e78}@keyframes pulse{to{opacity:.45}}
 </style>

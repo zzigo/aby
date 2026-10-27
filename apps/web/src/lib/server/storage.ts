@@ -285,6 +285,18 @@ export async function uploadWasabiArtifact(objectKey: string, localPath: string,
   }));
 }
 
+/** Reads a small derived artifact (JSON analysis documents) below aby/ as text. */
+export async function readWasabiArtifactText(objectKey: string): Promise<string> {
+  const config = readConfig();
+  const key = assertAbyObjectKey(objectKey, config.storagePrefix);
+  const response = await wasabiClient().send(new GetObjectCommand({
+    Bucket: config.WASABI_BUCKET!,
+    Key: toWasabiKey(key, config.wasabiRootPrefix)
+  }));
+  if (!response.Body) throw new AbyError('artifact_stream_unavailable', 'Wasabi did not return the analysis artifact', 502);
+  return response.Body.transformToString('utf-8');
+}
+
 export async function artifactUrl(objectKey: string, contentType: string): Promise<{ url: string; expiresAt: string }> {
   const config = readConfig();
   const key = assertAbyObjectKey(objectKey, config.storagePrefix);

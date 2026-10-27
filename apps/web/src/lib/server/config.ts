@@ -44,7 +44,17 @@ const EnvironmentSchema = z.object({
   OPENSUBTITLES_API_KEY: optionalText,
   OPENSUBTITLES_USERNAME: optionalText,
   ABY_EXTERNAL_METADATA_CONTACT: z.string().trim().default('https://aby.zztt.org'),
-  ACOUSTID_CLIENT_API_KEY: z.string().trim().default('8Xt5HI6Y')
+  ACOUSTID_CLIENT_API_KEY: z.string().trim().default('8Xt5HI6Y'),
+  ABY_ANALYZER_UV_PATH: z.string().trim().default('uv'),
+  ABY_ANALYZER_PROJECT: optionalText,
+  ABY_ANALYZER_BEATS: z.enum(['auto', 'beat-this', 'essentia', 'dp']).default('auto'),
+  ABY_ANALYZER_TIMEOUT_MS: z.coerce.number().int().min(30_000).max(7_200_000).default(1_200_000),
+  ABY_ANALYZER_CONCURRENCY: z.coerce.number().int().min(1).max(4).default(1),
+  ABY_ANALYSIS_CAPTURE_DIR: optionalText,
+  ABY_ANALYSIS_CAPTURE_TTL_HOURS: z.coerce.number().min(1).max(24 * 30).default(24),
+  ABY_ANALYSIS_CAPTURE_MAX_BYTES: z.coerce.number().int().min(1_048_576).max(4_294_967_296).default(524_288_000),
+  ABY_CAPTURE_TOKEN: z.string().trim().min(24).optional(),
+  ABY_CAPTURE_OWNER_ID: optionalText
 });
 
 export type AbyConfig = ReturnType<typeof readConfig>;

@@ -29,6 +29,30 @@ export interface SpectrogramAnalysis {
   createdAt: string;
 }
 
+/** A versioned analysis whose full document is a Wasabi artifact (aby.analysis row + aby.jobs row). */
+export interface DerivedAnalysisRecord {
+  id: string;
+  assetId: string;
+  sourceAssetChecksum: string;
+  artifactObjectKey: string;
+  tool: string;
+  toolVersion: string;
+  summary: Record<string, unknown>;
+  reviewState: 'candidate' | 'accepted' | 'rejected';
+  createdAt: string;
+}
+
+export interface DerivedAnalysisInput {
+  tool: string;
+  toolVersion: string;
+  /** Stable name of the artifact contract, e.g. audio-analysis-v1; part of the idempotency key. */
+  analysisKey: string;
+  parameters: Record<string, unknown>;
+  summary: Record<string, unknown>;
+  artifactObjectKey: string;
+  reviewState: 'candidate' | 'accepted' | 'rejected';
+}
+
 export interface SourceRetirementCandidate {
   id: string;
   provider: string;
@@ -80,6 +104,8 @@ export interface AbyRepository {
   getAsset(ownerId: string, assetId: string): Promise<Asset | null>;
   getSpectrogramAnalysis(ownerId: string, assetId: string): Promise<SpectrogramAnalysis | null>;
   saveSpectrogramAnalysis(ownerId: string, asset: Asset, input: Omit<SpectrogramAnalysis, 'id' | 'assetId' | 'sourceAssetChecksum' | 'createdAt'>): Promise<SpectrogramAnalysis>;
+  getDerivedAnalysis(ownerId: string, assetId: string, tool: string): Promise<DerivedAnalysisRecord | null>;
+  saveDerivedAnalysis(ownerId: string, asset: Asset, input: DerivedAnalysisInput): Promise<DerivedAnalysisRecord>;
   getTimedText(ownerId: string, assetId: string, textType: TimedTextDocument['textType']): Promise<TimedTextDocument | null>;
   saveTimedText(ownerId: string, assetId: string, input: TimedTextSaveInput): Promise<TimedTextDocument>;
   listSourceRetirementCandidates(ownerId: string): Promise<SourceRetirementCandidate[]>;
@@ -121,11 +147,26 @@ function coverDeliveryUrl(asset: Asset): string | undefined {
   return `/api/assets/${asset.id}/cover?delivery=2&v=${version}`;
 }
 
+function mapDerivedAnalysis(row: any): DerivedAnalysisRecord {
+  return {
+    id: row.id,
+    assetId: row.asset_id,
+    sourceAssetChecksum: row.source_asset_checksum,
+    artifactObjectKey: row.artifact_object_key,
+    tool: row.tool,
+    toolVersion: row.tool_version,
+    summary: row.summary,
+    reviewState: row.review_state,
+    createdAt: new Date(row.created_at).toISOString()
+  };
+}
+
 export class MemoryAbyRepository implements AbyRepository {
   readonly #previews = new Map<string, IngestPreview>();
   readonly #assets = new Map<string, Asset>();
   readonly #segments = new Map<string, Segment>();
   readonly #spectrograms = new Map<string, SpectrogramAnalysis>();
+  readonly #derivedAnalyses = new Map<string, DerivedAnalysisRecord>();
   readonly #timedText = new Map<string, TimedTextDocument[]>();
   readonly #settings = new Map<string, ConversionSettings>();
   readonly #avSubtitleSettings = new Map<string, AvSubtitleSettings>();
@@ -308,6 +349,24 @@ export class MemoryAbyRepository implements AbyRepository {
       ...input, createdAt: new Date().toISOString()
     };
     this.#spectrograms.set(asset.id, analysis);
+    return structuredClone(analysis);
+  }
+
+  async getDerivedAnalysis(ownerId: string, assetId: string, tool: string): Promise<DerivedAnalysisRecord | null> {
+    const asset = await this.getAsset(ownerId, assetId);
+    const analysis = this.#derivedAnalyses.get(`${assetId}:${tool}`);
+    return asset && analysis?.sourceAssetChecksum === asset.checksumSha256 && analysis.reviewState !== 'rejected'
+      ? structuredClone(analysis) : null;
+  }
+
+  async saveDerivedAnalysis(ownerId: string, asset: Asset, input: DerivedAnalysisInput): Promise<DerivedAnalysisRecord> {
+    if (asset.ownerId !== ownerId) throw new AbyError('asset_not_found', 'Asset not found', 404);
+    const analysis: DerivedAnalysisRecord = {
+      id: randomUUID(), assetId: asset.id, sourceAssetChecksum: asset.checksumSha256,
+      artifactObjectKey: input.artifactObjectKey, tool: input.tool, toolVersion: input.toolVersion,
+      summary: input.summary, reviewState: input.reviewState, createdAt: new Date().toISOString()
+    };
+    this.#derivedAnalyses.set(`${asset.id}:${input.tool}`, analysis);
     return structuredClone(analysis);
   }
 
@@ -940,6 +999,63 @@ export class PostgresAbyRepository implements AbyRepository {
         artifactObjectKey: row.artifact_object_key, tool: row.tool, toolVersion: row.tool_version,
         summary: row.summary, reviewState: row.review_state, createdAt: new Date(row.created_at).toISOString()
       };
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+
+  async getDerivedAnalysis(ownerId: string, assetId: string, tool: string): Promise<DerivedAnalysisRecord | null> {
+    const result = await this.#pool.query(
+      `SELECT an.* FROM aby.analysis an
+       JOIN aby.assets a ON a.id=an.asset_id AND a.owner_id=an.owner_id
+       WHERE an.owner_id=$1 AND an.asset_id=$2 AND an.tool=$3
+         AND an.source_asset_checksum=a.checksum_sha256 AND an.review_state<>'rejected'
+       ORDER BY an.created_at DESC LIMIT 1`,
+      [ownerId, assetId, tool]
+    );
+    const row = result.rows[0];
+    return row?.artifact_object_key ? mapDerivedAnalysis(row) : null;
+  }
+
+  async saveDerivedAnalysis(ownerId: string, asset: Asset, input: DerivedAnalysisInput): Promise<DerivedAnalysisRecord> {
+    if (asset.ownerId !== ownerId) throw new AbyError('asset_not_found', 'Asset not found', 404);
+    const client = await this.#pool.connect();
+    const idempotencyKey = `${input.analysisKey}:${ownerId}:${asset.id}:${asset.checksumSha256}`;
+    try {
+      await client.query('BEGIN');
+      const job = await client.query(
+        `INSERT INTO aby.jobs
+         (id,owner_id,type,idempotency_key,state,analysis_requested,payload,result,attempts,started_at,finished_at)
+         VALUES($1,$2,'asset.analyze',$3,'succeeded',true,$4,$5,1,now(),now())
+         ON CONFLICT(idempotency_key) DO UPDATE SET
+           state='succeeded',result=excluded.result,attempts=aby.jobs.attempts+1,finished_at=now(),updated_at=now()
+         RETURNING id`,
+        [randomUUID(), ownerId, idempotencyKey, { assetId: asset.id, checksum: asset.checksumSha256, analysis: input.analysisKey },
+          { artifactObjectKey: input.artifactObjectKey }]
+      );
+      const existing = await client.query(
+        'SELECT id FROM aby.analysis WHERE owner_id=$1 AND asset_id=$2 AND job_id=$3 LIMIT 1',
+        [ownerId, asset.id, job.rows[0].id]
+      );
+      const saved = await client.query(
+        `INSERT INTO aby.analysis
+         (id,owner_id,asset_id,job_id,tool,tool_version,parameters,source_asset_checksum,summary,artifact_object_key,confidence,review_state)
+         VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,NULL,$11)
+         ON CONFLICT(id) DO UPDATE SET
+           tool=excluded.tool,tool_version=excluded.tool_version,parameters=excluded.parameters,
+           source_asset_checksum=excluded.source_asset_checksum,summary=excluded.summary,
+           artifact_object_key=excluded.artifact_object_key,review_state=excluded.review_state,created_at=now()
+         RETURNING *`,
+        [existing.rows[0]?.id ?? randomUUID(), ownerId, asset.id, job.rows[0].id, input.tool, input.toolVersion,
+          input.parameters, asset.checksumSha256, input.summary, input.artifactObjectKey, input.reviewState]
+      );
+      const row = saved.rows[0];
+      if (!row) throw new AbyError('analysis_not_saved', 'Analysis could not be saved', 500);
+      await client.query('COMMIT');
+      return mapDerivedAnalysis(row);
     } catch (error) {
       await client.query('ROLLBACK');
       throw error;
