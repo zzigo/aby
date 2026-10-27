@@ -3,6 +3,7 @@
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
   import PersistentPlayer from '$lib/components/PersistentPlayer.svelte';
+  import KeyboardShortcuts from '$lib/components/KeyboardShortcuts.svelte';
 
   let { children } = $props();
 </script>
@@ -19,6 +20,7 @@
       <a class:active={page.url.pathname.startsWith('/workspace')} href={resolve('/workspace')}>Workspace</a>
       <a class:active={page.url.pathname.startsWith('/storage')} href={resolve('/storage')}>Storage</a>
       <a class:active={page.url.pathname.startsWith('/inspect')} href={resolve('/inspect')}>Inspect</a>
+      <KeyboardShortcuts />
     </nav>
   </header>
 {/if}

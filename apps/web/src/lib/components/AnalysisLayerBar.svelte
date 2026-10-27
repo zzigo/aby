@@ -52,7 +52,7 @@
   </div>
   <div class="metrics">
     {#if status === 'ready' && loud && rhythm && analysis}
-      <span title="Integrated loudness (BS.1770-4)">I {show(loud.integratedLufs)} LUFS</span>
+      <span title="Integrated loudness (BS.1770-4)">I <strong class="integrated">{show(loud.integratedLufs)}</strong> LUFS</span>
       <span title="True peak, 4× oversampled">TP {show(loud.truePeakDbtp)} dBTP</span>
       <span title="Peak-to-loudness ratio: true peak − integrated">PLR {show(loud.plrDb)}</span>
       <span title="Loudness range (EBU Tech 3342)">LRA {show(loud.lraLu)} LU</span>
@@ -80,6 +80,7 @@
   kbd{font:inherit;opacity:.6}
   .metrics{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-left:auto}
   .metrics span{white-space:nowrap}
+  .integrated{color:var(--signal);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
   .run{border:0;background:transparent;color:var(--signal);font:inherit;letter-spacing:.08em;cursor:pointer;padding:4px 0}
   .pending{color:var(--signal);animation:pulse 1s ease-in-out infinite alternate}
   .failure{color:#ff8e78}

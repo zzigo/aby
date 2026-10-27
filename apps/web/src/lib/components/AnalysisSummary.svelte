@@ -27,7 +27,7 @@
   <div class="block">
     <h3>Loudness · BS.1770-4</h3>
     <dl>
-      <div><dt>Integrated</dt><dd>{show(s.loudness.integratedLufs)} LUFS</dd></div>
+      <div class="integrated"><dt>Integrated</dt><dd><strong>{show(s.loudness.integratedLufs)}</strong> LUFS</dd></div>
       <div><dt>True peak</dt><dd>{show(s.loudness.truePeakDbtp)} dBTP</dd></div>
       <div><dt>PLR</dt><dd>{show(s.loudness.plrDb)} dB</dd></div>
       <div><dt>LRA</dt><dd>{show(s.loudness.lraLu)} LU</dd></div>
@@ -90,6 +90,7 @@
   dl div{display:flex;justify-content:space-between;gap:12px;padding:0;border:0;margin:0}
   dt{color:var(--muted);padding:0;font:inherit}
   dd{margin:0;padding:0;color:#e9ebe4;text-align:right;font:inherit}
+  .integrated{align-items:baseline;margin-bottom:4px}.integrated strong{color:var(--signal);font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
   .bands{list-style:none;margin:0;padding:0;display:grid;gap:3px}
   .bands li{display:grid;grid-template-columns:70px 64px 1fr 56px;align-items:center;gap:6px}
   .name{color:#e9ebe4}.range{color:var(--muted)}.value{text-align:right;color:#e9ebe4}
