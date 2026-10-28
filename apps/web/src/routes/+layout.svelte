@@ -4,6 +4,7 @@
   import { page } from '$app/state';
   import PersistentPlayer from '$lib/components/PersistentPlayer.svelte';
   import KeyboardShortcuts from '$lib/components/KeyboardShortcuts.svelte';
+  import PlaybackModeMenu from '$lib/components/PlaybackModeMenu.svelte';
 
   let { children } = $props();
 </script>
@@ -20,8 +21,8 @@
       <a class:active={page.url.pathname.startsWith('/workspace')} href={resolve('/workspace')}>Workspace</a>
       <a class:active={page.url.pathname.startsWith('/storage')} href={resolve('/storage')}>Storage</a>
       <a class:active={page.url.pathname.startsWith('/inspect')} href={resolve('/inspect')}>Inspect</a>
-      <KeyboardShortcuts />
     </nav>
+    <div class="header-tools"><PlaybackModeMenu /><KeyboardShortcuts /></div>
   </header>
 {/if}
 

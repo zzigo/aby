@@ -17,6 +17,7 @@
   } from '$lib/player';
   import AssetAnalysisView from '$lib/components/AssetAnalysisView.svelte';
   import WaveformView from '$lib/components/WaveformView.svelte';
+  import FloatingCapture from '$lib/components/FloatingCapture.svelte';
   import TrackEditor from '$lib/components/TrackEditor.svelte';
   import AlbumEditor from '$lib/components/AlbumEditor.svelte';
 
@@ -43,7 +44,6 @@
   let bookletPageIndex = $state(-1);
   let bookletAssetId = $state('');
   let captureBusy = $state(false);
-  let captureLabel = $state('');
   let lastCapture = $state<Capture | null>(null);
   let lyricsOpen = $state(false);
   let lyricsDocument = $state<TimedTextDocument | null>(null);
@@ -304,14 +304,14 @@
   onMount(() => {
     const handleShortcut = async (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
-      if (target?.matches('input, textarea, select, button, [contenteditable="true"]')
-        || event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
+      if (target?.closest('input, textarea, select, [contenteditable="true"], dialog[open], [popover]:popover-open')
+        || (target?.closest('button') && event.code !== 'Space')
+        || event.defaultPrevented || event.isComposing || event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
       if (event.code === 'Space') {
         event.preventDefault();
         const audio = document.querySelector<HTMLAudioElement>('.persistent-player audio');
         if (audio) {
-          if (audio.paused) await audio.play().catch(() => {});
-          else audio.pause();
+          window.dispatchEvent(new Event('aby:toggle-playback'));
         } else if (selected) {
           await playItem(selected);
         }
@@ -348,7 +348,8 @@
   }
 
   async function navigateTrack(direction: -1 | 1) {
-    const target = selectedAlbumItems[selectedTrackIndex + direction];
+    if (selectedTrackIndex < 0 || !selectedAlbumItems.length) return;
+    const target = selectedAlbumItems[(selectedTrackIndex + direction + selectedAlbumItems.length) % selectedAlbumItems.length];
     if (target) await playItem(target);
   }
 
@@ -554,47 +555,21 @@
     lyricsOpen = true;
   }
 
-  let isPressing = $state(false);
-  let pointerStartMs = 0;
-  let audioStartPlaybackTimeMs = 0;
-
-  function handlePointerDown(event: PointerEvent) {
-    if (!$currentPlayback) return;
-    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
-    isPressing = true;
-    pointerStartMs = Date.now();
-    audioStartPlaybackTimeMs = $currentPlaybackTimeMs;
+  async function captureLastSeconds() {
+    const endMs = $currentPlaybackTimeMs;
+    if (endMs > 0) await saveAudioCapture(Math.max(0, endMs - 5000), endMs);
+    else message = 'Play a few seconds before capturing.';
   }
 
-  async function handlePointerUp(event: PointerEvent) {
-    if (!isPressing) return;
-    isPressing = false;
-    (event.currentTarget as HTMLElement).releasePointerCapture(event.pointerId);
-    const pressDuration = Date.now() - pointerStartMs;
-    const currentAudioTime = $currentPlaybackTimeMs;
-
-    let startMs = 0;
-    let endMs = 0;
-
-    if (pressDuration < 500) {
-      // Tap: last 5 seconds
-      startMs = Math.max(0, currentAudioTime - 5000);
-      endMs = currentAudioTime;
-    } else {
-      // Press & Hold: duration of press
-      startMs = audioStartPlaybackTimeMs;
-      endMs = currentAudioTime;
-    }
-
-    if (endMs > startMs) {
-      await saveAudioCapture(startMs, endMs);
-    }
-  }
-
-  function handlePointerCancel(event: PointerEvent) {
-    if (!isPressing) return;
-    isPressing = false;
-    (event.currentTarget as HTMLElement).releasePointerCapture(event.pointerId);
+  async function updateCaptureLabel(label: string) {
+    if (!lastCapture) return;
+    const response = await fetch(`/api/captures/${lastCapture.id}`, {
+      method: 'PATCH', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ label })
+    });
+    const body = await response.json();
+    if (!response.ok) throw new Error(body.error?.message ?? 'Label could not be saved');
+    lastCapture = body.capture;
   }
 
   async function saveAudioCapture(startMs: number, endMs: number) {
@@ -609,7 +584,6 @@
           assetId: $currentPlayback!.assetId,
           startTimeMs: Math.round(startMs),
           endTimeMs: Math.round(endMs),
-          ...(captureLabel.trim() ? { label: captureLabel.trim() } : {}),
           annotations: []
         })
       });
@@ -739,10 +713,10 @@
       <button class="side-navigation album next" onclick={() => navigateAlbum(1)} disabled={selectedAlbumIndex < 0 || selectedAlbumIndex >= navigationAlbums.length - 1} title="Next album" aria-label="Next album">
         <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M23 7v18M8 8l8 8-8 8" /></svg>
       </button>
-      <button class="side-navigation track previous" onclick={() => navigateTrack(-1)} disabled={selectedTrackIndex <= 0} title="Previous track" aria-label="Previous track">
+      <button class="side-navigation track previous" onclick={() => navigateTrack(-1)} disabled={selectedTrackIndex < 0 || selectedAlbumItems.length < 2} title="Previous track" aria-label="Previous track">
         <svg viewBox="0 0 32 32" aria-hidden="true"><path d="m20 7-9 9 9 9" /></svg>
       </button>
-      <button class="side-navigation track next" onclick={() => navigateTrack(1)} disabled={selectedTrackIndex < 0 || selectedTrackIndex >= selectedAlbumItems.length - 1} title="Next track" aria-label="Next track">
+      <button class="side-navigation track next" onclick={() => navigateTrack(1)} disabled={selectedTrackIndex < 0 || selectedAlbumItems.length < 2} title="Next track" aria-label="Next track">
         <svg viewBox="0 0 32 32" aria-hidden="true"><path d="m12 7 9 9-9 9" /></svg>
       </button>
     {/if}
@@ -752,29 +726,7 @@
       </button>
     {/if}
     {#if $currentPlayback}
-      <div class="audio-capture-tools">
-        <input bind:value={captureLabel} placeholder="ANNOTATION / LABEL" aria-label="Audio capture label" />
-        <div class="audio-capture-row">
-          {#if lastCapture}
-            <nav aria-label="Audio capture share actions">
-              <a href={resolve('/share/[token]', { token: lastCapture.shareToken })} target="_blank">OPEN URL ↗</a>
-              <button onclick={copyCaptureUrl}>COPY URL</button>
-            </nav>
-          {/if}
-          <button
-            class:recording={isPressing}
-            class="master-capture-btn"
-            onpointerdown={handlePointerDown}
-            onpointerup={handlePointerUp}
-            onpointercancel={handlePointerCancel}
-            disabled={captureBusy}
-            aria-label="Capture the last five seconds; hold to capture while pressed"
-            title="Tap: last 5 seconds · Hold: capture while pressed"
-          >
-            {captureBusy ? 'SAVE' : isPressing ? 'RECORD' : 'CAPTURE'}
-          </button>
-        </div>
-      </div>
+      <FloatingCapture capture={lastCapture} busy={captureBusy} oncapture={captureLastSeconds} onlabel={updateCaptureLabel} oncopy={copyCaptureUrl} />
     {/if}
     <div class="view-switcher" aria-label="Visualization selector">
       {#each views as view, index (view)}
@@ -784,11 +736,19 @@
   </section>
 
   <aside class:open={drawerOpen} class="catalog-drawer">
-    <button class="drawer-handle" onclick={() => drawerOpen = !drawerOpen} ontouchstart={startDrawerGesture} ontouchend={endDrawerGesture} aria-expanded={drawerOpen}>
-      <span></span>
-      <strong>Catalog</strong>
-      <small>{items.length} items · {drawerOpen ? 'swipe down to close' : 'swipe up to browse'}</small>
-    </button>
+    <div class="catalog-bar">
+      <button class="drawer-handle" onclick={() => drawerOpen = !drawerOpen} ontouchstart={startDrawerGesture} ontouchend={endDrawerGesture} aria-expanded={drawerOpen}>
+        <span></span><strong>Catalog</strong><small>{items.length} items</small>
+      </button>
+      <div class="catalog-track-navigation" role="group" aria-label="Tracks in current album">
+        <button onclick={() => navigateTrack(-1)} disabled={selectedTrackIndex < 0 || selectedAlbumItems.length < 2} aria-label="Previous track in album" title="Previous track in album">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5l-10 7 10 7Z" /></svg>
+        </button>
+        <button onclick={() => navigateTrack(1)} disabled={selectedTrackIndex < 0 || selectedAlbumItems.length < 2} aria-label="Next track in album" title="Next track in album">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 5v14M5 5l10 7-10 7Z" /></svg>
+        </button>
+      </div>
+    </div>
     <div class="catalog-header">
       <div class="catalog-modes" role="toolbar" aria-label="Catalog grouping">
         <button class:active={catalogMode === 'album'} onclick={() => catalogMode = 'album'} title="Albums" aria-label="Group by album">▣</button>
@@ -877,12 +837,10 @@
 {/if}
 
 <style>
-  .audio-capture-tools{position:absolute;z-index:15;right:24px;bottom:140px;width:min(270px,calc(100vw - 48px));display:grid;justify-items:end;gap:7px}.audio-capture-tools>input{width:190px;height:32px;box-sizing:border-box;padding:0 9px;border:1px solid var(--line);background:rgba(14,15,14,.9);color:#fff;font:9px ui-monospace,monospace;letter-spacing:.07em;outline:0}.audio-capture-tools>input:focus{border-color:var(--signal)}.audio-capture-row{display:flex;align-items:end;justify-content:flex-end;gap:9px}.audio-capture-row nav{display:flex;gap:4px;padding:5px;background:rgba(14,15,14,.9);border:1px solid var(--line)}.audio-capture-row nav a,.audio-capture-row nav button{min-height:31px;padding:0 8px;display:grid;place-items:center;border:0;background:transparent;color:var(--signal);font:9px ui-monospace,monospace;text-decoration:none;letter-spacing:.05em}.master-capture-btn{width:72px;height:72px;flex:0 0 72px;padding:0;display:grid;place-items:center;border:2px solid var(--line);border-radius:50%;background:rgba(23,24,23,.85);color:var(--signal);box-shadow:0 8px 32px rgba(0,0,0,.5);backdrop-filter:blur(8px);font:700 11px/1 ui-monospace,monospace;cursor:pointer;user-select:none;transition:transform .15s,background .15s}.master-capture-btn.recording{border-color:var(--signal);background:var(--signal);color:#101110}.master-capture-btn:disabled{cursor:wait;opacity:.7}
   .work-group>h3{margin:16px 14px 7px;font:600 11px/1.2 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--signal)}
   .catalog-header{height:48px;flex:0 0 48px;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:0 14px;border-bottom:1px solid var(--line);background:#0e0f0e}.catalog-modes{display:flex;gap:2px}.catalog-modes button{width:34px;height:34px;padding:0;border:0;background:transparent;color:var(--muted);font:16px ui-monospace,monospace}.catalog-modes button.active{background:var(--signal);color:#10110f}.catalog-search{height:34px;min-width:100px;flex:1;display:flex;align-items:center;gap:7px;border-bottom:1px solid #3b3f39;color:var(--muted)}.catalog-search input{width:100%;min-width:0;border:0;background:transparent;color:#fff;outline:0;font:10px ui-monospace,monospace;letter-spacing:.08em}.ontology-root{border-top:0;border-bottom:1px solid var(--line)}
   .album-group{position:relative;margin:0;border-top:1px solid var(--line)}.album-group summary{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:7px 52px 7px 14px;box-sizing:border-box;cursor:pointer;font-size:12px;background:#121411;list-style-position:inside}.album-group summary small{color:var(--muted);font:9px ui-monospace,monospace}.album-group[open] summary{background:#181b16}.album-meta{display:flex;align-items:center;gap:8px}.album-edit-button{position:absolute;z-index:3;top:6px;right:8px;width:36px;height:32px;border:1px solid transparent;background:#151714;color:var(--muted);font-size:16px}.album-edit-button:hover,.album-edit-button:focus-visible{border-color:var(--signal);color:var(--signal)}
   .catalog-items article{position:relative;overflow:hidden;touch-action:pan-y}.catalog-primary{position:relative;z-index:1;padding-right:68px;transition:transform .16s ease;background:var(--surface)}.actions-open .catalog-primary{transform:translateX(92px)}
   .item-actions{position:absolute;inset:0 auto 0 0;width:92px;display:grid;grid-template-columns:1fr 1fr;background:var(--signal)}.item-actions button{border:0;border-right:1px solid #1c2117;background:transparent;color:#10110f;font-size:20px}
   .catalog-edit{position:absolute;z-index:2;top:50%;right:12px;width:38px;height:38px;padding:0;transform:translateY(-50%);border:0;background:transparent;color:var(--muted);font-size:17px}.catalog-edit:hover,.catalog-edit:focus-visible{color:var(--signal)}.actions-open .catalog-edit{pointer-events:none;opacity:0}
-  @media(max-width:760px){.audio-capture-tools{right:14px;bottom:132px}.audio-capture-tools>input{width:170px}}
 </style>

@@ -7,8 +7,7 @@
     currentPlaybackTimeMs,
     playbackIsPlaying,
     playbackLoop,
-    playbackMode,
-    type PlaybackMode
+    playbackMode
   } from '$lib/player';
   import { formatDuration } from '$lib/presentation';
 
@@ -74,20 +73,17 @@
   }
 
   function togglePlay() {
+    if (!(audio && 'switch' in document.createElement('input'))) navigator.vibrate?.(10);
     if (!audio) return;
     if (isPlaying) {
       audio.pause();
+      seekToSegmentStart();
     } else {
       if ($currentPlayback?.endTimeMs !== undefined && audio.currentTime >= $currentPlayback.endTimeMs / 1000) {
         seekToSegmentStart();
       }
       audio.play().catch(() => {});
     }
-  }
-
-  function selectPlaybackMode(mode: PlaybackMode) {
-    playbackMode.set(mode);
-    localStorage.setItem('aby.playback-mode', mode);
   }
 
   function handlePause() {
@@ -174,10 +170,16 @@
   }
 
   onMount(() => {
-    const storedMode = localStorage.getItem('aby.playback-mode');
-    if (storedMode === 'continuous' || storedMode === 'loop-track' || storedMode === 'random') {
-      playbackMode.set(storedMode);
-    }
+    window.addEventListener('aby:toggle-playback', togglePlay);
+    const handleSpace = (event: KeyboardEvent) => {
+      if (page.url.pathname.startsWith('/player') || page.url.pathname.startsWith('/analysis') || page.url.pathname.startsWith('/view')) return;
+      const target = event.target as HTMLElement | null;
+      if (!audio || event.code !== 'Space' || event.defaultPrevented || event.repeat || event.isComposing || event.metaKey || event.ctrlKey || event.altKey
+        || target?.closest('input, textarea, select, [contenteditable="true"], dialog[open], [popover]:popover-open')) return;
+      event.preventDefault();
+      togglePlay();
+    };
+    window.addEventListener('keydown', handleSpace);
     const unsubscribe = currentPlayback.subscribe((item) => {
       if (!item || !('mediaSession' in navigator)) return;
       navigator.mediaSession.metadata = new MediaMetadata({
@@ -186,7 +188,7 @@
         album: 'Aby'
       });
     });
-    return unsubscribe;
+    return () => { unsubscribe(); window.removeEventListener('aby:toggle-playback', togglePlay); window.removeEventListener('keydown', handleSpace); };
   });
 </script>
 
@@ -195,8 +197,9 @@
     class:instrument-mode={page.url.pathname.startsWith('/player')} 
     class="persistent-player" 
     aria-label="Persistent media player"
-    style="position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; height: 60px; background: rgba(16, 17, 16, 0.94); backdrop-filter: blur(16px); border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; padding: 0; overflow: hidden; user-select: none;"
+
   >
+    {#key $currentPlayback}
     <audio 
       bind:this={audio} 
       src={$currentPlayback.url} 
@@ -210,6 +213,7 @@
       onplay={handlePlay}
       style="display: none;"
     ></audio>
+    {/key}
 
     <!-- Interactive Progress & Drag Area -->
     <div 
@@ -233,41 +237,37 @@
       <div style="position: absolute; left: {progressPercent}%; top: 0; bottom: 0; width: 2px; background: var(--signal); pointer-events: none; z-index: 5; box-shadow: 0 0 10px var(--signal);"></div>
     </div>
 
-    <!-- Overprinted titles and Controls (pointer-events none except interactive controls) -->
-    <div style="position: absolute; inset: 0; pointer-events: none; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; z-index: 2;">
-      <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1;">
-        <strong style="font-family: Georgia, serif; font-size: 13px; font-style: italic; font-weight: normal; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 1px 4px #000;">
-          {$currentPlayback.title}
-        </strong>
-        <small style="font-family: ui-sans-serif, system-ui, sans-serif; font-size: 9px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 1px 4px #000;">
-          {$currentPlayback.subtitle}
-        </small>
+    <div class="player-content">
+      <label class="transport-control" class:playing={isPlaying} title={isPlaying ? 'Stop' : 'Play'}>
+        <input type="checkbox" {...{ switch: true }} checked={isPlaying} onchange={togglePlay} aria-label={isPlaying ? 'Stop playback' : 'Play playback'} />
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          {#if isPlaying}<rect x="9" y="9" width="14" height="14" rx="1" />{:else}<path d="m11 7 15 9-15 9Z" />{/if}
+        </svg>
+      </label>
+      <div class="track-identity">
+        <strong>{$currentPlayback.title}</strong><span class="identity-divider" aria-hidden="true">|</span><small>{$currentPlayback.subtitle}</small>
       </div>
-
-      <div style="display: flex; align-items: center; gap: 24px; pointer-events: auto;">
-        <div class="playback-modes" role="toolbar" aria-label="Playback mode">
-          <button class:active={$playbackMode === 'continuous'} onclick={() => selectPlaybackMode('continuous')} title="Continuous album" aria-label="Continuous album">≡→</button>
-          <button class:active={$playbackMode === 'loop-track'} onclick={() => selectPlaybackMode('loop-track')} title="Loop track" aria-label="Loop track">↻1</button>
-          <button class:active={$playbackMode === 'random'} onclick={() => selectPlaybackMode('random')} title="Random catalog" aria-label="Random catalog">⤨</button>
-        </div>
-        <button 
-          onclick={togglePlay}
-          style="background: rgba(16, 17, 16, 0.7); border: 1px solid var(--line); border-radius: 3px; padding: 6px 14px; color: #fff; cursor: pointer; font: 10px ui-monospace, monospace; letter-spacing: 0.08em; font-weight: bold; z-index: 10; transition: border-color 0.2s;"
-          aria-label={isPlaying ? 'Pause' : 'Play'}
-        >
-          {isPlaying ? 'PAUSE' : 'PLAY'}
-        </button>
-
-        <span class="player-time-display">
-          {formatDuration(currentTimeMs)} / -{formatDuration(Math.max(0, durationMs - currentTimeMs))}
-        </span>
-      </div>
+      <span class="player-time-display">
+        {formatDuration(currentTimeMs)} / -{formatDuration(Math.max(0, durationMs - currentTimeMs))}
+      </span>
     </div>
   </aside>
 {/if}
 
 <style>
+  .persistent-player{position:fixed;z-index:20;inset:auto 0 0;height:var(--playbar-height);padding:0 0 env(safe-area-inset-bottom);background:#101110f0;backdrop-filter:blur(16px);border-top:1px solid var(--line);overflow:hidden;user-select:none}
+  .player-content{position:absolute;inset:0 0 env(safe-area-inset-bottom);z-index:2;display:flex;align-items:center;gap:clamp(12px,2vw,28px);padding:0 clamp(10px,2vw,24px);pointer-events:none}
+  .transport-control{position:relative;display:grid;place-items:center;width:56px;height:56px;flex:0 0 56px;margin:0;padding:0;border:1px solid var(--line);border-radius:50%;background:#101110b3;color:var(--signal);pointer-events:auto;cursor:pointer;touch-action:manipulation}
+  .transport-control input{position:absolute;inset:0;width:100%;height:100%;padding:0;margin:0;opacity:.001;cursor:pointer;z-index:1}
+  .transport-control:focus-within{outline:2px solid var(--signal);outline-offset:2px}.transport-control:active{transform:scale(.94)}
+  .transport-control svg{width:30px;height:30px;fill:currentColor;pointer-events:none}
+  .track-identity{display:flex;align-items:baseline;justify-content:flex-start;gap:12px;min-width:0;flex:1;margin-left:clamp(4px,2vw,32px)}
+  .track-identity strong,.track-identity small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 4px #000}
+  .track-identity strong{font:italic 15px Georgia,serif;color:#fff}.track-identity small{font:10px ui-sans-serif,system-ui,sans-serif;color:var(--muted)}.identity-divider{color:var(--muted)}
+
   .player-time-display {
+    flex: 0 0 auto;
+    white-space: nowrap;
     font-family: ui-monospace, monospace;
     font-size: 1.1rem;
     line-height: 1;
@@ -277,33 +277,9 @@
     padding-left: 12px;
   }
 
-  .playback-modes {
-    display: flex;
-    gap: 2px;
-  }
-
-  .playback-modes button {
-    width: 30px;
-    height: 28px;
-    padding: 0;
-    border: 1px solid transparent;
-    background: rgba(16, 17, 16, 0.7);
-    color: var(--muted);
-    cursor: pointer;
-    font: 10px ui-monospace, monospace;
-  }
-
-  .playback-modes button.active {
-    border-color: var(--signal);
-    color: var(--signal);
-  }
-
   @media (max-width: 600px) {
-    .playback-modes button {
-      width: 25px;
-      height: 25px;
-      font-size: 9px;
-    }
+    .track-identity{flex-direction:column;align-items:stretch;justify-content:center;gap:3px;margin-left:0}.track-identity strong{font-size:14px}.track-identity small{font-size:9px}.identity-divider{display:none}
+    .player-content{gap:10px}.transport-control{width:56px;height:56px;flex-basis:56px}
 
     .player-time-display {
       font-size: 0.6rem;

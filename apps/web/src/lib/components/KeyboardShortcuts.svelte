@@ -6,9 +6,9 @@
   let message = $state('');
   const groups = [
     { title: 'Everywhere', shortcuts: [['F', 'Toggle fullscreen'], ['Shift + / (?)', 'Toggle keyboard help'], ['Esc', 'Close help / exit fullscreen']] },
-    { title: 'Listen', shortcuts: [['Space', 'Play / pause'], ['C', 'Capture the previous 5 seconds'], ['E', 'Edit the selected album']] },
+    { title: 'Listen', shortcuts: [['Space', 'Play / stop'], ['C', 'Capture the previous 5 seconds'], ['E', 'Edit the selected album']] },
     { title: 'Analysis', shortcuts: [['Space', 'Play / pause the selected capture'], ['R', 'Start / stop recording']] },
-    { title: 'Analysis layers · Waveform & Analysis', shortcuts: [...ANALYSIS_LAYERS.map((layer) => [layer.hotkey, layer.title]), ['0', 'Toggle all layers']] },
+    { title: 'Analysis layers · Analysis', shortcuts: [...ANALYSIS_LAYERS.map((layer) => [layer.hotkey, layer.title]), ['0', 'Toggle all layers']] },
     { title: 'Gallery', shortcuts: [['⌘ + /', 'Toggle gallery settings']] },
     { title: 'View', shortcuts: [['⌘ / Ctrl + Shift + \\', 'Toggle sidebar']] },
     { title: 'Focused controls', shortcuts: [['Esc', 'Clear a waveform region / cancel a new collection lane'], ['Enter', 'Confirm a new collection lane'], ['Enter / Space', 'Toggle the Storage console']] }

@@ -2,6 +2,20 @@ import { describe, expect, test } from 'bun:test';
 import { MemoryAvRepository, postgresJson } from '../src/lib/server/av-repository';
 
 describe('deferred AV catalog workflow', () => {
+  test('capture labels can change after saving without changing the fragment or its share link', async () => {
+    const repository = new MemoryAvRepository();
+    const capture = await repository.createCapture('owner-a', {
+      mediaKind: 'audio', assetId: 'asset-a', startTimeMs: 3_000, endTimeMs: 8_000, annotations: []
+    });
+    await expect(repository.updateCaptureLabel('owner-b', capture.id, 'Another owner')).rejects.toMatchObject({ status: 404 });
+    const updated = await repository.updateCaptureLabel('owner-a', capture.id, 'Timbre change');
+    expect(updated.label).toBe('Timbre change');
+    expect(updated.startTimeMs).toBe(capture.startTimeMs);
+    expect(updated.endTimeMs).toBe(capture.endTimeMs);
+    expect(updated.shareToken).toBe(capture.shareToken);
+    expect((await repository.getCaptureByToken(capture.shareToken))?.label).toBe('Timbre change');
+    expect((await repository.updateCaptureLabel('owner-a', capture.id, '')).label).toBeUndefined();
+  });
   test('serializes every array as JSONB rather than a PostgreSQL array literal', () => {
     expect(postgresJson(['ru', 'en'])).toBe('["ru","en"]');
     expect(postgresJson([{ name: 'Andrei Tarkovsky', role: 'Director', externalIds: {} }])).toBe('[{"name":"Andrei Tarkovsky","role":"Director","externalIds":{}}]');

@@ -23,6 +23,7 @@ export interface AvRepository {
   updateOperation(ownerId: string, id: string, patch: OperationPatch): Promise<StorageOperation>;
   updatePendingDestination(ownerId: string, id: string, destinationObjectKey: string): Promise<{ item: AvCatalogItem; operation: StorageOperation }>;
   createCapture(ownerId: string, input: CaptureCreate): Promise<Capture>;
+  updateCaptureLabel(ownerId: string, id: string, label: string): Promise<Capture>;
   listCaptures(ownerId: string): Promise<Capture[]>;
   getCaptureByToken(token: string): Promise<Capture | null>;
 }
@@ -112,6 +113,13 @@ export class MemoryAvRepository implements AvRepository {
     capture.shareUrl = `/share/${capture.shareToken}`;
     this.#captures.set(capture.id, structuredClone(capture));
     return capture;
+  }
+  async updateCaptureLabel(ownerId: string, id: string, label: string) {
+    const capture = this.#captures.get(id);
+    if (!capture || capture.ownerId !== ownerId) throw new AbyError('capture_not_found', 'Capture not found', 404);
+    const updated = { ...capture, label: label || undefined, updatedAt: now() };
+    this.#captures.set(id, structuredClone(updated));
+    return structuredClone(updated);
   }
   async listCaptures(ownerId: string) { return [...this.#captures.values()].filter((capture) => capture.ownerId === ownerId).map((capture) => structuredClone(capture)); }
   async getCaptureByToken(token: string) { const capture = [...this.#captures.values()].find((candidate) => candidate.shareToken === token); return capture ? structuredClone(capture) : null; }
@@ -300,6 +308,11 @@ export class PostgresAvRepository implements AvRepository {
        VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) RETURNING *`,
       [randomUUID(), ownerId, input.mediaKind, input.assetId ?? null, input.avItemId ?? null, input.startTimeMs, input.endTimeMs, input.label ?? null, postgresJson(input.annotations), randomBytes(24).toString('base64url')]
     );
+    return mapCapture(result.rows[0]);
+  }
+  async updateCaptureLabel(ownerId: string, id: string, label: string) {
+    const result = await this.#pool.query('UPDATE aby.captures SET label=$1, updated_at=now() WHERE id=$2 AND owner_id=$3 RETURNING *', [label || null, id, ownerId]);
+    if (!result.rows[0]) throw new AbyError('capture_not_found', 'Capture not found', 404);
     return mapCapture(result.rows[0]);
   }
   async listCaptures(ownerId: string) { const result = await this.#pool.query('SELECT * FROM aby.captures WHERE owner_id=$1 ORDER BY created_at DESC', [ownerId]); return result.rows.map(mapCapture); }
