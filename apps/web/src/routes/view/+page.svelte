@@ -27,6 +27,42 @@
     fallbackUrl: string;
   }
 
+  interface MovieDbInfo {
+    title: string;
+    originalTitle: string;
+    year: number | null;
+    runtimeMin: number | null;
+    tagline: string;
+    overview: string;
+    genres: string[];
+    countries: string[];
+    directors: string[];
+    writers: string[];
+    composers: string[];
+    cinematography: string[];
+    cast: Array<{ name: string; character: string }>;
+    posterUrl: string | null;
+    imdbId: string | null;
+    tmdbId: string | null;
+    voteAverage: number | null;
+  }
+
+  interface SubCandidate {
+    fileId: number;
+    lang: string;
+    release: string;
+    downloads: number;
+    hearingImpaired: boolean;
+  }
+
+  interface CaptureInterval {
+    id: string;
+    startSec: number;
+    endSec: number;
+    label: string;
+    createdAt: string;
+  }
+
   let movies = $state<MovieItem[]>([]);
   let loading = $state(true);
   let errorMsg = $state('');
@@ -40,10 +76,50 @@
   let controlsVisible = $state(true);
   let hideTimer: ReturnType<typeof setTimeout> | undefined;
 
+  // Minimal popovers & right info sidebar
+  let openMenu = $state<'audio' | 'sub' | null>(null);
+  let infoOpen = $state(false);
+  let infoLoading = $state(false);
+  let dbInfo = $state<MovieDbInfo | null>(null);
+
+  // OpenSubtitles search state
+  let subSearching = $state(false);
+  let subInstalling = $state<number | null>(null);
+  let subCandidates = $state<SubCandidate[]>([]);
+  let subNotice = $state('');
+
+  // Capture interval state
+  let captureIn = $state<number | null>(null);
+  let captureOut = $state<number | null>(null);
+  let captureLabel = $state('');
+  let captures = $state<CaptureInterval[]>([]);
+  let savingCapture = $state(false);
+
+  // Subtle shortcut toast
+  let toastText = $state('');
+  let toastTimer: ReturnType<typeof setTimeout> | undefined;
+
   let stageEl = $state<HTMLElement | null>(null);
   let videoEl = $state<HTMLVideoElement | null>(null);
   let altAudioEl = $state<HTMLAudioElement | null>(null);
   let usingAltAudio = $state(false);
+
+  function showToast(text: string) {
+    toastText = text;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toastText = '';
+    }, 1800);
+  }
+
+  function fmtTime(sec: number): string {
+    const s = Math.max(0, Math.floor(sec));
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const r = s % 60;
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return h > 0 ? `${h}:${pad(m)}:${pad(r)}` : `${pad(m)}:${pad(r)}`;
+  }
 
   onMount(async () => {
     try {
@@ -61,10 +137,37 @@
   function wakeControls() {
     controlsVisible = true;
     clearTimeout(hideTimer);
-    if (active) {
+    if (active && !openMenu && !infoOpen) {
       hideTimer = setTimeout(() => {
-        if (videoEl && !videoEl.paused) controlsVisible = false;
+        if (videoEl && !videoEl.paused && !openMenu && !infoOpen) controlsVisible = false;
       }, 2800);
+    }
+  }
+
+  async function loadMovieInfo(movie: MovieItem) {
+    infoLoading = true;
+    dbInfo = null;
+    try {
+      const qs = new URLSearchParams({ title: movie.title });
+      if (movie.year) qs.set('year', String(movie.year));
+      const res = await fetch(`/api/av/movies/info?${qs.toString()}`);
+      const body = await res.json();
+      if (res.ok) dbInfo = body.info ?? null;
+    } catch {
+      /* ignore */
+    } finally {
+      infoLoading = false;
+    }
+  }
+
+  async function loadCaptures(movie: MovieItem) {
+    captures = [];
+    try {
+      const res = await fetch(`/api/av/movies/captures?key=${encodeURIComponent(movie.mp4Key)}`);
+      const body = await res.json();
+      if (res.ok) captures = body.captures ?? [];
+    } catch {
+      /* ignore */
     }
   }
 
@@ -75,8 +178,18 @@
     selectedAudioIdx = 0;
     selectedSubKey = movie.subtitles[0]?.key ?? '';
     usingAltAudio = false;
+    openMenu = null;
+    infoOpen = false;
+    subCandidates = [];
+    subNotice = '';
+    captureIn = null;
+    captureOut = null;
+    captureLabel = '';
     loadingPlay = true;
     wakeControls();
+
+    void loadMovieInfo(movie);
+    void loadCaptures(movie);
 
     try {
       const res = await fetch(`/api/av/movies/play?key=${encodeURIComponent(movie.mp4Key)}`);
@@ -105,6 +218,8 @@
     }
     active = null;
     videoUrl = '';
+    openMenu = null;
+    infoOpen = false;
     usingAltAudio = false;
   }
 
@@ -128,13 +243,16 @@
       const match = active?.subtitles[i]?.key === subKey;
       track.mode = subKey && match ? 'showing' : 'hidden';
     }
+    const label = active?.subtitles.find((s) => s.key === subKey)?.label ?? 'Off';
+    showToast(`Subtitles: ${label}`);
   }
 
   function applyAudioTrack(idx: number) {
     selectedAudioIdx = idx;
+    const chosen = audioTracks[idx];
+    if (chosen) showToast(`Audio: ${chosen.label}`);
     if (!videoEl) return;
 
-    // 1. Native HTML5 audioTracks (Safari / iOS / iPadOS)
     const nativeTracks = (videoEl as any).audioTracks as
       | { length: number; [i: number]: { enabled: boolean } }
       | undefined;
@@ -148,7 +266,6 @@
       return;
     }
 
-    // 2. Fallback synced audio element for Chrome / Firefox
     if (idx === 0) {
       usingAltAudio = false;
       if (altAudioEl) {
@@ -159,7 +276,6 @@
       return;
     }
 
-    const chosen = audioTracks[idx];
     if (!chosen || !altAudioEl) return;
     usingAltAudio = true;
     videoEl.muted = true;
@@ -177,10 +293,175 @@
     else if (!videoEl.paused && altAudioEl.paused) void altAudioEl.play().catch(() => {});
   }
 
+  async function searchSubtitlesDb() {
+    if (!active) return;
+    subSearching = true;
+    subNotice = '';
+    subCandidates = [];
+    try {
+      const qs = new URLSearchParams({ title: active.title, langs: 'es,en,fr' });
+      if (active.year) qs.set('year', String(active.year));
+      if (dbInfo?.imdbId) qs.set('imdbId', dbInfo.imdbId);
+      const res = await fetch(`/api/av/movies/subtitles?${qs.toString()}`);
+      const body = await res.json();
+      if (!res.ok) throw new Error(body.error?.message ?? 'Search failed');
+      subCandidates = body.candidates ?? [];
+      if (!subCandidates.length) subNotice = 'No subtitles found on OpenSubtitles.';
+    } catch (err) {
+      subNotice = err instanceof Error ? err.message : 'Subtitle search error';
+    } finally {
+      subSearching = false;
+    }
+  }
+
+  async function installSubtitle(cand: SubCandidate) {
+    if (!active) return;
+    subInstalling = cand.fileId;
+    subNotice = '';
+    try {
+      const res = await fetch('/api/av/movies/subtitles', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          mp4Key: active.mp4Key,
+          fileId: cand.fileId,
+          lang: cand.lang,
+          title: active.title,
+        }),
+      });
+      const body = await res.json();
+      if (!res.ok) throw new Error(body.error?.message ?? 'Download failed');
+      const added: SubtitleTrack = body.subtitle;
+      const nextSubs = [...active.subtitles.filter((s) => s.key !== added.key), added];
+      active = { ...active, subtitles: nextSubs };
+      movies = movies.map((m) => (m.id === active!.id ? { ...m, subtitles: nextSubs } : m));
+      setTimeout(() => applySubtitle(added.key), 150);
+      openMenu = null;
+    } catch (err) {
+      subNotice = err instanceof Error ? err.message : 'Install failed';
+    } finally {
+      subInstalling = null;
+    }
+  }
+
+  function toggleAudioMenu() {
+    openMenu = openMenu === 'audio' ? null : 'audio';
+    wakeControls();
+  }
+
+  function toggleSubMenu() {
+    const next = openMenu === 'sub' ? null : 'sub';
+    openMenu = next;
+    wakeControls();
+    if (next === 'sub' && active && active.subtitles.length === 0 && !subCandidates.length && !subSearching) {
+      void searchSubtitlesDb();
+    }
+  }
+
+  function toggleInfo() {
+    infoOpen = !infoOpen;
+    if (infoOpen) openMenu = null;
+    wakeControls();
+  }
+
+  function markIn() {
+    if (!videoEl) return;
+    captureIn = videoEl.currentTime;
+    if (captureOut !== null && captureOut <= captureIn) captureOut = null;
+    showToast(`In: ${fmtTime(captureIn)}`);
+    wakeControls();
+  }
+
+  function markOut() {
+    if (!videoEl) return;
+    captureOut = videoEl.currentTime;
+    if (captureIn === null || captureOut <= captureIn) {
+      captureIn = Math.max(0, captureOut - 10);
+    }
+    showToast(`Out: ${fmtTime(captureOut)}`);
+    wakeControls();
+  }
+
+  async function saveCapture() {
+    if (!active || captureIn === null || captureOut === null || captureOut <= captureIn) return;
+    savingCapture = true;
+    try {
+      const res = await fetch('/api/av/movies/captures', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          mp4Key: active.mp4Key,
+          startSec: captureIn,
+          endSec: captureOut,
+          label: captureLabel.trim() || `${fmtTime(captureIn)}–${fmtTime(captureOut)}`,
+        }),
+      });
+      const body = await res.json();
+      if (res.ok) {
+        captures = body.captures ?? captures;
+        captureIn = null;
+        captureOut = null;
+        captureLabel = '';
+        showToast('Interval saved');
+      }
+    } finally {
+      savingCapture = false;
+    }
+  }
+
+  async function deleteCapture(id: string) {
+    if (!active) return;
+    const res = await fetch(`/api/av/movies/captures?key=${encodeURIComponent(active.mp4Key)}&id=${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    });
+    const body = await res.json();
+    if (res.ok) captures = body.captures ?? [];
+  }
+
+  function jumpToCapture(cap: CaptureInterval) {
+    if (!videoEl) return;
+    videoEl.currentTime = cap.startSec;
+    void videoEl.play().catch(() => {});
+    syncAltAudio();
+    showToast(`${cap.label} (${fmtTime(cap.startSec)})`);
+  }
+
   function onKeyDown(e: KeyboardEvent) {
     if (!active) return;
-    if (e.key === 'Escape' && !document.fullscreenElement) closeMovie();
-    else if (e.key.toLowerCase() === 'f') toggleFullscreen();
+    const tag = (e.target as HTMLElement | null)?.tagName;
+    const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+
+    if ((e.metaKey || e.ctrlKey) && e.shiftKey && (e.key === '\\' || e.key === '|')) {
+      e.preventDefault();
+      toggleInfo();
+      return;
+    }
+    if (typing) return;
+
+    const k = e.key.toLowerCase();
+    if (e.key === 'Escape') {
+      if (openMenu) openMenu = null;
+      else if (infoOpen) infoOpen = false;
+      else if (!document.fullscreenElement) closeMovie();
+    } else if (k === 'f') {
+      e.preventDefault();
+      toggleFullscreen();
+    } else if (k === 'a') {
+      e.preventDefault();
+      toggleAudioMenu();
+    } else if (k === 's') {
+      e.preventDefault();
+      toggleSubMenu();
+    } else if (k === 'i') {
+      e.preventDefault();
+      toggleInfo();
+    } else if (e.key === '[') {
+      e.preventDefault();
+      markIn();
+    } else if (e.key === ']') {
+      e.preventDefault();
+      markOut();
+    }
   }
 </script>
 
@@ -222,84 +503,260 @@
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div
     class="theater"
+    class:info-open={infoOpen}
     bind:this={stageEl}
     onmousemove={wakeControls}
     ontouchstart={wakeControls}
   >
-    <div class="theater-bar" class:hidden={!controlsVisible}>
-      <button type="button" class="bar-btn" onclick={closeMovie} aria-label="Back to gallery">
-        ←
-      </button>
-      <span class="bar-title">
-        {active.title}{#if active.year} <small>{active.year}</small>{/if}
-      </span>
-
-      <div class="bar-controls">
-        {#if audioTracks.length > 1}
-          <label class="pill" aria-label="Audio track">
-            <span class="pill-icon" aria-hidden="true">♪</span>
-            <select
-              value={String(selectedAudioIdx)}
-              onchange={(e) => applyAudioTrack(Number((e.currentTarget as HTMLSelectElement).value))}
-            >
-              {#each audioTracks as track (track.audioIndex)}
-                <option value={String(track.audioIndex)}>{track.label}</option>
-              {/each}
-            </select>
-          </label>
-        {/if}
-
-        {#if active.subtitles.length > 0}
-          <label class="pill" aria-label="Subtitles">
-            <span class="pill-icon" aria-hidden="true">CC</span>
-            <select
-              value={selectedSubKey}
-              onchange={(e) => applySubtitle((e.currentTarget as HTMLSelectElement).value)}
-            >
-              <option value="">Off</option>
-              {#each active.subtitles as sub (sub.key)}
-                <option value={sub.key}>{sub.label}</option>
-              {/each}
-            </select>
-          </label>
-        {/if}
-
-        <button type="button" class="bar-btn" onclick={toggleFullscreen} aria-label="Fullscreen" title="Fullscreen (F)">
-          ⛶
+    <div class="theater-stage">
+      <div class="theater-bar" class:hidden={!controlsVisible && !openMenu}>
+        <button type="button" class="bar-btn" onclick={closeMovie} aria-label="Back to gallery" title="Gallery (Esc)">
+          ←
         </button>
+        <span class="bar-title">
+          {active.title}{#if active.year} <small>{active.year}</small>{/if}
+        </span>
+
+        <div class="bar-controls">
+          <div class="menu-wrap">
+            <button
+              type="button"
+              class="bar-btn"
+              class:active={openMenu === 'audio'}
+              onclick={toggleAudioMenu}
+              title="Audio track (A)"
+              aria-label="Audio track"
+            >
+              A{#if audioTracks[selectedAudioIdx]} <small>{audioTracks[selectedAudioIdx].lang.toUpperCase()}</small>{/if}
+            </button>
+            {#if openMenu === 'audio'}
+              <div class="popover">
+                <div class="pop-head">Audio</div>
+                {#if audioTracks.length === 0}
+                  <div class="pop-empty">Default track</div>
+                {:else}
+                  {#each audioTracks as track (track.audioIndex)}
+                    <button
+                      type="button"
+                      class="pop-item"
+                      class:selected={selectedAudioIdx === track.audioIndex}
+                      onclick={() => { applyAudioTrack(track.audioIndex); openMenu = null; }}
+                    >
+                      <span>{track.label}</span>
+                      <small>{track.lang.toUpperCase()}</small>
+                    </button>
+                  {/each}
+                {/if}
+              </div>
+            {/if}
+          </div>
+
+          <div class="menu-wrap">
+            <button
+              type="button"
+              class="bar-btn"
+              class:active={openMenu === 'sub'}
+              onclick={toggleSubMenu}
+              title="Subtitles (S)"
+              aria-label="Subtitles"
+            >
+              S{#if selectedSubKey} <small>{active.subtitles.find((s) => s.key === selectedSubKey)?.lang.toUpperCase() ?? 'ON'}</small>{/if}
+            </button>
+            {#if openMenu === 'sub'}
+              <div class="popover sub-pop">
+                <div class="pop-head">
+                  <span>Subtitles</span>
+                  <button type="button" class="pop-action" onclick={searchSubtitlesDb} disabled={subSearching}>
+                    {subSearching ? 'Searching…' : 'Search DB'}
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  class="pop-item"
+                  class:selected={!selectedSubKey}
+                  onclick={() => { applySubtitle(''); openMenu = null; }}
+                >
+                  <span>Off</span>
+                </button>
+                {#each active.subtitles as sub (sub.key)}
+                  <button
+                    type="button"
+                    class="pop-item"
+                    class:selected={selectedSubKey === sub.key}
+                    onclick={() => { applySubtitle(sub.key); openMenu = null; }}
+                  >
+                    <span>{sub.label}</span>
+                    <small>{sub.lang.toUpperCase()}</small>
+                  </button>
+                {/each}
+
+                {#if subNotice}
+                  <div class="pop-empty">{subNotice}</div>
+                {/if}
+                {#if subCandidates.length > 0}
+                  <div class="pop-divider">OpenSubtitles</div>
+                  {#each subCandidates as cand (cand.fileId)}
+                    <button
+                      type="button"
+                      class="pop-item"
+                      disabled={subInstalling === cand.fileId}
+                      onclick={() => installSubtitle(cand)}
+                    >
+                      <span class="truncate">{cand.release}</span>
+                      <small>{subInstalling === cand.fileId ? '…' : cand.lang.toUpperCase()}</small>
+                    </button>
+                  {/each}
+                {/if}
+              </div>
+            {/if}
+          </div>
+
+          <button type="button" class="bar-btn" onclick={markIn} title="Mark interval In ([)">
+            [{#if captureIn !== null} <small>{fmtTime(captureIn)}</small>{/if}
+          </button>
+          <button type="button" class="bar-btn" onclick={markOut} title="Mark interval Out (])">
+            ]{#if captureOut !== null} <small>{fmtTime(captureOut)}</small>{/if}
+          </button>
+          {#if captureIn !== null && captureOut !== null && captureOut > captureIn}
+            <button type="button" class="bar-btn accent" onclick={saveCapture} disabled={savingCapture} title="Save clip interval">
+              {savingCapture ? '…' : 'Save'}
+            </button>
+          {/if}
+
+          <button
+            type="button"
+            class="bar-btn"
+            class:active={infoOpen}
+            onclick={toggleInfo}
+            title="Film info & clips (I or ⌘⇧\)"
+            aria-label="Info sidebar"
+          >
+            I
+          </button>
+
+          <button type="button" class="bar-btn" onclick={toggleFullscreen} aria-label="Fullscreen" title="Fullscreen (F)">
+            ⛶
+          </button>
+        </div>
       </div>
+
+      {#if toastText}
+        <div class="toast">{toastText}</div>
+      {/if}
+
+      {#if loadingPlay}
+        <div class="theater-loading">Loading…</div>
+      {:else if videoUrl}
+        <!-- svelte-ignore a11y_media_has_caption -->
+        <video
+          bind:this={videoEl}
+          class="theater-video"
+          src={videoUrl}
+          controls
+          autoplay
+          playsinline
+          crossorigin="anonymous"
+          ondblclick={toggleFullscreen}
+          onloadedmetadata={() => applySubtitle(selectedSubKey)}
+          onplay={syncAltAudio}
+          onpause={syncAltAudio}
+          onseeked={syncAltAudio}
+          ontimeupdate={syncAltAudio}
+        >
+          {#each active.subtitles as sub, i (sub.key)}
+            <track
+              kind="subtitles"
+              src={sub.url}
+              srclang={sub.lang}
+              label={sub.label}
+              default={i === 0}
+            />
+          {/each}
+        </video>
+        <audio bind:this={altAudioEl} preload="none"></audio>
+      {/if}
     </div>
 
-    {#if loadingPlay}
-      <div class="theater-loading">Loading…</div>
-    {:else if videoUrl}
-      <!-- svelte-ignore a11y_media_has_caption -->
-      <video
-        bind:this={videoEl}
-        class="theater-video"
-        src={videoUrl}
-        controls
-        autoplay
-        playsinline
-        crossorigin="anonymous"
-        ondblclick={toggleFullscreen}
-        onloadedmetadata={() => applySubtitle(selectedSubKey)}
-        onplay={syncAltAudio}
-        onpause={syncAltAudio}
-        onseeked={syncAltAudio}
-        ontimeupdate={syncAltAudio}
-      >
-        {#each active.subtitles as sub, i (sub.key)}
-          <track
-            kind="subtitles"
-            src={sub.url}
-            srclang={sub.lang}
-            label={sub.label}
-            default={i === 0}
-          />
-        {/each}
-      </video>
-      <audio bind:this={altAudioEl} preload="none"></audio>
+    {#if infoOpen}
+      <aside class="info-sidebar">
+        <div class="info-head">
+          <strong>{dbInfo?.title || active.title}</strong>
+          <button type="button" class="info-close" onclick={() => (infoOpen = false)} aria-label="Close">×</button>
+        </div>
+
+        {#if infoLoading}
+          <p class="info-muted">Loading metadata…</p>
+        {:else if dbInfo}
+          {#if dbInfo.originalTitle && dbInfo.originalTitle !== dbInfo.title}
+            <p class="info-orig">{dbInfo.originalTitle}</p>
+          {/if}
+          <div class="info-chips">
+            {#if dbInfo.year}<span>{dbInfo.year}</span>{/if}
+            {#if dbInfo.runtimeMin}<span>{dbInfo.runtimeMin} min</span>{/if}
+            {#if dbInfo.voteAverage}<span>★ {dbInfo.voteAverage}</span>{/if}
+            {#each dbInfo.genres as g}<span>{g}</span>{/each}
+          </div>
+          {#if dbInfo.tagline}<p class="info-tagline">“{dbInfo.tagline}”</p>{/if}
+          {#if dbInfo.overview}<p class="info-overview">{dbInfo.overview}</p>{/if}
+
+          <dl class="info-credits">
+            {#if dbInfo.directors.length}<dt>Director</dt><dd>{dbInfo.directors.join(', ')}</dd>{/if}
+            {#if dbInfo.writers.length}<dt>Writing</dt><dd>{dbInfo.writers.join(', ')}</dd>{/if}
+            {#if dbInfo.composers.length}<dt>Music</dt><dd>{dbInfo.composers.join(', ')}</dd>{/if}
+            {#if dbInfo.cinematography.length}<dt>Camera</dt><dd>{dbInfo.cinematography.join(', ')}</dd>{/if}
+            {#if dbInfo.countries.length}<dt>Country</dt><dd>{dbInfo.countries.join(', ')}</dd>{/if}
+          </dl>
+
+          {#if dbInfo.cast.length}
+            <div class="info-section">
+              <h3>Cast</h3>
+              <ul class="cast-list">
+                {#each dbInfo.cast as c}
+                  <li>
+                    <span>{c.name}</span>
+                    {#if c.character}<small>{c.character}</small>{/if}
+                  </li>
+                {/each}
+              </ul>
+            </div>
+          {/if}
+
+          {#if dbInfo.imdbId}
+            <a class="info-link" href={`https://www.imdb.com/title/${dbInfo.imdbId}/`} target="_blank" rel="noreferrer">
+              IMDb ↗
+            </a>
+          {/if}
+        {:else}
+          <p class="info-muted">No database match found for “{active.title}”.</p>
+        {/if}
+
+        <div class="info-section">
+          <h3>Captured intervals</h3>
+          {#if captureIn !== null && captureOut !== null && captureOut > captureIn}
+            <div class="cap-form">
+              <input type="text" bind:value={captureLabel} placeholder="Clip note…" />
+              <button type="button" onclick={saveCapture} disabled={savingCapture}>
+                Save {fmtTime(captureIn)}–{fmtTime(captureOut)}
+              </button>
+            </div>
+          {/if}
+          {#if captures.length === 0}
+            <p class="info-muted">Press <code>[</code> and <code>]</code> while watching to mark a clip interval.</p>
+          {:else}
+            <ul class="cap-list">
+              {#each captures as cap (cap.id)}
+                <li>
+                  <button type="button" class="cap-jump" onclick={() => jumpToCapture(cap)}>
+                    <strong>{cap.label}</strong>
+                    <small>{fmtTime(cap.startSec)} – {fmtTime(cap.endSec)}</small>
+                  </button>
+                  <button type="button" class="cap-del" onclick={() => deleteCapture(cap.id)} aria-label="Delete clip">×</button>
+                </li>
+              {/each}
+            </ul>
+          {/if}
+        </div>
+      </aside>
     {/if}
   </div>
 {/if}
@@ -319,9 +776,7 @@
     color: #7c7e7a;
   }
 
-  .cinema-state.err {
-    color: #ff8e78;
-  }
+  .cinema-state.err { color: #ff8e78; }
 
   .poster-grid {
     display: grid;
@@ -384,23 +839,21 @@
     padding: 0 2px;
   }
 
-  .poster-meta strong {
-    font-size: 13px;
-    font-weight: 500;
-    line-height: 1.3;
-    color: #eceae4;
-  }
-
-  .poster-meta small {
-    font-size: 11px;
-    color: #7d807a;
-  }
+  .poster-meta strong { font-size: 13px; font-weight: 500; line-height: 1.3; color: #eceae4; }
+  .poster-meta small { font-size: 11px; color: #7d807a; }
 
   .theater {
     position: fixed;
     inset: 0;
     z-index: 60;
     background: #000;
+    display: flex;
+  }
+
+  .theater-stage {
+    position: relative;
+    flex: 1;
+    min-width: 0;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -414,29 +867,23 @@
     background: #000;
   }
 
-  .theater-loading {
-    font: 12px ui-monospace, monospace;
-    color: #8a8d86;
-  }
+  .theater-loading { font: 12px ui-monospace, monospace; color: #8a8d86; }
 
   .theater-bar {
     position: absolute;
     top: 0;
     left: 0;
     right: 0;
-    z-index: 10;
+    z-index: 20;
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     padding: 14px 18px;
-    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.78), rgba(0, 0, 0, 0));
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0));
     transition: opacity 0.25s ease;
   }
 
-  .theater-bar.hidden {
-    opacity: 0;
-    pointer-events: none;
-  }
+  .theater-bar.hidden { opacity: 0; pointer-events: none; }
 
   .bar-title {
     font-size: 14px;
@@ -447,66 +894,257 @@
     text-overflow: ellipsis;
   }
 
-  .bar-title small {
-    color: #9a9d96;
-    font-weight: 400;
-    margin-left: 4px;
-  }
+  .bar-title small { color: #9a9d96; font-weight: 400; margin-left: 4px; }
 
   .bar-controls {
     margin-left: auto;
     display: flex;
     align-items: center;
+    gap: 6px;
+  }
+
+  .bar-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(15, 16, 15, 0.74);
+    backdrop-filter: blur(8px);
+    color: #f0eee9;
+    font: 11px ui-monospace, monospace;
+    cursor: pointer;
+  }
+
+  .bar-btn small { opacity: 0.72; font-size: 10px; }
+  .bar-btn:hover, .bar-btn.active { border-color: rgba(255, 255, 255, 0.45); background: rgba(34, 36, 33, 0.88); }
+  .bar-btn.accent { background: #e8e6e1; color: #0a0b0a; border-color: #e8e6e1; }
+
+  .menu-wrap { position: relative; }
+
+  .popover {
+    position: absolute;
+    top: 38px;
+    right: 0;
+    width: 220px;
+    max-height: 60svh;
+    overflow-y: auto;
+    padding: 6px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(14, 15, 14, 0.96);
+    backdrop-filter: blur(12px);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    z-index: 30;
+  }
+
+  .sub-pop { width: 290px; }
+
+  .pop-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 8px 6px;
+    font: 10px ui-monospace, monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #8b8e87;
+  }
+
+  .pop-action {
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: transparent;
+    color: #e8e6e1;
+    border-radius: 4px;
+    padding: 2px 7px;
+    font: 10px ui-monospace, monospace;
+    cursor: pointer;
+  }
+
+  .pop-divider {
+    margin-top: 6px;
+    padding: 6px 8px 3px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    font: 10px ui-monospace, monospace;
+    text-transform: uppercase;
+    color: #7c7f79;
+  }
+
+  .pop-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    padding: 7px 9px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: #e8e6e1;
+    font-size: 12px;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .pop-item:hover { background: rgba(255, 255, 255, 0.08); }
+  .pop-item.selected { background: rgba(255, 255, 255, 0.16); font-weight: 500; }
+  .pop-item small { font: 10px ui-monospace, monospace; color: #9a9d96; flex-shrink: 0; }
+  .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pop-empty { padding: 8px; font-size: 11px; color: #8c8f88; }
+
+  .toast {
+    position: absolute;
+    bottom: 72px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 25;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(12, 13, 12, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: #f3f1ec;
+    font: 12px ui-monospace, monospace;
+    pointer-events: none;
+  }
+
+  .info-sidebar {
+    width: min(360px, 90vw);
+    height: 100%;
+    overflow-y: auto;
+    padding: 18px 20px 32px;
+    background: #101110;
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
+    color: #e8e6e1;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .info-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .info-head strong { font-size: 16px; font-weight: 600; line-height: 1.25; }
+  .info-close { border: 0; background: transparent; color: #9a9d96; font-size: 20px; line-height: 1; cursor: pointer; }
+  .info-orig { margin: -8px 0 0; font-size: 12px; color: #8c8f88; font-style: italic; }
+
+  .info-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .info-chips span {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
+    font: 11px ui-monospace, monospace;
+    color: #c8c6c0;
+  }
+
+  .info-tagline { margin: 0; font-size: 12px; font-style: italic; color: #b5b3ac; }
+  .info-overview { margin: 0; font-size: 13px; line-height: 1.55; color: #d6d4ce; }
+  .info-muted { margin: 0; font-size: 12px; color: #82857f; }
+
+  .info-credits {
+    margin: 0;
+    display: grid;
+    grid-template-columns: 78px 1fr;
+    gap: 6px 10px;
+    font-size: 12px;
+  }
+
+  .info-credits dt { color: #838680; }
+  .info-credits dd { margin: 0; color: #e5e3dd; }
+
+  .info-section {
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    flex-direction: column;
     gap: 8px;
   }
 
-  .bar-btn,
-  .pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    height: 32px;
-    padding: 0 11px;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    background: rgba(15, 16, 15, 0.72);
-    backdrop-filter: blur(8px);
-    color: #f0eee9;
-    font-size: 12px;
-    cursor: pointer;
-  }
-
-  .bar-btn:hover,
-  .pill:hover {
-    border-color: rgba(255, 255, 255, 0.36);
-  }
-
-  .pill-icon {
+  .info-section h3 {
+    margin: 0;
     font: 10px ui-monospace, monospace;
-    opacity: 0.7;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #8b8e87;
   }
 
-  .pill select {
-    border: 0;
-    background: transparent;
-    color: inherit;
+  .cast-list, .cap-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .cast-list li {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
     font-size: 12px;
-    outline: none;
+  }
+
+  .cast-list small { color: #858881; text-align: right; }
+
+  .info-link {
+    align-self: flex-start;
+    font: 11px ui-monospace, monospace;
+    color: #c9c7c1;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  }
+
+  .cap-form { display: flex; gap: 6px; }
+  .cap-form input {
+    flex: 1;
+    min-width: 0;
+    height: 30px;
+    padding: 0 8px;
+    border-radius: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: #171817;
+    color: #f0eee9;
+    font-size: 12px;
+  }
+  .cap-form button {
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 5px;
+    border: 0;
+    background: #e8e6e1;
+    color: #0a0b0a;
+    font: 11px ui-monospace, monospace;
     cursor: pointer;
   }
 
-  .pill select option {
-    background: #141514;
-    color: #f0eee9;
+  .cap-list li { display: flex; align-items: center; gap: 6px; }
+  .cap-jump {
+    flex: 1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 8px;
+    border-radius: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.03);
+    color: #e8e6e1;
+    font-size: 12px;
+    cursor: pointer;
   }
+  .cap-jump:hover { background: rgba(255, 255, 255, 0.08); }
+  .cap-jump small { font: 10px ui-monospace, monospace; color: #9a9d96; }
+  .cap-del { border: 0; background: transparent; color: #8c8f88; font-size: 16px; cursor: pointer; }
+  .cap-del:hover { color: #ff8e78; }
 
   @media (max-width: 640px) {
-    .poster-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px 12px;
-    }
-    .bar-title {
-      font-size: 13px;
-    }
+    .poster-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+    .info-sidebar { position: absolute; right: 0; top: 0; bottom: 0; z-index: 35; }
   }
 </style>
