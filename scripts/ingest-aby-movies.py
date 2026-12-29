@@ -28,6 +28,60 @@ VIDEO_EXTS = {".mkv", ".mp4", ".avi", ".mov", ".m4v", ".vob", ".ts", ".webm"}
 INCOMPLETE_EXTS = {".part", ".!qb", ".tmp", ".crdownload", ".aria2"}
 TEXT_SUB_CODECS = {"subrip", "srt", "ass", "ssa", "webvtt", "mov_text", "text"}
 
+# TMDB ISO 639-1 -> ISO 639-2/B+T codes for matching ffprobe stream language tags
+ISO639_1_TO_2 = {
+    "en": ("eng", "en"),
+    "es": ("spa", "es"),
+    "fr": ("fra", "fre", "fr"),
+    "de": ("deu", "ger", "de"),
+    "it": ("ita", "it"),
+    "pt": ("por", "pt"),
+    "ru": ("rus", "ru"),
+    "ja": ("jpn", "ja"),
+    "ko": ("kor", "ko"),
+    "zh": ("zho", "chi", "zh"),
+    "cn": ("zho", "chi", "zh"),
+    "no": ("nor", "nob", "nno", "no"),
+    "nb": ("nob", "nor", "nb", "no"),
+    "nn": ("nno", "nor", "nn", "no"),
+    "sv": ("swe", "sv"),
+    "da": ("dan", "da"),
+    "fi": ("fin", "fi"),
+    "is": ("isl", "ice", "is"),
+    "pl": ("pol", "pl"),
+    "cs": ("ces", "cze", "cs"),
+    "hu": ("hun", "hu"),
+    "ro": ("ron", "rum", "ro"),
+    "nl": ("nld", "dut", "nl"),
+    "el": ("ell", "gre", "el"),
+    "tr": ("tur", "tr"),
+    "ar": ("ara", "ar"),
+    "he": ("heb", "he"),
+    "fa": ("fas", "per", "fa"),
+    "hi": ("hin", "hi"),
+    "th": ("tha", "th"),
+    "vi": ("vie", "vi"),
+    "uk": ("ukr", "uk"),
+    "sr": ("srp", "sr"),
+    "hr": ("hrv", "hr"),
+    "ca": ("cat", "ca"),
+    "eu": ("eus", "baq", "eu"),
+}
+
+
+def tmdb_lang_codes(iso1):
+    code = (iso1 or "").strip().lower()
+    if not code:
+        return ()
+    return ISO639_1_TO_2.get(code, (code,))
+
+
+def canonical_iso639_2(tag):
+    t = (tag or "und").strip().lower()
+    if len(t) == 2 and t in ISO639_1_TO_2:
+        return ISO639_1_TO_2[t][0]
+    return t or "und"
+
 
 def run(cmd, check=True, capture=False):
     print("+", " ".join(cmd), flush=True)
@@ -116,6 +170,7 @@ def lookup_tmdb(title, year, token, key):
             "year": int(d["release_date"][:4]) if d.get("release_date") else year,
             "director": directors[0] if directors else "",
             "director_slug": slugify_director(directors[0]) if directors else "cinema",
+            "original_language": (d.get("original_language") or "").lower(),
             "poster_url": f"https://image.tmdb.org/t/p/w780{d['poster_path']}" if d.get("poster_path") else None,
         }
     except Exception:
@@ -183,7 +238,7 @@ def sanitize_filename(name):
     return re.sub(r'[\\/:*?"<>|]+', "", name).strip()
 
 
-def process_movie(item, token, key, dry_run=False, keep_local=False):
+def process_movie(item, token, key, dry_run=False, keep_local=False, swap_audio=False):
     video_path = item["video"]
     guess_title, guess_year = clean_filename_guess(os.path.basename(video_path))
     meta = lookup_tmdb(guess_title, guess_year, token, key) or {
@@ -191,6 +246,7 @@ def process_movie(item, token, key, dry_run=False, keep_local=False):
         "year": guess_year,
         "director": "",
         "director_slug": "cinema",
+        "original_language": "",
         "poster_url": None,
     }
     safe_title = sanitize_filename(meta["title"])
@@ -211,6 +267,7 @@ def process_movie(item, token, key, dry_run=False, keep_local=False):
     print(f"    Source : {video_path}")
     print(f"    Target : aby/mov/{dest_rel}/{safe_title}.mp4")
     print(f"    Video  : {vid.get('codec_name') if vid else '?'} ({'lossless copy' if can_copy_video else 'Apple Silicon h264_videotoolbox'})")
+    print(f"    OrigLn : {meta.get('original_language') or 'unknown'} (rule: #0 original -> #1 eng -> #2+ others)")
     print(f"    Audio  : {len(audios)} tracks (max {max_ch}ch -> {'archive spatial' if max_ch > 2 else 'delete source'})")
     print(f"    Subs   : {len(emb_subs)} embedded + {len(item['srts'])} external .srt")
     if dry_run:
@@ -225,12 +282,48 @@ def process_movie(item, token, key, dry_run=False, keep_local=False):
         def lang_of(s):
             return ((s.get("tags") or {}).get("language") or "und").lower()
 
-        ordered_audio = sorted(audios, key=lambda a: (0 if lang_of(a) in ("eng", "en") else 1, a["index"]))
+        def title_of(s):
+            return ((s.get("tags") or {}).get("title") or "").lower()
+
+        # Permanent audio track ordering rule:
+        #   #0 = Original language of the film (from TMDB original_language)
+        #   #1 = English (eng)
+        #   #2+ = All remaining languages (dubs, commentary last)
+        orig_codes = set(tmdb_lang_codes(meta.get("original_language")))
+        eng_codes = {"eng", "en"}
+
+        def audio_priority(a):
+            l = lang_of(a)
+            t = title_of(a)
+            is_commentary = any(w in t for w in ("commentary", "коммент", "kommentar", "comentario"))
+            is_dub = any(w in t for w in ("dub", "дубляж", "озвуч", "doblaje", "voiceover"))
+            if is_commentary:
+                rank = 9
+            elif orig_codes and l in orig_codes and not is_dub:
+                rank = 0
+            elif l in eng_codes and not is_dub:
+                rank = 1
+            elif orig_codes and l in orig_codes:
+                rank = 2
+            elif l in eng_codes:
+                rank = 3
+            elif l == "und":
+                rank = 5
+            else:
+                rank = 4
+            return (rank, a["index"])
+
+        ordered_audio = sorted(audios, key=audio_priority)
+        if swap_audio and len(ordered_audio) >= 2:
+            ordered_audio[0], ordered_audio[1] = ordered_audio[1], ordered_audio[0]
+        if len(audios) >= 2 and all(lang_of(a) == "und" for a in audios):
+            print("    ⚠ Warning: multiple untagged ('und') audio tracks; verify track #0 is original (re-run with --swap-audio if needed).")
+
         selected_audio = []
         seen_langs = set()
         for a in ordered_audio:
-            l = lang_of(a)
-            if l in seen_langs and len(ordered_audio) > 2:
+            l = canonical_iso639_2(lang_of(a))
+            if l != "und" and l in seen_langs and len(ordered_audio) > 2:
                 continue
             seen_langs.add(l)
             selected_audio.append(a)
@@ -263,7 +356,10 @@ def process_movie(item, token, key, dry_run=False, keep_local=False):
             cmd += ["-c:s", "mov_text"]
 
         for idx, a in enumerate(selected_audio):
-            cmd += [f"-metadata:s:a:{idx}", f"language={lang_of(a)}", f"-disposition:a:{idx}", "default" if idx == 0 else "0"]
+            l = canonical_iso639_2(lang_of(a))
+            if l == "und" and idx == 0 and meta.get("original_language"):
+                l = canonical_iso639_2(meta["original_language"])
+            cmd += [f"-metadata:s:a:{idx}", f"language={l}", f"-disposition:a:{idx}", "default" if idx == 0 else "0"]
 
         sub_idx = 0
         used_vtts = set()
@@ -342,6 +438,7 @@ def main():
     parser.add_argument("folder", nargs="?", default=INCOMING_DEFAULT, help="Incoming folder (default: ~/Movies/aby-incoming)")
     parser.add_argument("--dry-run", action="store_true", help="Inspect movies without converting or uploading")
     parser.add_argument("--keep-local", action="store_true", help="Keep local source after upload")
+    parser.add_argument("--swap-audio", action="store_true", help="Swap first two audio tracks (useful for untagged RuTracker AVIs)")
     args = parser.parse_args()
 
     os.makedirs(args.folder, exist_ok=True)
@@ -354,7 +451,7 @@ def main():
     token, key = load_tmdb_creds()
     print(f"Found {len(movies)} movie(s) in {args.folder}")
     for m in movies:
-        process_movie(m, token, key, dry_run=args.dry_run, keep_local=args.keep_local)
+        process_movie(m, token, key, dry_run=args.dry_run, keep_local=args.keep_local, swap_audio=args.swap_audio)
     print("\nAll done! Refresh https://aby.zztt.org/view.")
 
 

@@ -145,7 +145,12 @@
   let audioTracks = $state<AudioTrack[]>([]);
   let selectedAudioIdx = $state(0);
   let selectedSubKey = $state('');
+  let secondarySubKey = $state('');
   let lastSubKey = $state('');
+  let lastSecondarySubKey = $state('');
+  let primaryCueText = $state('');
+  let secondaryCueText = $state('');
+  let nativeIosFs = $state(false);
   let playbackRate = $state(1);
   let loadingPlay = $state(false);
   let controlsVisible = $state(true);
@@ -250,6 +255,10 @@
     return `aby.movie.defaultSub:${mp4Key}`;
   }
 
+  function secondarySubStorageKey(mp4Key: string) {
+    return `aby.movie.secondarySub:${mp4Key}`;
+  }
+
   async function openMovie(movie: MovieItem) {
     active = movie;
     videoUrl = '';
@@ -259,7 +268,13 @@
     const savedSub = typeof localStorage !== 'undefined' ? localStorage.getItem(defaultSubStorageKey(movie.mp4Key)) : null;
     const validSaved = savedSub && movie.subtitles.some((s) => s.key === savedSub) ? savedSub : '';
     selectedSubKey = validSaved || movie.subtitles[0]?.key || '';
+    const savedSec = typeof localStorage !== 'undefined' ? localStorage.getItem(secondarySubStorageKey(movie.mp4Key)) : null;
+    secondarySubKey = savedSec && savedSec !== selectedSubKey && movie.subtitles.some((s) => s.key === savedSec) ? savedSec : '';
     lastSubKey = selectedSubKey;
+    lastSecondarySubKey = secondarySubKey;
+    primaryCueText = '';
+    secondaryCueText = '';
+    nativeIosFs = false;
     usingAltAudio = false;
     openMenu = null;
     infoOpen = false;
@@ -317,22 +332,117 @@
     }
   }
 
-  function applySubtitle(subKey: string, persistDefault = false) {
-    selectedSubKey = subKey;
-    if (subKey) lastSubKey = subKey;
-    if (persistDefault && active && typeof localStorage !== 'undefined') {
-      if (subKey) localStorage.setItem(defaultSubStorageKey(active.mp4Key), subKey);
-      else localStorage.removeItem(defaultSubStorageKey(active.mp4Key));
+  function readTrackCueText(track: TextTrack | undefined): string {
+    if (!track || !track.activeCues || track.activeCues.length === 0) return '';
+    const lines: string[] = [];
+    for (let i = 0; i < track.activeCues.length; i += 1) {
+      const cue = track.activeCues[i] as VTTCue;
+      if (cue?.text) {
+        const clean = String(cue.text).replace(/<[^>]+>/g, '').trim();
+        if (clean) lines.push(clean);
+      }
     }
-    if (!videoEl) return;
+    return lines.join('\n');
+  }
+
+  function syncSubtitleCues() {
+    if (!videoEl || !active) {
+      primaryCueText = '';
+      secondaryCueText = '';
+      return;
+    }
+    const tracks = videoEl.textTracks;
+    const pIdx = selectedSubKey ? active.subtitles.findIndex((s) => s.key === selectedSubKey) : -1;
+    const sIdx = secondarySubKey ? active.subtitles.findIndex((s) => s.key === secondarySubKey) : -1;
+    primaryCueText = pIdx >= 0 ? readTrackCueText(tracks[pIdx]) : '';
+    secondaryCueText = sIdx >= 0 ? readTrackCueText(tracks[sIdx]) : '';
+  }
+
+  function applyTrackModes() {
+    if (!videoEl || !active) return;
     const tracks = videoEl.textTracks;
     for (let i = 0; i < tracks.length; i += 1) {
       const track = tracks[i];
-      const match = active?.subtitles[i]?.key === subKey;
-      track.mode = subKey && match ? 'showing' : 'hidden';
+      const subKey = active.subtitles[i]?.key;
+      const isPrimary = Boolean(selectedSubKey && subKey === selectedSubKey);
+      const isSecondary = Boolean(secondarySubKey && subKey === secondarySubKey);
+      // Keep active tracks in 'hidden' so the browser loads & parses cues without ugly native overlap;
+      // only fall back to native 'showing' for primary if iPhone enters native webkit fullscreen.
+      if (nativeIosFs && isPrimary) {
+        track.mode = 'showing';
+      } else if (isPrimary || isSecondary) {
+        track.mode = 'hidden';
+        track.oncuechange = syncSubtitleCues;
+      } else {
+        track.mode = 'disabled';
+        track.oncuechange = null;
+      }
     }
+    syncSubtitleCues();
+  }
+
+  function applySubtitle(subKey: string, persistDefault = false) {
+    selectedSubKey = subKey;
+    if (subKey && secondarySubKey === subKey) {
+      secondarySubKey = '';
+      if (active && typeof localStorage !== 'undefined') localStorage.removeItem(secondarySubStorageKey(active.mp4Key));
+    }
+    if (!subKey) {
+      secondarySubKey = '';
+    }
+    if (subKey) lastSubKey = subKey;
+    if (persistDefault && active && typeof localStorage !== 'undefined') {
+      if (subKey) localStorage.setItem(defaultSubStorageKey(active.mp4Key), subKey);
+      else {
+        localStorage.removeItem(defaultSubStorageKey(active.mp4Key));
+        localStorage.removeItem(secondarySubStorageKey(active.mp4Key));
+      }
+    }
+    applyTrackModes();
     const label = active?.subtitles.find((s) => s.key === subKey)?.label ?? 'Off';
     showToast(`Subtitles: ${label}`);
+  }
+
+  function toggleSecondarySubtitle(subKey: string) {
+    if (!active) return;
+    if (secondarySubKey === subKey) {
+      secondarySubKey = '';
+      if (typeof localStorage !== 'undefined') localStorage.removeItem(secondarySubStorageKey(active.mp4Key));
+      applyTrackModes();
+      showToast('2nd subtitle: Off');
+      return;
+    }
+    // If user clicks +2 on the current primary, swap it cleanly
+    if (selectedSubKey === subKey) {
+      const prevSec = secondarySubKey;
+      secondarySubKey = subKey;
+      selectedSubKey = prevSec;
+    } else {
+      secondarySubKey = subKey;
+    }
+    lastSecondarySubKey = secondarySubKey;
+    if (typeof localStorage !== 'undefined') {
+      if (secondarySubKey) localStorage.setItem(secondarySubStorageKey(active.mp4Key), secondarySubKey);
+      if (selectedSubKey) localStorage.setItem(defaultSubStorageKey(active.mp4Key), selectedSubKey);
+    }
+    applyTrackModes();
+    const label = active.subtitles.find((s) => s.key === subKey)?.label ?? '';
+    showToast(`2nd subtitle: ${label}`);
+  }
+
+  function swapSubtitles() {
+    if (!active || !selectedSubKey || !secondarySubKey) return;
+    const tmp = selectedSubKey;
+    selectedSubKey = secondarySubKey;
+    secondarySubKey = tmp;
+    lastSubKey = selectedSubKey;
+    lastSecondarySubKey = secondarySubKey;
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(defaultSubStorageKey(active.mp4Key), selectedSubKey);
+      localStorage.setItem(secondarySubStorageKey(active.mp4Key), secondarySubKey);
+    }
+    applyTrackModes();
+    showToast('Swapped subtitles 1 ⇅ 2');
   }
 
   function seekBy(deltaSec: number) {
@@ -378,14 +488,25 @@
       showToast('No subtitles — press E to search DB');
       return;
     }
-    if (selectedSubKey) {
+    if (selectedSubKey || secondarySubKey) {
       lastSubKey = selectedSubKey;
-      applySubtitle('');
+      lastSecondarySubKey = secondarySubKey;
+      selectedSubKey = '';
+      secondarySubKey = '';
+      applyTrackModes();
+      showToast('Subtitles: Off');
     } else {
       const target = (lastSubKey && active.subtitles.some((s) => s.key === lastSubKey))
         ? lastSubKey
         : active.subtitles[0].key;
-      applySubtitle(target);
+      selectedSubKey = target;
+      secondarySubKey = (lastSecondarySubKey && lastSecondarySubKey !== target && active.subtitles.some((s) => s.key === lastSecondarySubKey))
+        ? lastSecondarySubKey
+        : '';
+      applyTrackModes();
+      const p = active.subtitles.find((s) => s.key === selectedSubKey)?.lang.toUpperCase() ?? 'ON';
+      const s = active.subtitles.find((sub) => sub.key === secondarySubKey)?.lang.toUpperCase();
+      showToast(s ? `Subtitles: ${p} + ${s}` : `Subtitles: ${p}`);
     }
   }
 
@@ -441,7 +562,7 @@
     subNotice = '';
     subCandidates = [];
     try {
-      const qs = new URLSearchParams({ title: active.title, langs: 'es,en,fr' });
+      const qs = new URLSearchParams({ title: active.title, langs: 'es,en,fr,no,de,it,pt' });
       if (active.year) qs.set('year', String(active.year));
       if (dbInfo?.imdbId) qs.set('imdbId', dbInfo.imdbId);
       const res = await fetch(`/api/av/movies/subtitles?${qs.toString()}`);
@@ -742,37 +863,63 @@
               class="bar-btn"
               class:active={openMenu === 'sub'}
               onclick={toggleSubMenu}
-              title="Subtitles (S)"
+              title="Subtitles (S) — supports dual languages"
               aria-label="Subtitles"
             >
-              S{#if selectedSubKey} <small>{active.subtitles.find((s) => s.key === selectedSubKey)?.lang.toUpperCase() ?? 'ON'}</small>{/if}
+              S{#if selectedSubKey || secondarySubKey}
+                <small>
+                  {[
+                    active.subtitles.find((s) => s.key === selectedSubKey)?.lang.toUpperCase(),
+                    active.subtitles.find((s) => s.key === secondarySubKey)?.lang.toUpperCase(),
+                  ].filter(Boolean).join('+')}
+                </small>
+              {/if}
             </button>
             {#if openMenu === 'sub'}
               <div class="popover sub-pop">
                 <div class="pop-head">
                   <span>Subtitles</span>
-                  <button type="button" class="pop-action" onclick={searchSubtitlesDb} disabled={subSearching}>
-                    {subSearching ? 'Searching…' : 'Search DB'}
-                  </button>
+                  <div class="pop-head-actions">
+                    {#if selectedSubKey && secondarySubKey}
+                      <button type="button" class="pop-action" onclick={swapSubtitles} title="Swap primary & secondary">
+                        ⇅
+                      </button>
+                    {/if}
+                    <button type="button" class="pop-action" onclick={searchSubtitlesDb} disabled={subSearching}>
+                      {subSearching ? 'Searching…' : 'Search DB'}
+                    </button>
+                  </div>
                 </div>
                 <button
                   type="button"
                   class="pop-item"
-                  class:selected={!selectedSubKey}
-                  onclick={() => { applySubtitle(''); openMenu = null; }}
+                  class:selected={!selectedSubKey && !secondarySubKey}
+                  onclick={() => { applySubtitle('', true); openMenu = null; }}
                 >
                   <span>Off</span>
                 </button>
                 {#each active.subtitles as sub (sub.key)}
-                  <button
-                    type="button"
-                    class="pop-item"
-                    class:selected={selectedSubKey === sub.key}
-                    onclick={() => { applySubtitle(sub.key, true); openMenu = null; }}
-                  >
-                    <span>{sub.label}</span>
-                    <small>{sub.lang.toUpperCase()}</small>
-                  </button>
+                  <div class="sub-row" class:selected={selectedSubKey === sub.key} class:secondary={secondarySubKey === sub.key}>
+                    <button
+                      type="button"
+                      class="sub-primary-btn"
+                      onclick={() => applySubtitle(sub.key, true)}
+                    >
+                      <span class="truncate">{sub.label}</span>
+                      <small>{sub.lang.toUpperCase()}</small>
+                      {#if selectedSubKey === sub.key}<span class="slot-badge primary">1</span>{/if}
+                    </button>
+                    <button
+                      type="button"
+                      class="sub-sec-btn"
+                      class:active={secondarySubKey === sub.key}
+                      onclick={() => toggleSecondarySubtitle(sub.key)}
+                      title="Toggle as 2nd subtitle (top)"
+                      aria-label={`Toggle ${sub.label} as second subtitle`}
+                    >
+                      {secondarySubKey === sub.key ? '2' : '+2'}
+                    </button>
+                  </div>
                 {/each}
 
                 {#if subNotice}
@@ -842,22 +989,33 @@
           playsinline
           crossorigin="anonymous"
           ondblclick={toggleFullscreen}
-          onloadedmetadata={() => applySubtitle(selectedSubKey)}
+          onloadedmetadata={() => applyTrackModes()}
           onplay={syncAltAudio}
           onpause={syncAltAudio}
-          onseeked={syncAltAudio}
-          ontimeupdate={syncAltAudio}
+          onseeked={() => { syncAltAudio(); syncSubtitleCues(); }}
+          ontimeupdate={() => { syncAltAudio(); syncSubtitleCues(); }}
+          onwebkitbeginfullscreen={() => { nativeIosFs = true; applyTrackModes(); }}
+          onwebkitendfullscreen={() => { nativeIosFs = false; applyTrackModes(); }}
         >
-          {#each active.subtitles as sub, i (sub.key)}
+          {#each active.subtitles as sub (sub.key)}
             <track
               kind="subtitles"
               src={sub.url}
               srclang={sub.lang}
               label={sub.label}
-              default={i === 0}
             />
           {/each}
         </video>
+        {#if !nativeIosFs && (primaryCueText || secondaryCueText)}
+          <div class="dual-sub-overlay" aria-live="polite">
+            {#if secondaryCueText}
+              <div class="sub-line secondary">{secondaryCueText}</div>
+            {/if}
+            {#if primaryCueText}
+              <div class="sub-line primary">{primaryCueText}</div>
+            {/if}
+          </div>
+        {/if}
         <audio bind:this={altAudioEl} preload="none"></audio>
       {/if}
     </div>
@@ -1366,7 +1524,104 @@
     z-index: 30;
   }
 
-  .sub-pop { width: 290px; }
+  .sub-pop { width: min(310px, 88vw); }
+  .pop-head-actions { display: flex; align-items: center; gap: 5px; }
+
+  .sub-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    border-radius: 5px;
+    padding: 2px;
+  }
+  .sub-row.selected { background: rgba(255, 255, 255, 0.14); }
+  .sub-row.secondary { background: rgba(245, 216, 122, 0.12); }
+
+  .sub-primary-btn {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 8px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: #e8e6e1;
+    font-size: 12px;
+    text-align: left;
+    cursor: pointer;
+  }
+  .sub-primary-btn:hover { background: rgba(255, 255, 255, 0.06); }
+  .sub-primary-btn small { font: 10px ui-monospace, monospace; color: #9a9d96; flex-shrink: 0; margin-left: auto; }
+
+  .slot-badge.primary {
+    padding: 1px 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.22);
+    color: #fff;
+    font: 600 9.5px ui-monospace, monospace;
+    flex-shrink: 0;
+  }
+
+  .sub-sec-btn {
+    flex-shrink: 0;
+    min-width: 34px;
+    height: 28px;
+    padding: 0 7px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: transparent;
+    color: #a8aba4;
+    font: 10px ui-monospace, monospace;
+    cursor: pointer;
+  }
+  .sub-sec-btn:hover { border-color: rgba(245, 216, 122, 0.55); color: #f5d87a; }
+  .sub-sec-btn.active {
+    border-color: rgba(245, 216, 122, 0.75);
+    background: rgba(245, 216, 122, 0.22);
+    color: #f5d87a;
+    font-weight: 600;
+  }
+
+  .dual-sub-overlay {
+    position: absolute;
+    left: 50%;
+    bottom: clamp(54px, 9svh, 88px);
+    transform: translateX(-50%);
+    width: min(92%, 960px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    z-index: 18;
+    pointer-events: none;
+    text-align: center;
+  }
+
+  .sub-line {
+    display: inline-block;
+    max-width: 100%;
+    padding: 4px 12px;
+    border-radius: 5px;
+    background: rgba(8, 9, 8, 0.72);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+    white-space: pre-line;
+    line-height: 1.35;
+  }
+
+  .sub-line.primary {
+    color: #ffffff;
+    font-size: clamp(15px, 2.2vw, 24px);
+    font-weight: 500;
+  }
+
+  .sub-line.secondary {
+    color: #f5d87a;
+    font-size: clamp(13px, 1.75vw, 19px);
+    font-weight: 400;
+  }
 
   .pop-head {
     display: flex;
