@@ -72,6 +72,8 @@
   let audioTracks = $state<AudioTrack[]>([]);
   let selectedAudioIdx = $state(0);
   let selectedSubKey = $state('');
+  let lastSubKey = $state('');
+  let playbackRate = $state(1);
   let loadingPlay = $state(false);
   let controlsVisible = $state(true);
   let hideTimer: ReturnType<typeof setTimeout> | undefined;
@@ -171,12 +173,20 @@
     }
   }
 
+  function defaultSubStorageKey(mp4Key: string) {
+    return `aby.movie.defaultSub:${mp4Key}`;
+  }
+
   async function openMovie(movie: MovieItem) {
     active = movie;
     videoUrl = '';
     audioTracks = [];
     selectedAudioIdx = 0;
-    selectedSubKey = movie.subtitles[0]?.key ?? '';
+    playbackRate = 1;
+    const savedSub = typeof localStorage !== 'undefined' ? localStorage.getItem(defaultSubStorageKey(movie.mp4Key)) : null;
+    const validSaved = savedSub && movie.subtitles.some((s) => s.key === savedSub) ? savedSub : '';
+    selectedSubKey = validSaved || movie.subtitles[0]?.key || '';
+    lastSubKey = selectedSubKey;
     usingAltAudio = false;
     openMenu = null;
     infoOpen = false;
@@ -234,8 +244,13 @@
     }
   }
 
-  function applySubtitle(subKey: string) {
+  function applySubtitle(subKey: string, persistDefault = false) {
     selectedSubKey = subKey;
+    if (subKey) lastSubKey = subKey;
+    if (persistDefault && active && typeof localStorage !== 'undefined') {
+      if (subKey) localStorage.setItem(defaultSubStorageKey(active.mp4Key), subKey);
+      else localStorage.removeItem(defaultSubStorageKey(active.mp4Key));
+    }
     if (!videoEl) return;
     const tracks = videoEl.textTracks;
     for (let i = 0; i < tracks.length; i += 1) {
@@ -245,6 +260,60 @@
     }
     const label = active?.subtitles.find((s) => s.key === subKey)?.label ?? 'Off';
     showToast(`Subtitles: ${label}`);
+  }
+
+  function seekBy(deltaSec: number) {
+    if (!videoEl) return;
+    const dur = Number.isFinite(videoEl.duration) ? videoEl.duration : Infinity;
+    videoEl.currentTime = Math.max(0, Math.min(dur, videoEl.currentTime + deltaSec));
+    syncAltAudio();
+    showToast(deltaSec > 0 ? `+${deltaSec}s` : `${deltaSec}s`);
+  }
+
+  function adjustSpeed(delta: number) {
+    if (!videoEl) return;
+    const next = Math.round(Math.max(0.25, Math.min(3, playbackRate + delta)) * 100) / 100;
+    playbackRate = next;
+    videoEl.playbackRate = next;
+    if (altAudioEl) altAudioEl.playbackRate = next;
+    showToast(`Speed: ${next.toFixed(2).replace(/\.00$/, '')}×`);
+  }
+
+  function cycleAudio() {
+    if (audioTracks.length <= 1) {
+      showToast(audioTracks[0] ? `Audio: ${audioTracks[0].label}` : 'Single audio track');
+      return;
+    }
+    applyAudioTrack((selectedAudioIdx + 1) % audioTracks.length);
+  }
+
+  function cycleSubtitles() {
+    if (!active || active.subtitles.length === 0) {
+      openMenu = 'sub';
+      wakeControls();
+      void searchSubtitlesDb();
+      return;
+    }
+    const keys = ['', ...active.subtitles.map((s) => s.key)];
+    const cur = keys.indexOf(selectedSubKey);
+    const next = keys[(cur + 1) % keys.length];
+    applySubtitle(next, Boolean(next));
+  }
+
+  function toggleSubtitlesOnOff() {
+    if (!active || active.subtitles.length === 0) {
+      showToast('No subtitles — press E to search DB');
+      return;
+    }
+    if (selectedSubKey) {
+      lastSubKey = selectedSubKey;
+      applySubtitle('');
+    } else {
+      const target = (lastSubKey && active.subtitles.some((s) => s.key === lastSubKey))
+        ? lastSubKey
+        : active.subtitles[0].key;
+      applySubtitle(target);
+    }
   }
 
   function applyAudioTrack(idx: number) {
@@ -335,7 +404,10 @@
       const nextSubs = [...active.subtitles.filter((s) => s.key !== added.key), added];
       active = { ...active, subtitles: nextSubs };
       movies = movies.map((m) => (m.id === active!.id ? { ...m, subtitles: nextSubs } : m));
-      setTimeout(() => applySubtitle(added.key), 150);
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(defaultSubStorageKey(active.mp4Key), added.key);
+      }
+      setTimeout(() => applySubtitle(added.key, true), 150);
       openMenu = null;
     } catch (err) {
       subNotice = err instanceof Error ? err.message : 'Install failed';
@@ -446,12 +518,32 @@
     } else if (k === 'f') {
       e.preventDefault();
       toggleFullscreen();
+    } else if (k === 'l') {
+      e.preventDefault();
+      seekBy(10);
+    } else if (k === 'k') {
+      e.preventDefault();
+      seekBy(-10);
+    } else if (e.shiftKey && (e.key === '>' || e.key === '.')) {
+      e.preventDefault();
+      adjustSpeed(0.25);
+    } else if (e.shiftKey && (e.key === '<' || e.key === ',')) {
+      e.preventDefault();
+      adjustSpeed(-0.25);
+    } else if (k === 'c') {
+      e.preventDefault();
+      toggleSubtitlesOnOff();
     } else if (k === 'a') {
       e.preventDefault();
-      toggleAudioMenu();
+      cycleAudio();
     } else if (k === 's') {
       e.preventDefault();
-      toggleSubMenu();
+      cycleSubtitles();
+    } else if (k === 'e') {
+      e.preventDefault();
+      openMenu = 'sub';
+      wakeControls();
+      void searchSubtitlesDb();
     } else if (k === 'i') {
       e.preventDefault();
       toggleInfo();
@@ -583,7 +675,7 @@
                     type="button"
                     class="pop-item"
                     class:selected={selectedSubKey === sub.key}
-                    onclick={() => { applySubtitle(sub.key); openMenu = null; }}
+                    onclick={() => { applySubtitle(sub.key, true); openMenu = null; }}
                   >
                     <span>{sub.label}</span>
                     <small>{sub.lang.toUpperCase()}</small>
