@@ -70,6 +70,7 @@
     title: string;
     year: number | null;
     quality: string;
+    languages?: string[];
     sizeBytes: number;
     seeders: number;
     magnetUrl: string;
@@ -999,6 +1000,7 @@
                 <div class="ghost-meta">
                   <span class="src-tag">{hit.indexer}</span>
                   {#if hit.quality}<span>{hit.quality}</span>{/if}
+                  {#if hit.languages?.length}<span class="lang-tag">♪ {hit.languages.join(' · ')}</span>{/if}
                   <span>{fmtBytes(hit.sizeBytes)}</span>
                   <span class="seeds">▲ {hit.seeders}</span>
                 </div>
@@ -1166,6 +1168,7 @@
 
   .ghost-meta { display: flex; gap: 8px; flex-wrap: wrap; font: 10px ui-monospace, monospace; color: #92958e; }
   .src-tag { color: #d6d4ce; }
+  .lang-tag { color: #d9c38c; }
   .seeds { color: #8bd49c; }
 
   .ghost-actions { display: flex; gap: 6px; flex-shrink: 0; }

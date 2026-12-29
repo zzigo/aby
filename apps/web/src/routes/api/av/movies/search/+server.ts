@@ -9,6 +9,7 @@ export interface CinemaTorrentHit {
   title: string;
   year: number | null;
   quality: string;
+  languages: string[];
   sizeBytes: number;
   seeders: number;
   magnetUrl: string;
@@ -47,6 +48,48 @@ function detectQuality(text: string): string {
 function detectYear(text: string): number | null {
   const m = text.match(/\b(19[1-9]\d|20[0-2]\d)\b/);
   return m ? Number(m[1]) : null;
+}
+
+const LANG_CODE_MAP: Record<string, string> = {
+  en: 'ENG', eng: 'ENG', english: 'ENG',
+  es: 'SPA', spa: 'SPA', spanish: 'SPA', espanol: 'SPA', latino: 'SPA', castellano: 'SPA',
+  fr: 'FRA', fra: 'FRA', fre: 'FRA', french: 'FRA', truefrench: 'FRA', vff: 'FRA', vf: 'FRA',
+  ru: 'RUS', rus: 'RUS', russian: 'RUS',
+  it: 'ITA', ita: 'ITA', italian: 'ITA',
+  de: 'GER', ger: 'GER', deu: 'GER', german: 'GER',
+  pt: 'POR', por: 'POR', portuguese: 'POR',
+  ja: 'JPN', jpn: 'JPN', japanese: 'JPN',
+  ko: 'KOR', kor: 'KOR', korean: 'KOR',
+  zh: 'ZHO', chi: 'ZHO', chinese: 'ZHO',
+  pl: 'POL', pol: 'POL',
+  multi: 'MULTI', dual: 'DUAL',
+};
+
+function detectLanguages(text: string, fallbackLang?: string): string[] {
+  const found = new Set<string>();
+  const low = text.toLowerCase();
+  if (fallbackLang) {
+    const mapped = LANG_CODE_MAP[fallbackLang.toLowerCase()] || fallbackLang.toUpperCase();
+    if (mapped) found.add(mapped);
+  }
+  const patterns: Array<[RegExp, string]> = [
+    [/\b(multi)\b/i, 'MULTI'],
+    [/\b(dual[\s.-]?audio|dual)\b/i, 'DUAL'],
+    [/\b(eng|english)\b/i, 'ENG'],
+    [/\b(rus|russian|dvo|mvo|avo|dub)\b/i, 'RUS'],
+    [/\b(spa|spanish|latino|castellano|espa[ñn]ol)\b/i, 'SPA'],
+    [/\b(fra|fre|french|truefrench|vff|vfq|vostfr)\b/i, 'FRA'],
+    [/\b(ita|italian)\b/i, 'ITA'],
+    [/\b(ger|german|deutsch)\b/i, 'GER'],
+    [/\b(por|portuguese|dublado)\b/i, 'POR'],
+    [/\b(jpn|japanese)\b/i, 'JPN'],
+    [/\b(kor|korean)\b/i, 'KOR'],
+    [/\b(vose)\b/i, 'VOSE'],
+  ];
+  for (const [re, code] of patterns) {
+    if (re.test(low)) found.add(code);
+  }
+  return [...found];
 }
 
 let cachedProwlarrKey: string | null = null;
@@ -88,6 +131,7 @@ async function searchYts(query: string): Promise<CinemaTorrentHit[]> {
         title: String(m.title || ''),
         year: Number(m.year) || null,
         quality: [t.quality, t.type].filter(Boolean).join(' '),
+        languages: detectLanguages(label, String(m.language || 'en')),
         sizeBytes: Number(t.size_bytes || 0),
         seeders: Number(t.seeds || 0),
         magnetUrl: buildMagnet(hash, label),
@@ -129,6 +173,7 @@ async function searchKnaben(query: string): Promise<CinemaTorrentHit[]> {
       title,
       year: detectYear(title),
       quality: detectQuality(title),
+      languages: detectLanguages(title),
       sizeBytes: Number(h.bytes || 0),
       seeders: Number(h.seeders || 0),
       magnetUrl: magnet,
@@ -167,6 +212,7 @@ async function searchProwlarr(query: string): Promise<CinemaTorrentHit[]> {
       title,
       year: detectYear(title),
       quality: detectQuality(title),
+      languages: detectLanguages(title),
       sizeBytes: Number(r.size || 0),
       seeders: Number(r.seeders || 0),
       magnetUrl: rawMagnet,
@@ -216,6 +262,7 @@ async function searchBitmagnet(query: string): Promise<CinemaTorrentHit[]> {
       title: String(it.content?.title || tName),
       year: Number(it.content?.releaseYear) || detectYear(tName),
       quality: detectQuality(tName),
+      languages: detectLanguages(tName),
       sizeBytes: Number(it.torrent?.size || 0),
       seeders: Number(it.torrent?.seeders || 0),
       magnetUrl: magnet,
