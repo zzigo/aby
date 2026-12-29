@@ -63,9 +63,81 @@
     createdAt: string;
   }
 
+  interface CinemaTorrentHit {
+    id: string;
+    source: 'yts' | 'prowlarr' | 'bitmagnet' | 'knaben';
+    indexer: string;
+    title: string;
+    year: number | null;
+    quality: string;
+    sizeBytes: number;
+    seeders: number;
+    magnetUrl: string;
+    infoHash: string;
+    posterUrl: string | null;
+    imdbId: string | null;
+  }
+
   let movies = $state<MovieItem[]>([]);
   let loading = $state(true);
   let errorMsg = $state('');
+
+  // Ghost Cinema torrent search modal (admin-only, local magnets only)
+  let searchOpen = $state(false);
+  let searchQuery = $state('');
+  let searchLoading = $state(false);
+  let searchError = $state('');
+  let searchHits = $state<CinemaTorrentHit[]>([]);
+  let searchSources = $state<Record<string, number>>({});
+  let searchSourceFilter = $state<'all' | 'yts' | 'prowlarr' | 'bitmagnet' | 'knaben'>('all');
+  let searchSort = $state<'seeds' | 'year' | 'size'>('seeds');
+  let copiedId = $state('');
+
+  const visibleSearchHits = $derived.by(() => {
+    const base = searchSourceFilter === 'all'
+      ? searchHits
+      : searchHits.filter((h) => h.source === searchSourceFilter);
+    return [...base].sort((a, b) => {
+      if (searchSort === 'year') return (b.year ?? 0) - (a.year ?? 0) || b.seeders - a.seeders;
+      if (searchSort === 'size') return b.sizeBytes - a.sizeBytes;
+      return b.seeders - a.seeders;
+    });
+  });
+
+  function fmtBytes(bytes: number): string {
+    if (!bytes) return '—';
+    if (bytes >= 1e9) return `${(bytes / 1e9).toFixed(2)} GB`;
+    return `${Math.round(bytes / 1e6)} MB`;
+  }
+
+  async function runCinemaSearch(event?: SubmitEvent) {
+    event?.preventDefault();
+    const q = searchQuery.trim();
+    if (q.length < 2) return;
+    searchLoading = true;
+    searchError = '';
+    searchHits = [];
+    searchSources = {};
+    try {
+      const res = await fetch(`/api/av/movies/search?q=${encodeURIComponent(q)}`);
+      const body = await res.json();
+      if (!res.ok) throw new Error(body.error?.message ?? 'Search failed');
+      searchHits = body.hits ?? [];
+      searchSources = body.sources ?? {};
+    } catch (err) {
+      searchError = err instanceof Error ? err.message : 'Search failed';
+    } finally {
+      searchLoading = false;
+    }
+  }
+
+  async function copyMagnet(hit: CinemaTorrentHit) {
+    try {
+      await navigator.clipboard.writeText(hit.magnetUrl);
+      copiedId = hit.id;
+      setTimeout(() => { if (copiedId === hit.id) copiedId = ''; }, 1600);
+    } catch { /* ignore */ }
+  }
 
   let active = $state<MovieItem | null>(null);
   let videoUrl = $state('');
@@ -499,9 +571,18 @@
   }
 
   function onKeyDown(e: KeyboardEvent) {
-    if (!active) return;
     const tag = (e.target as HTMLElement | null)?.tagName;
     const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+
+    if (!active) {
+      if (e.key === 'Escape' && searchOpen) {
+        searchOpen = false;
+      } else if (!typing && e.key === '/') {
+        e.preventDefault();
+        searchOpen = true;
+      }
+      return;
+    }
 
     if ((e.metaKey || e.ctrlKey) && e.shiftKey && (e.key === '\\' || e.key === '|')) {
       e.preventDefault();
@@ -564,6 +645,17 @@
 </svelte:head>
 
 <main class="cinema-gallery">
+  <div class="gallery-toolbar">
+    <button
+      type="button"
+      class="ghost-trigger"
+      onclick={() => (searchOpen = true)}
+      title="Search films (YTS · Prowlarr · Bitmagnet · Knaben) — shortcut /"
+      aria-label="Search films"
+    >
+      ⌕ Search films
+    </button>
+  </div>
   {#if loading}
     <p class="cinema-state">Loading…</p>
   {:else if errorMsg && !movies.length}
@@ -853,7 +945,244 @@
   </div>
 {/if}
 
+{#if searchOpen}
+  <!-- svelte-ignore a11y_no_static_element_interactions -->
+  <div class="ghost-backdrop" onclick={(e) => { if (e.target === e.currentTarget) searchOpen = false; }}>
+    <div class="ghost-modal" role="dialog" aria-modal="true" aria-label="Cinema torrent search">
+      <form class="ghost-head" onsubmit={runCinemaSearch}>
+        <input
+          type="search"
+          bind:value={searchQuery}
+          placeholder="Search cinema (YTS · Prowlarr · Bitmagnet · Knaben)…"
+          autofocus
+        />
+        <button type="submit" disabled={searchLoading}>{searchLoading ? '…' : 'Search'}</button>
+        <button type="button" class="ghost-close" onclick={() => (searchOpen = false)} aria-label="Close">×</button>
+      </form>
+
+      <div class="ghost-subbar">
+        <div class="ghost-pills">
+          {#each (['all', 'yts', 'prowlarr', 'bitmagnet', 'knaben'] as const) as src}
+            <button
+              type="button"
+              class:active={searchSourceFilter === src}
+              onclick={() => (searchSourceFilter = src)}
+            >
+              {src === 'all' ? `All (${searchHits.length})` : `${src.toUpperCase()} (${searchSources[src] ?? 0})`}
+            </button>
+          {/each}
+        </div>
+        <button
+          type="button"
+          class="ghost-sort"
+          onclick={() => (searchSort = searchSort === 'seeds' ? 'year' : searchSort === 'year' ? 'size' : 'seeds')}
+        >
+          Sort: {searchSort === 'seeds' ? 'Seeds ↓' : searchSort === 'year' ? 'Year ↓' : 'Size ↓'}
+        </button>
+      </div>
+
+      <div class="ghost-results">
+        {#if searchError}
+          <p class="ghost-msg err">{searchError}</p>
+        {:else if searchLoading}
+          <p class="ghost-msg">Querying YTS, Prowlarr, Bitmagnet & Knaben…</p>
+        {:else if visibleSearchHits.length === 0}
+          <p class="ghost-msg">Type a film title or director. Magnets open locally in your torrent client.</p>
+        {:else}
+          {#each visibleSearchHits as hit (hit.id)}
+            <article class="ghost-row">
+              {#if hit.posterUrl}
+                <img class="ghost-thumb" src={hit.posterUrl} alt="" loading="lazy" />
+              {/if}
+              <div class="ghost-info">
+                <strong>{hit.title}{#if hit.year} <small>{hit.year}</small>{/if}</strong>
+                <div class="ghost-meta">
+                  <span class="src-tag">{hit.indexer}</span>
+                  {#if hit.quality}<span>{hit.quality}</span>{/if}
+                  <span>{fmtBytes(hit.sizeBytes)}</span>
+                  <span class="seeds">▲ {hit.seeders}</span>
+                </div>
+              </div>
+              <div class="ghost-actions">
+                <a class="mag-btn" href={hit.magnetUrl}>Magnet ↗</a>
+                <button type="button" class="copy-btn" onclick={() => copyMagnet(hit)}>
+                  {copiedId === hit.id ? 'Copied' : 'Copy'}
+                </button>
+              </div>
+            </article>
+          {/each}
+        {/if}
+      </div>
+    </div>
+  </div>
+{/if}
+
 <style>
+  .gallery-toolbar {
+    max-width: 1440px;
+    margin: 0 auto 18px;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .ghost-trigger {
+    height: 30px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.04);
+    color: #b8b6b0;
+    font: 11px ui-monospace, monospace;
+    cursor: pointer;
+  }
+
+  .ghost-trigger:hover {
+    border-color: rgba(255, 255, 255, 0.36);
+    color: #f0eee9;
+  }
+
+  .ghost-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: min(8vh, 64px) 16px 24px;
+  }
+
+  .ghost-modal {
+    width: min(820px, 100%);
+    max-height: 82svh;
+    display: flex;
+    flex-direction: column;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: #101110;
+    color: #e8e6e1;
+    overflow: hidden;
+  }
+
+  .ghost-head {
+    display: flex;
+    gap: 8px;
+    padding: 12px 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .ghost-head input {
+    flex: 1;
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: #181a18;
+    color: #f3f1ec;
+    font-size: 13px;
+    outline: none;
+  }
+
+  .ghost-head button {
+    height: 34px;
+    padding: 0 14px;
+    border-radius: 6px;
+    border: 0;
+    background: #e8e6e1;
+    color: #0a0b0a;
+    font: 11px ui-monospace, monospace;
+    cursor: pointer;
+  }
+
+  .ghost-head .ghost-close {
+    width: 34px;
+    padding: 0;
+    background: transparent;
+    color: #9a9d96;
+    font-size: 20px;
+  }
+
+  .ghost-subbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    flex-wrap: wrap;
+  }
+
+  .ghost-pills { display: flex; gap: 4px; flex-wrap: wrap; }
+  .ghost-pills button, .ghost-sort {
+    height: 24px;
+    padding: 0 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: transparent;
+    color: #9a9d96;
+    font: 10px ui-monospace, monospace;
+    cursor: pointer;
+  }
+  .ghost-pills button.active {
+    background: #e8e6e1;
+    color: #0a0b0a;
+    border-color: #e8e6e1;
+  }
+
+  .ghost-results {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .ghost-msg { margin: 28px auto; font: 12px ui-monospace, monospace; color: #82857f; }
+  .ghost-msg.err { color: #ff8e78; }
+
+  .ghost-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 10px;
+    border-radius: 7px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  .ghost-thumb {
+    width: 34px;
+    height: 50px;
+    object-fit: cover;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+
+  .ghost-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .ghost-info strong { font-size: 13px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ghost-info strong small { color: #8f928c; font-weight: 400; margin-left: 4px; }
+
+  .ghost-meta { display: flex; gap: 8px; flex-wrap: wrap; font: 10px ui-monospace, monospace; color: #92958e; }
+  .src-tag { color: #d6d4ce; }
+  .seeds { color: #8bd49c; }
+
+  .ghost-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .mag-btn, .copy-btn {
+    display: inline-flex;
+    align-items: center;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 5px;
+    font: 11px ui-monospace, monospace;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .mag-btn { background: #e8e6e1; color: #0a0b0a; border: 0; }
+  .copy-btn { background: transparent; color: #d0cec8; border: 1px solid rgba(255, 255, 255, 0.16); }
+  .copy-btn:hover { border-color: rgba(255, 255, 255, 0.4); }
+
   .cinema-gallery {
     min-height: calc(100svh - 64px);
     padding: 28px clamp(16px, 4vw, 48px) 64px;
