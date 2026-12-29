@@ -33,7 +33,6 @@
       <a class:active={page.url.pathname.startsWith('/player')} href={resolve('/player')}>Listen</a>
       <a class:active={page.url.pathname.startsWith('/view')} href={resolve('/view')}>View</a>
       <a class:active={page.url.pathname.startsWith('/analysis')} href={resolve('/analysis')}>Analysis</a>
-      <a class:active={page.url.pathname.startsWith('/gallery')} href={resolve('/gallery')}>Gallery</a>
       <a class:active={page.url.pathname.startsWith('/workspace')} href={resolve('/workspace')}>Workspace</a>
     </nav>
     <div class="header-tools">
