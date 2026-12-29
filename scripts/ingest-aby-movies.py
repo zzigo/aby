@@ -1,0 +1,362 @@
+#!/usr/bin/env python3
+"""
+updateaby / ingest-aby-movies.py
+Scans ~/Movies/aby-incoming (or a path passed as $1), converts each movie to
+Aby's canonical browser/mobile-ready MP4 (H.264 + multi-language AAC stereo +
+VTT/mov_text subtitles + TMDB w780 poster) using Apple Silicon VideoToolbox
+hardware acceleration when transcoding is needed, uploads to Wasabi
+(wasabi:untref-licmusica/zzttuntref/aby/mov/<director>/<Year - Title>/),
+archives 5.1+ originals to mov/spatial/, and cleans local incoming files.
+"""
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unicodedata
+import urllib.parse
+import urllib.request
+
+INCOMING_DEFAULT = os.path.expanduser("~/Movies/aby-incoming")
+WASABI_ROOT = "wasabi:untref-licmusica/zzttuntref"
+ABY_MOV = f"{WASABI_ROOT}/aby/mov"
+SPATIAL_DEST = f"{WASABI_ROOT}/mov/spatial"
+VIDEO_EXTS = {".mkv", ".mp4", ".avi", ".mov", ".m4v", ".vob", ".ts", ".webm"}
+INCOMPLETE_EXTS = {".part", ".!qb", ".tmp", ".crdownload", ".aria2"}
+TEXT_SUB_CODECS = {"subrip", "srt", "ass", "ssa", "webvtt", "mov_text", "text"}
+
+
+def run(cmd, check=True, capture=False):
+    print("+", " ".join(cmd), flush=True)
+    return subprocess.run(cmd, check=check, text=True, capture_output=capture)
+
+
+def load_tmdb_creds():
+    token = os.environ.get("TMDB_READ_ACCESS_TOKEN", "").strip()
+    key = os.environ.get("TMDB_API_KEY", "").strip()
+    for env_path in [
+        "/Users/zztt/projects/packages/aby/.env",
+        os.path.expanduser("~/.env"),
+    ]:
+        if os.path.exists(env_path):
+            for line in open(env_path, encoding="utf-8", errors="ignore"):
+                line = line.strip()
+                if not token and line.startswith("TMDB_READ_ACCESS_TOKEN="):
+                    token = line.split("=", 1)[1].strip().strip('"').strip("'")
+                elif not key and line.startswith("TMDB_API_KEY="):
+                    key = line.split("=", 1)[1].strip().strip('"').strip("'")
+    if not token and not key:
+        try:
+            out = subprocess.check_output(
+                ["ssh", "hetzner", 'bash -lc "grep -E \'^TMDB_(READ_ACCESS_TOKEN|API_KEY)=\' /opt/apps/aby/.env"'],
+                text=True,
+                timeout=8,
+            )
+            for line in out.splitlines():
+                if line.startswith("TMDB_READ_ACCESS_TOKEN="):
+                    token = line.split("=", 1)[1].strip().strip('"').strip("'")
+                elif line.startswith("TMDB_API_KEY="):
+                    key = line.split("=", 1)[1].strip().strip('"').strip("'")
+        except Exception:
+            pass
+    return token, key
+
+
+def slugify_director(name):
+    s = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode("ascii").lower()
+    parts = [p for p in re.split(r"[^a-z0-9]+", s) if p]
+    return parts[-1] if parts else "unknown"
+
+
+def clean_filename_guess(name):
+    stem = re.sub(r"\.[^.]+$", "", name)
+    ym = re.search(r"\b(19[1-9]\d|20[0-2]\d)\b", stem)
+    year = int(ym.group(1)) if ym else None
+    title = stem[: ym.start()] if ym else stem
+    title = re.sub(r"[._\[\]()]+", " ", title)
+    title = re.sub(r"\b(1080p|720p|2160p|4k|bdrip|bluray|webrip|web-dl|dvdrip|x264|x265|hevc|avc|aac|ac3|yts|mx|yify)\b.*", "", title, flags=re.I)
+    title = re.sub(r"\s+", " ", title).strip(" -")
+    return title or stem, year
+
+
+def lookup_tmdb(title, year, token, key):
+    if not token and not key:
+        return None
+    params = {"query": title, "include_adult": "false", "language": "en-US"}
+    if year:
+        params["primary_release_year"] = str(year)
+    if not token and key:
+        params["api_key"] = key
+    headers = {"accept": "application/json"}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    try:
+        url = "https://api.themoviedb.org/3/search/movie?" + urllib.parse.urlencode(params)
+        data = json.loads(urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=10).read())
+        results = data.get("results") or []
+        if not results and year:
+            params.pop("primary_release_year", None)
+            url = "https://api.themoviedb.org/3/search/movie?" + urllib.parse.urlencode(params)
+            data = json.loads(urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=10).read())
+            results = data.get("results") or []
+        if not results:
+            return None
+        mid = results[0]["id"]
+        dp = {"append_to_response": "credits", "language": "en-US"}
+        if not token and key:
+            dp["api_key"] = key
+        durl = f"https://api.themoviedb.org/3/movie/{mid}?" + urllib.parse.urlencode(dp)
+        d = json.loads(urllib.request.urlopen(urllib.request.Request(durl, headers=headers), timeout=10).read())
+        directors = [c["name"] for c in (d.get("credits", {}).get("crew") or []) if (c.get("job") or "").lower() == "director"]
+        return {
+            "title": d.get("title") or title,
+            "year": int(d["release_date"][:4]) if d.get("release_date") else year,
+            "director": directors[0] if directors else "",
+            "director_slug": slugify_director(directors[0]) if directors else "cinema",
+            "poster_url": f"https://image.tmdb.org/t/p/w780{d['poster_path']}" if d.get("poster_path") else None,
+        }
+    except Exception:
+        return None
+
+
+def ffprobe_json(path):
+    res = subprocess.check_output([
+        "ffprobe", "-v", "error",
+        "-show_entries", "format=duration:stream=index,codec_type,codec_name,pix_fmt,channels,width,height,disposition:stream_tags=language,title",
+        "-of", "json", path
+    ], text=True)
+    return json.loads(res)
+
+
+def normalize_srt_utf8(srt_path):
+    raw = open(srt_path, "rb").read()
+    for enc in ("utf-8-sig", "utf-8", "cp1251", "latin-1"):
+        try:
+            txt = raw.decode(enc)
+            open(srt_path, "w", encoding="utf-8").write(txt)
+            return True
+        except UnicodeDecodeError:
+            continue
+    return False
+
+
+def find_incoming_movies(root):
+    if not os.path.exists(root):
+        return []
+    found = []
+    for entry in sorted(os.listdir(root)):
+        if entry.startswith("."):
+            continue
+        full = os.path.join(root, entry)
+        if os.path.isfile(full):
+            ext = os.path.splitext(entry)[1].lower()
+            if ext in VIDEO_EXTS and os.path.getsize(full) > 50_000_000:
+                found.append({"video": full, "container_dir": None, "srts": []})
+        elif os.path.isdir(full):
+            # Skip folder if any incomplete download file exists inside
+            has_incomplete = False
+            vids = []
+            srts = []
+            for r, ds, fs in os.walk(full):
+                for f in fs:
+                    if f.startswith("."):
+                        continue
+                    fp = os.path.join(r, f)
+                    ext = os.path.splitext(f)[1].lower()
+                    if ext in INCOMPLETE_EXTS:
+                        has_incomplete = True
+                    elif ext in VIDEO_EXTS and os.path.getsize(fp) > 50_000_000 and "sample" not in f.lower():
+                        vids.append((os.path.getsize(fp), fp))
+                    elif ext == ".srt" and os.path.getsize(fp) > 100:
+                        srts.append(fp)
+            if has_incomplete or not vids:
+                continue
+            vids.sort(reverse=True)
+            found.append({"video": vids[0][1], "container_dir": full, "srts": sorted(srts)})
+    return found
+
+
+def sanitize_filename(name):
+    return re.sub(r'[\\/:*?"<>|]+', "", name).strip()
+
+
+def process_movie(item, token, key, dry_run=False, keep_local=False):
+    video_path = item["video"]
+    guess_title, guess_year = clean_filename_guess(os.path.basename(video_path))
+    meta = lookup_tmdb(guess_title, guess_year, token, key) or {
+        "title": guess_title,
+        "year": guess_year,
+        "director": "",
+        "director_slug": "cinema",
+        "poster_url": None,
+    }
+    safe_title = sanitize_filename(meta["title"])
+    folder_label = f"{meta['year']} - {safe_title}" if meta["year"] else safe_title
+    dest_rel = f"{meta['director_slug']}/{folder_label}"
+    dest_remote = f"{ABY_MOV}/{dest_rel}"
+
+    info = ffprobe_json(video_path)
+    src_dur = float(info.get("format", {}).get("duration") or 0)
+    streams = info.get("streams", [])
+    vid = next((s for s in streams if s.get("codec_type") == "video" and not (s.get("disposition") or {}).get("attached_pic") and s.get("codec_name") != "mjpeg"), None)
+    audios = [s for s in streams if s.get("codec_type") == "audio"]
+    emb_subs = [s for s in streams if s.get("codec_type") == "subtitle" and (s.get("codec_name") or "").lower() in TEXT_SUB_CODECS]
+    max_ch = max((int(a.get("channels") or 0) for a in audios), default=2)
+    can_copy_video = bool(vid and vid.get("codec_name") == "h264" and vid.get("pix_fmt") == "yuv420p")
+
+    print(f"\n==> {safe_title} ({meta['year'] or '?'}) — {meta['director'] or meta['director_slug']}")
+    print(f"    Source : {video_path}")
+    print(f"    Target : aby/mov/{dest_rel}/{safe_title}.mp4")
+    print(f"    Video  : {vid.get('codec_name') if vid else '?'} ({'lossless copy' if can_copy_video else 'Apple Silicon h264_videotoolbox'})")
+    print(f"    Audio  : {len(audios)} tracks (max {max_ch}ch -> {'archive spatial' if max_ch > 2 else 'delete source'})")
+    print(f"    Subs   : {len(emb_subs)} embedded + {len(item['srts'])} external .srt")
+    if dry_run:
+        return
+
+    work = tempfile.mkdtemp(prefix="updateaby-")
+    out_dir = os.path.join(work, "out")
+    os.makedirs(out_dir, exist_ok=True)
+    try:
+        out_mp4 = os.path.join(out_dir, f"{safe_title}.mp4")
+
+        def lang_of(s):
+            return ((s.get("tags") or {}).get("language") or "und").lower()
+
+        ordered_audio = sorted(audios, key=lambda a: (0 if lang_of(a) in ("eng", "en") else 1, a["index"]))
+        selected_audio = []
+        seen_langs = set()
+        for a in ordered_audio:
+            l = lang_of(a)
+            if l in seen_langs and len(ordered_audio) > 2:
+                continue
+            seen_langs.add(l)
+            selected_audio.append(a)
+
+        ext_srts = []
+        for s in item["srts"]:
+            cp = os.path.join(work, os.path.basename(s))
+            shutil.copy2(s, cp)
+            normalize_srt_utf8(cp)
+            ext_srts.append(cp)
+
+        cmd = ["ffmpeg", "-loglevel", "warning", "-y", "-fflags", "+genpts", "-i", video_path]
+        for s in ext_srts:
+            cmd += ["-i", s]
+        cmd += ["-map", f"0:{vid['index']}"]
+        for a in selected_audio:
+            cmd += ["-map", f"0:{a['index']}"]
+        for s in emb_subs:
+            cmd += ["-map", f"0:{s['index']}"]
+        for idx in range(len(ext_srts)):
+            cmd += ["-map", f"{idx + 1}:0"]
+
+        if can_copy_video:
+            cmd += ["-c:v", "copy"]
+        else:
+            cmd += ["-c:v", "h264_videotoolbox", "-q:v", "65", "-pix_fmt", "yuv420p"]
+
+        cmd += ["-c:a", "aac", "-ac", "2", "-b:a", "192k"]
+        if emb_subs or ext_srts:
+            cmd += ["-c:s", "mov_text"]
+
+        for idx, a in enumerate(selected_audio):
+            cmd += [f"-metadata:s:a:{idx}", f"language={lang_of(a)}", f"-disposition:a:{idx}", "default" if idx == 0 else "0"]
+
+        sub_idx = 0
+        used_vtts = set()
+        for s in emb_subs:
+            l = lang_of(s)
+            cmd += [f"-metadata:s:s:{sub_idx}", f"language={l}", f"-disposition:s:{sub_idx}", "0"]
+            vtt_name = f"{safe_title}.{l}.vtt" if f"{safe_title}.{l}.vtt" not in used_vtts else f"{safe_title}.{l}.{sub_idx + 1}.vtt"
+            vtt_path = os.path.join(out_dir, vtt_name)
+            r = run(["ffmpeg", "-loglevel", "warning", "-y", "-i", video_path, "-map", f"0:{s['index']}", "-c:s", "webvtt", vtt_path], check=False)
+            if r.returncode == 0 and os.path.exists(vtt_path) and os.path.getsize(vtt_path) > 30:
+                used_vtts.add(vtt_name)
+            sub_idx += 1
+
+        for s in ext_srts:
+            b = os.path.basename(s).lower()
+            l = "spa" if any(x in b for x in (".es.", ".spa.", "spanish", "latino")) else ("fra" if ".fr." in b else ("rus" if ".ru." in b else "eng"))
+            cmd += [f"-metadata:s:s:{sub_idx}", f"language={l}", f"-disposition:s:{sub_idx}", "0"]
+            vtt_name = f"{safe_title}.{l}.vtt" if f"{safe_title}.{l}.vtt" not in used_vtts else f"{safe_title}.{l}.{sub_idx + 1}.vtt"
+            vtt_path = os.path.join(out_dir, vtt_name)
+            r = run(["ffmpeg", "-loglevel", "warning", "-y", "-i", s, "-c:s", "webvtt", vtt_path], check=False)
+            if r.returncode == 0 and os.path.exists(vtt_path) and os.path.getsize(vtt_path) > 30:
+                used_vtts.add(vtt_name)
+            sub_idx += 1
+
+        cmd += [
+            "-metadata", f"title={safe_title}",
+            "-metadata", f"date={meta['year'] or ''}",
+            "-metadata", f"artist={meta['director']}",
+            "-movflags", "+faststart",
+            out_mp4,
+        ]
+        run(cmd)
+
+        out_info = ffprobe_json(out_mp4)
+        out_dur = float(out_info.get("format", {}).get("duration") or 0)
+        out_sz = os.path.getsize(out_mp4)
+        if out_sz < 50_000_000 or (src_dur > 60 and abs(out_dur - src_dur) > 20):
+            raise RuntimeError(f"Output verification failed (src={src_dur:.1f}s out={out_dur:.1f}s sz={out_sz})")
+
+        # Poster from TMDB (w780) or fallback frame
+        poster_path = os.path.join(out_dir, "poster.jpg")
+        if meta.get("poster_url"):
+            try:
+                urllib.request.urlretrieve(meta["poster_url"], poster_path)
+            except Exception:
+                pass
+        if not os.path.exists(poster_path) or os.path.getsize(poster_path) < 2000:
+            ss = str(int(out_dur * 0.15)) if out_dur > 60 else "30"
+            run(["ffmpeg", "-loglevel", "warning", "-y", "-ss", ss, "-i", out_mp4, "-frames:v", "1", "-update", "1", "-q:v", "3", poster_path], check=False)
+
+        # Upload canonical MP4 + VTT + poster to Wasabi
+        run(["rclone", "copy", out_dir, dest_remote, "--progress"])
+        chk = json.loads(run(["rclone", "lsjson", f"{dest_remote}/{safe_title}.mp4"], capture=True).stdout)
+        if not chk or chk[0].get("Size", 0) != out_sz:
+            raise RuntimeError("Wasabi upload size verification failed")
+
+        # Rule 4: archive 5.1+ original to mov/spatial/
+        if max_ch > 2:
+            print(f"    Archiving {max_ch}ch original to mov/spatial/ ...", flush=True)
+            run(["rclone", "copyto", video_path, f"{SPATIAL_DEST}/{os.path.basename(video_path)}", "--progress"])
+
+        # Clean local incoming file/folder
+        if not keep_local:
+            if item["container_dir"]:
+                shutil.rmtree(item["container_dir"])
+            else:
+                os.remove(video_path)
+
+        print(f"    ✓ Live in aby.zztt.org/view -> aby/mov/{dest_rel}/{safe_title}.mp4 ({out_sz/1e6:.1f} MB)", flush=True)
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Convert local incoming movies and upload to Aby on Wasabi")
+    parser.add_argument("folder", nargs="?", default=INCOMING_DEFAULT, help="Incoming folder (default: ~/Movies/aby-incoming)")
+    parser.add_argument("--dry-run", action="store_true", help="Inspect movies without converting or uploading")
+    parser.add_argument("--keep-local", action="store_true", help="Keep local source after upload")
+    args = parser.parse_args()
+
+    os.makedirs(args.folder, exist_ok=True)
+    movies = find_incoming_movies(args.folder)
+    if not movies:
+        print(f"No completed movies found in {args.folder}")
+        print("Tip: Save torrent downloads into ~/Movies/aby-incoming and run `updateaby`.")
+        return
+
+    token, key = load_tmdb_creds()
+    print(f"Found {len(movies)} movie(s) in {args.folder}")
+    for m in movies:
+        process_movie(m, token, key, dry_run=args.dry_run, keep_local=args.keep_local)
+    print("\nAll done! Refresh https://aby.zztt.org/view.")
+
+
+if __name__ == "__main__":
+    main()
