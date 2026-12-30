@@ -215,6 +215,7 @@
 
   let active = $state<MovieItem | null>(null);
   let videoUrl = $state('');
+  let fallbackVideoUrl = '';
   let audioTracks = $state<AudioTrack[]>([]);
   let selectedAudioIdx = $state(0);
   let selectedSubKey = $state('');
@@ -420,6 +421,7 @@
     }
     active = movie;
     videoUrl = '';
+    fallbackVideoUrl = '';
     audioTracks = [];
     selectedAudioIdx = 0;
     playbackRate = 1;
@@ -455,6 +457,7 @@
       const body = await res.json();
       if (!res.ok) throw new Error(body.error?.message ?? 'Could not start playback');
       videoUrl = body.videoUrl;
+      fallbackVideoUrl = body.directUrl ?? '';
       audioTracks = body.audioTracks ?? [];
     } catch (err) {
       errorMsg = err instanceof Error ? err.message : 'Playback error';
@@ -465,6 +468,11 @@
   }
 
   function handleVideoError() {
+    if (fallbackVideoUrl) {
+      videoUrl = fallbackVideoUrl;
+      fallbackVideoUrl = '';
+      return;
+    }
     const code = videoEl?.error?.code;
     const detail =
       code === 1 ? 'Playback aborted'
@@ -489,6 +497,7 @@
     active = null;
     activeSeries = null;
     videoUrl = '';
+    fallbackVideoUrl = '';
     openMenu = null;
     infoOpen = false;
     usingAltAudio = false;
@@ -1382,6 +1391,7 @@
         <video
           bind:this={videoEl}
           class="theater-video"
+          src={videoUrl}
           controls
           autoplay
           playsinline
@@ -1397,7 +1407,6 @@
           onwebkitbeginfullscreen={() => { nativeIosFs = true; applyTrackModes(); }}
           onwebkitendfullscreen={() => { nativeIosFs = false; applyTrackModes(); }}
         >
-          <source src={videoUrl} type="video/mp4" />
           {#each active.subtitles as sub (sub.key)}
             <track
               kind="subtitles"
