@@ -441,25 +441,20 @@ def process_movie(item, token, key, dry_run=False, keep_local=False, swap_audio=
             normalize_srt_utf8(cp)
             ext_srts.append((cp, detect_srt_lang(s)))
 
+        # Note: Do NOT embed mov_text (tx3g) streams in MP4 — ffmpeg's 1/1000000 timebase
+        # from external SRTs stalls iOS AVPlayer at 00:00. All subtitles are served as clean
+        # sidecar .vtt files for Aby's dual-subtitle renderer.
         cmd = ["ffmpeg", "-loglevel", "warning", "-y", "-fflags", "+genpts", "-i", video_path]
-        for cp, _ in ext_srts:
-            cmd += ["-i", cp]
         cmd += ["-map", f"0:{vid['index']}"]
         for a in selected_audio:
             cmd += ["-map", f"0:{a['index']}"]
-        for s in emb_subs:
-            cmd += ["-map", f"0:{s['index']}"]
-        for idx in range(len(ext_srts)):
-            cmd += ["-map", f"{idx + 1}:0"]
 
         if can_copy_video:
             cmd += ["-c:v", "copy"]
         else:
             cmd += ["-c:v", "h264_videotoolbox", "-q:v", "65", "-pix_fmt", "yuv420p"]
 
-        cmd += ["-c:a", "aac", "-ac", "2", "-b:a", "192k"]
-        if emb_subs or ext_srts:
-            cmd += ["-c:s", "mov_text"]
+        cmd += ["-c:a", "aac", "-ac", "2", "-b:a", "192k", "-sn"]
 
         for idx, a in enumerate(selected_audio):
             l = canonical_iso639_2(lang_of(a))
@@ -471,7 +466,6 @@ def process_movie(item, token, key, dry_run=False, keep_local=False, swap_audio=
         used_vtts = set()
         for s in emb_subs:
             l = lang_of(s)
-            cmd += [f"-metadata:s:s:{sub_idx}", f"language={l}", f"-disposition:s:{sub_idx}", "0"]
             vtt_name = f"{safe_title}.{l}.vtt" if f"{safe_title}.{l}.vtt" not in used_vtts else f"{safe_title}.{l}.{sub_idx + 1}.vtt"
             vtt_path = os.path.join(out_dir, vtt_name)
             r = run(["ffmpeg", "-loglevel", "warning", "-y", "-i", video_path, "-map", f"0:{s['index']}", "-c:s", "webvtt", vtt_path], check=False)
@@ -480,7 +474,6 @@ def process_movie(item, token, key, dry_run=False, keep_local=False, swap_audio=
             sub_idx += 1
 
         for cp, l in ext_srts:
-            cmd += [f"-metadata:s:s:{sub_idx}", f"language={l}", f"-disposition:s:{sub_idx}", "0"]
             vtt_name = f"{safe_title}.{l}.vtt" if f"{safe_title}.{l}.vtt" not in used_vtts else f"{safe_title}.{l}.{sub_idx + 1}.vtt"
             vtt_path = os.path.join(out_dir, vtt_name)
             r = run(["ffmpeg", "-loglevel", "warning", "-y", "-i", cp, "-c:s", "webvtt", vtt_path], check=False)
