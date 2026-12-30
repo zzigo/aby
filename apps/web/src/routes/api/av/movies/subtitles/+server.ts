@@ -53,14 +53,22 @@ export const GET: RequestHandler = (event) =>
     const imdbId = (event.url.searchParams.get('imdbId') ?? '').replace(/^tt/i, '').trim();
     const langs = (event.url.searchParams.get('langs') ?? 'en,es,no,it,de,fr,ru').trim();
 
+    const epMatch = title.match(/^(.+?)\s+S(\d{1,2})E(\d{1,2})$/i);
     const url = new URL('https://api.opensubtitles.com/api/v1/subtitles');
-    if (imdbId && /^\d+$/.test(imdbId)) url.searchParams.set('imdb_id', imdbId);
-    else if (title) url.searchParams.set('query', title);
-    else throw new AbyError('missing_query', 'Title or IMDb ID required', 400);
+    if (epMatch) {
+      url.searchParams.set('query', epMatch[1].trim());
+      url.searchParams.set('type', 'episode');
+      url.searchParams.set('season_number', String(Number(epMatch[2])));
+      url.searchParams.set('episode_number', String(Number(epMatch[3])));
+    } else {
+      if (imdbId && /^\d+$/.test(imdbId)) url.searchParams.set('imdb_id', imdbId);
+      else if (title) url.searchParams.set('query', title);
+      else throw new AbyError('missing_query', 'Title or IMDb ID required', 400);
+      url.searchParams.set('type', 'movie');
+      if (year && /^\d{4}$/.test(year)) url.searchParams.set('year', year);
+    }
 
     url.searchParams.set('languages', langs);
-    url.searchParams.set('type', 'movie');
-    if (year && /^\d{4}$/.test(year)) url.searchParams.set('year', year);
 
     const res = await fetch(url, {
       headers: { 'Api-Key': config.OPENSUBTITLES_API_KEY, 'User-Agent': 'Aby v0.1' },
