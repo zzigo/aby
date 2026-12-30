@@ -35,10 +35,16 @@
   let message = $state('');
   let catalogView = $state<CatalogView>('list');
   let catalogMode = $state<CatalogMode>('album');
-  let galleryGroupBy = $state<GalleryGroupBy>('none');
   let catalogSortBy = $state<GallerySortBy>('recent');
   let catalogSortDesc = $state(true);
   let catalogQuery = $state('');
+  const galleryGroupBy = $derived<GalleryGroupBy>(
+    catalogMode === 'album' ? 'none'
+    : catalogMode === 'work' ? 'year'
+    : catalogMode === 'creator' ? 'composer'
+    : catalogMode === 'folder' ? 'collection'
+    : 'tags'
+  );
   let activeFolder = $state<string | null>(null);
   let favoriteFolders = $state<string[]>([]);
   let recentFolders = $state<string[]>([]);
@@ -847,47 +853,33 @@
 
       <span class="header-divider" aria-hidden="true"></span>
 
-      {#if catalogView === 'list'}
-        <div class="catalog-modes" role="toolbar" aria-label="Catalog grouping">
-          <button type="button" class:active={catalogMode === 'album'} onclick={() => catalogMode = 'album'} title="Group by album" aria-label="Group by album">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="2.5" />
-            </svg>
-          </button>
-          <button type="button" class:active={catalogMode === 'work'} onclick={() => catalogMode = 'work'} title="Group by work" aria-label="Group by work">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" />
-            </svg>
-          </button>
-          <button type="button" class:active={catalogMode === 'creator'} onclick={() => catalogMode = 'creator'} title="Group by composer" aria-label="Group by composer">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="8" r="4" /><path d="M4 20a8 8 0 0 1 16 0" />
-            </svg>
-          </button>
-          <button type="button" class:active={catalogMode === 'folder'} onclick={() => catalogMode = 'folder'} title="Group by canonical folder" aria-label="Group by folder">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" />
-            </svg>
-          </button>
-          <button type="button" class:active={catalogMode === 'tag'} onclick={() => catalogMode = 'tag'} title="Group by tag" aria-label="Group by tag">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18" />
-            </svg>
-          </button>
-        </div>
-      {:else}
-        <label class="catalog-select" title="Group gallery albums by">
-          <select bind:value={galleryGroupBy} aria-label="Group gallery by">
-            <option value="none">All</option>
-            <option value="artist">Artist</option>
-            <option value="composer">Composer</option>
-            <option value="year">Year</option>
-            <option value="collection">Collection</option>
-            <option value="set">Set</option>
-            <option value="tags">Tags</option>
-          </select>
-        </label>
-      {/if}
+      <div class="catalog-modes" role="toolbar" aria-label="Catalog grouping">
+        <button type="button" class:active={catalogMode === 'album'} onclick={() => catalogMode = 'album'} title={catalogView === 'gallery' ? 'All albums' : 'Group by album'} aria-label="Group by album">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="2.5" />
+          </svg>
+        </button>
+        <button type="button" class:active={catalogMode === 'work'} onclick={() => catalogMode = 'work'} title={catalogView === 'gallery' ? 'Group by year' : 'Group by work'} aria-label={catalogView === 'gallery' ? 'Group by year' : 'Group by work'}>
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" />
+          </svg>
+        </button>
+        <button type="button" class:active={catalogMode === 'creator'} onclick={() => catalogMode = 'creator'} title="Group by composer" aria-label="Group by composer">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="8" r="4" /><path d="M4 20a8 8 0 0 1 16 0" />
+          </svg>
+        </button>
+        <button type="button" class:active={catalogMode === 'folder'} onclick={() => catalogMode = 'folder'} title="Group by collection / folder" aria-label="Group by folder">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" />
+          </svg>
+        </button>
+        <button type="button" class:active={catalogMode === 'tag'} onclick={() => catalogMode = 'tag'} title="Group by tag" aria-label="Group by tag">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18" />
+          </svg>
+        </button>
+      </div>
 
       <div class="catalog-sort">
         <select bind:value={catalogSortBy} onchange={handleCatalogSortChange} aria-label="Sort catalog">
