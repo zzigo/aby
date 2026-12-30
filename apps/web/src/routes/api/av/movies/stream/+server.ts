@@ -27,7 +27,7 @@ function hmacSecret(): string {
   return config.WASABI_SECRET_ACCESS_KEY || 'aby-stream-fallback-secret';
 }
 
-export function signMovieStreamUrl(mp4Key: string, ttlSec = 6 * 3600): string {
+export function _signMovieStreamUrl(mp4Key: string, ttlSec = 6 * 3600): string {
   const exp = Math.floor(Date.now() / 1000) + ttlSec;
   const sig = createHmac('sha256', hmacSecret())
     .update(`${mp4Key}:${exp}`)
