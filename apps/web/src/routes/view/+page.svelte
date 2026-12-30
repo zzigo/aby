@@ -163,12 +163,13 @@
     x: number; // percent 6..94
     y: number; // percent 8..94
     scale: number; // snapped scale
+    bgAlpha: number; // 0..0.95 background opacity
   }
 
   const SCALE_STEPS = [0.65, 0.75, 0.85, 1.0, 1.15, 1.3, 1.5, 1.75, 2.0];
   const DEFAULT_SUB_LAYOUT: { primary: SubBoxLayout; secondary: SubBoxLayout } = {
-    primary: { x: 50, y: 88, scale: 1.0 },
-    secondary: { x: 50, y: 76, scale: 0.9 },
+    primary: { x: 50, y: 88, scale: 1.0, bgAlpha: 0.45 },
+    secondary: { x: 50, y: 76, scale: 0.9, bgAlpha: 0.45 },
   };
   const SUB_LAYOUT_STORAGE_KEY = 'aby.movie.subLayout.v1';
 
@@ -177,8 +178,8 @@
     secondary: { ...DEFAULT_SUB_LAYOUT.secondary },
   });
   let draggingSub = $state<'primary' | 'secondary' | null>(null);
-  let dragMode = $state<'move' | 'scale'>('move');
-  let dragStart = { clientX: 0, clientY: 0, x: 50, y: 88, scaleIdx: 3, stageW: 1, stageH: 1 };
+  let dragMode = $state<'move' | 'scale' | 'alpha'>('move');
+  let dragStart = { clientX: 0, clientY: 0, x: 50, y: 88, scaleIdx: 3, bgAlpha: 0.45, stageW: 1, stageH: 1 };
 
   const vttCueCache = new Map<string, ParsedCue[]>();
   let primaryCues: ParsedCue[] = [];
@@ -244,11 +245,13 @@
               x: Number(parsed.primary.x) || DEFAULT_SUB_LAYOUT.primary.x,
               y: Number(parsed.primary.y) || DEFAULT_SUB_LAYOUT.primary.y,
               scale: Number(parsed.primary.scale) || DEFAULT_SUB_LAYOUT.primary.scale,
+              bgAlpha: typeof parsed.primary.bgAlpha === 'number' ? parsed.primary.bgAlpha : DEFAULT_SUB_LAYOUT.primary.bgAlpha,
             },
             secondary: {
               x: Number(parsed.secondary.x) || DEFAULT_SUB_LAYOUT.secondary.x,
               y: Number(parsed.secondary.y) || DEFAULT_SUB_LAYOUT.secondary.y,
               scale: Number(parsed.secondary.scale) || DEFAULT_SUB_LAYOUT.secondary.scale,
+              bgAlpha: typeof parsed.secondary.bgAlpha === 'number' ? parsed.secondary.bgAlpha : DEFAULT_SUB_LAYOUT.secondary.bgAlpha,
             },
           };
         }
@@ -526,13 +529,14 @@
     target.setPointerCapture(e.pointerId);
     const rect = stageVideoWrapEl.getBoundingClientRect();
     draggingSub = slot;
-    dragMode = e.shiftKey ? 'scale' : 'move';
+    dragMode = e.altKey && e.shiftKey ? 'alpha' : e.shiftKey ? 'scale' : 'move';
     dragStart = {
       clientX: e.clientX,
       clientY: e.clientY,
       x: subLayout[slot].x,
       y: subLayout[slot].y,
       scaleIdx: nearestScaleIdx(subLayout[slot].scale),
+      bgAlpha: subLayout[slot].bgAlpha,
       stageW: Math.max(1, rect.width),
       stageH: Math.max(1, rect.height),
     };
@@ -544,7 +548,15 @@
     e.stopPropagation();
     const dx = e.clientX - dragStart.clientX;
     const dy = e.clientY - dragStart.clientY;
-    if (dragMode === 'scale' || e.shiftKey) {
+    if (dragMode === 'alpha' || (e.altKey && e.shiftKey)) {
+      // Alt+Shift+drag adjusts background opacity in 5% steps (0%..95%)
+      const deltaAlpha = Math.round(((dx - dy) / 220) * 20) / 20;
+      const nextAlpha = Math.round(Math.max(0, Math.min(0.95, dragStart.bgAlpha + deltaAlpha)) * 100) / 100;
+      if (subLayout[slot].bgAlpha !== nextAlpha) {
+        subLayout[slot] = { ...subLayout[slot], bgAlpha: nextAlpha };
+        showToast(`Sub ${slot === 'primary' ? '1' : '2'} bg: ${Math.round(nextAlpha * 100)}%`);
+      }
+    } else if (dragMode === 'scale' || e.shiftKey) {
       // Shift+drag scales in snapped steps (right or up enlarges, left or down shrinks)
       const deltaSteps = Math.round((dx - dy) / 28);
       const nextIdx = Math.max(0, Math.min(SCALE_STEPS.length - 1, dragStart.scaleIdx + deltaSteps));
@@ -1135,7 +1147,7 @@
                       </div>
                     {/if}
                   </div>
-                  <div class="sub-hint">Drag subs to move · Shift+drag to resize</div>
+                  <div class="sub-hint">Drag: move · Shift+drag: size · Alt+Shift+drag: bg opacity</div>
                 {/if}
                 {#if subCandidates.length > 0}
                   <div class="pop-divider">OpenSubtitles</div>
@@ -1223,12 +1235,12 @@
           <div
             class="sub-box secondary"
             class:dragging={draggingSub === 'secondary'}
-            style={`left:${subLayout.secondary.x}%;top:${subLayout.secondary.y}%;font-size:calc(clamp(14px, 1.9vw, 21px) * ${subLayout.secondary.scale});`}
+            style={`left:${subLayout.secondary.x}%;top:${subLayout.secondary.y}%;font-size:calc(clamp(14px, 1.9vw, 21px) * ${subLayout.secondary.scale});background:rgba(8,9,8,${subLayout.secondary.bgAlpha});`}
             onpointerdown={(e) => startSubDrag(e, 'secondary')}
             onpointermove={(e) => moveSubDrag(e, 'secondary')}
             onpointerup={(e) => endSubDrag(e, 'secondary')}
             onpointercancel={(e) => endSubDrag(e, 'secondary')}
-            title="Drag to move · Shift+drag to resize"
+            title="Drag: move · Shift+drag: size · Alt+Shift+drag: bg opacity"
           >
             {secondaryCueText}
           </div>
@@ -1238,12 +1250,12 @@
           <div
             class="sub-box primary"
             class:dragging={draggingSub === 'primary'}
-            style={`left:${subLayout.primary.x}%;top:${subLayout.primary.y}%;font-size:calc(clamp(15px, 2.2vw, 24px) * ${subLayout.primary.scale});`}
+            style={`left:${subLayout.primary.x}%;top:${subLayout.primary.y}%;font-size:calc(clamp(15px, 2.2vw, 24px) * ${subLayout.primary.scale});background:rgba(8,9,8,${subLayout.primary.bgAlpha});`}
             onpointerdown={(e) => startSubDrag(e, 'primary')}
             onpointermove={(e) => moveSubDrag(e, 'primary')}
             onpointerup={(e) => endSubDrag(e, 'primary')}
             onpointercancel={(e) => endSubDrag(e, 'primary')}
-            title="Drag to move · Shift+drag to resize"
+            title="Drag: move · Shift+drag: size · Alt+Shift+drag: bg opacity"
           >
             {primaryCueText}
           </div>
@@ -1847,13 +1859,11 @@
   .sub-box.primary {
     color: #ffffff;
     font-weight: 500;
-    border-left: 2.5px solid rgba(255, 255, 255, 0.55);
   }
 
   .sub-box.secondary {
     color: #ffd666;
     font-weight: 450;
-    border-left: 2.5px solid rgba(255, 214, 102, 0.85);
   }
 
   .sub-size-bar {
