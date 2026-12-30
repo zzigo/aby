@@ -79,9 +79,82 @@
     imdbId: string | null;
   }
 
+  interface SeriesEpisode {
+    code: string;
+    movie: MovieItem;
+  }
+
+  interface CatalogEntry {
+    id: string;
+    kind: 'movie' | 'series';
+    title: string;
+    year: number | null;
+    director: string;
+    posterUrl: string | null;
+    movie: MovieItem;
+    episodes: SeriesEpisode[];
+  }
+
+  const EP_RE = /^(.+?)\s+(S\d{1,2}E\d{1,2})$/i;
+
+  function seriesStorageKey(seriesId: string) {
+    return `aby.series.lastEp:${seriesId}`;
+  }
+
   let movies = $state<MovieItem[]>([]);
   let loading = $state(true);
   let errorMsg = $state('');
+  let activeSeries = $state<CatalogEntry | null>(null);
+
+  const catalogEntries = $derived.by((): CatalogEntry[] => {
+    const seriesMap = new Map<string, CatalogEntry>();
+    const singles: CatalogEntry[] = [];
+
+    for (const m of movies) {
+      const match = m.title.match(EP_RE);
+      if (match) {
+        const showTitle = match[1].trim();
+        const epCode = match[2].toUpperCase();
+        const key = showTitle.toLowerCase();
+        let entry = seriesMap.get(key);
+        if (!entry) {
+          entry = {
+            id: `series:${key}`,
+            kind: 'series',
+            title: showTitle,
+            year: m.year,
+            director: m.director,
+            posterUrl: m.posterUrl,
+            movie: m,
+            episodes: [],
+          };
+          seriesMap.set(key, entry);
+        }
+        entry.episodes.push({ code: epCode, movie: m });
+        if (!entry.posterUrl && m.posterUrl) entry.posterUrl = m.posterUrl;
+      } else {
+        singles.push({
+          id: m.id,
+          kind: 'movie',
+          title: m.title,
+          year: m.year,
+          director: m.director,
+          posterUrl: m.posterUrl,
+          movie: m,
+          episodes: [],
+        });
+      }
+    }
+
+    for (const entry of seriesMap.values()) {
+      entry.episodes.sort((a, b) => a.code.localeCompare(b.code, undefined, { numeric: true }));
+      entry.movie = entry.episodes[0].movie;
+    }
+
+    return [...singles, ...seriesMap.values()].sort((a, b) =>
+      a.title.localeCompare(b.title, undefined, { numeric: true })
+    );
+  });
 
   // Ghost Cinema torrent search modal (admin-only, local magnets only)
   let searchOpen = $state(false);
@@ -190,7 +263,7 @@
   let hideTimer: ReturnType<typeof setTimeout> | undefined;
 
   // Minimal popovers & right info sidebar
-  let openMenu = $state<'audio' | 'sub' | null>(null);
+  let openMenu = $state<'audio' | 'sub' | 'episodes' | null>(null);
   let infoOpen = $state(false);
   let infoLoading = $state(false);
   let dbInfo = $state<MovieDbInfo | null>(null);
@@ -314,7 +387,37 @@
     return `aby.movie.secondarySub:${mp4Key}`;
   }
 
-  async function openMovie(movie: MovieItem) {
+  function openCatalogEntry(entry: CatalogEntry) {
+    if (entry.kind === 'series' && entry.episodes.length > 0) {
+      let chosen = entry.episodes[0].movie;
+      try {
+        const lastId = localStorage.getItem(seriesStorageKey(entry.id));
+        const found = entry.episodes.find((e) => e.movie.id === lastId);
+        if (found) chosen = found.movie;
+      } catch { /* ignore */ }
+      void openMovie(chosen, entry);
+    } else {
+      void openMovie(entry.movie, null);
+    }
+  }
+
+  function playNextEpisode() {
+    if (!activeSeries || !active) return;
+    const idx = activeSeries.episodes.findIndex((e) => e.movie.id === active!.id);
+    if (idx >= 0 && idx + 1 < activeSeries.episodes.length) {
+      const next = activeSeries.episodes[idx + 1];
+      showToast(`Next: ${next.code}`);
+      void openMovie(next.movie, activeSeries);
+    }
+  }
+
+  async function openMovie(movie: MovieItem, series: CatalogEntry | null = null) {
+    activeSeries = series;
+    if (series) {
+      try {
+        localStorage.setItem(seriesStorageKey(series.id), movie.id);
+      } catch { /* ignore */ }
+    }
     active = movie;
     videoUrl = '';
     audioTracks = [];
@@ -373,6 +476,7 @@
       videoEl.removeAttribute('src');
     }
     active = null;
+    activeSeries = null;
     videoUrl = '';
     openMenu = null;
     infoOpen = false;
@@ -810,6 +914,11 @@
     }
   }
 
+  function toggleEpisodesMenu() {
+    openMenu = openMenu === 'episodes' ? null : 'episodes';
+    wakeControls();
+  }
+
   function toggleAudioMenu() {
     openMenu = openMenu === 'audio' ? null : 'audio';
     wakeControls();
@@ -986,18 +1095,33 @@
     <p class="cinema-state">No films in aby/mov yet.</p>
   {:else}
     <div class="poster-grid">
-      {#each movies as movie (movie.id)}
-        <button type="button" class="poster-card" onclick={() => openMovie(movie)}>
+      {#each catalogEntries as entry (entry.id)}
+        <button type="button" class="poster-card" onclick={() => openCatalogEntry(entry)}>
           <div class="poster-frame">
-            {#if movie.posterUrl}
-              <img src={movie.posterUrl} alt={movie.title} loading="lazy" decoding="async" />
+            {#if entry.posterUrl}
+              <img src={entry.posterUrl} alt={entry.title} loading="lazy" decoding="async" />
             {:else}
-              <span class="poster-fallback">{movie.title}</span>
+              <span class="poster-fallback">{entry.title}</span>
+            {/if}
+            {#if entry.kind === 'series'}
+              <span class="ep-badge" title={`${entry.episodes.length} episodes`}>
+                <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                  <path d="M2.5 4h11M2.5 8h7.5M2.5 12h5.5" />
+                  <path d="M11 8.8l3.2 2-3.2 2V8.8z" fill="currentColor" stroke="none" />
+                </svg>
+                {entry.episodes.length}
+              </span>
             {/if}
           </div>
           <div class="poster-meta">
-            <strong>{movie.title}</strong>
-            <small>{[movie.director, movie.year].filter(Boolean).join(' · ')}</small>
+            <strong>{entry.title}</strong>
+            <small>
+              {#if entry.kind === 'series'}
+                {[entry.year, `${entry.episodes.length} ep`].filter(Boolean).join(' · ')}
+              {:else}
+                {[entry.director, entry.year].filter(Boolean).join(' · ')}
+              {/if}
+            </small>
           </div>
         </button>
       {/each}
@@ -1024,6 +1148,45 @@
         </span>
 
         <div class="bar-controls">
+          {#if activeSeries && activeSeries.episodes.length > 1}
+            {@const curEp = activeSeries.episodes.find((e) => e.movie.id === active?.id)?.code ?? ''}
+            <div class="menu-wrap">
+              <button
+                type="button"
+                class="bar-btn ep-btn"
+                class:active={openMenu === 'episodes'}
+                onclick={toggleEpisodesMenu}
+                title="Episodes"
+                aria-label="Episodes"
+              >
+                <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                  <path d="M2.5 4h11M2.5 8h7.5M2.5 12h5.5" />
+                  <path d="M11 8.8l3.2 2-3.2 2V8.8z" fill="currentColor" stroke="none" />
+                </svg>
+                {#if curEp}<small>{curEp}</small>{/if}
+              </button>
+              {#if openMenu === 'episodes'}
+                <div class="popover ep-pop">
+                  <div class="pop-head">
+                    <span>{activeSeries.title}</span>
+                    <small>{activeSeries.episodes.length} ep</small>
+                  </div>
+                  {#each activeSeries.episodes as ep (ep.movie.id)}
+                    <button
+                      type="button"
+                      class="pop-item"
+                      class:selected={active?.id === ep.movie.id}
+                      onclick={() => { openMenu = null; void openMovie(ep.movie, activeSeries); }}
+                    >
+                      <span>{ep.code}</span>
+                      <small>{ep.movie.subtitles.map((s) => s.lang.toUpperCase()).slice(0, 3).join(' · ')}</small>
+                    </button>
+                  {/each}
+                </div>
+              {/if}
+            </div>
+          {/if}
+
           <div class="menu-wrap">
             <button
               type="button"
@@ -1214,6 +1377,7 @@
           crossorigin="anonymous"
           ondblclick={toggleFullscreen}
           onloadedmetadata={() => applyTrackModes()}
+          onended={playNextEpisode}
           onplay={syncAltAudio}
           onpause={syncAltAudio}
           onseeked={() => { syncAltAudio(); syncSubtitleCues(); }}
@@ -1769,6 +1933,25 @@
   }
 
   .sub-pop { width: min(310px, 88vw); }
+  .ep-pop { width: 220px; }
+  .ep-btn { display: inline-flex; align-items: center; gap: 5px; }
+
+  .ep-badge {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 7px;
+    border-radius: 999px;
+    background: rgba(10, 11, 10, 0.82);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #f2f1ec;
+    font: 500 10.5px ui-monospace, monospace;
+    line-height: 1;
+  }
   .pop-head-actions { display: flex; align-items: center; gap: 5px; }
 
   .sub-row {
