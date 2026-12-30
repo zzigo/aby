@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
 
   interface SubtitleTrack {
     key: string;
@@ -216,6 +216,8 @@
   let active = $state<MovieItem | null>(null);
   let videoUrl = $state('');
   let fallbackVideoUrl = '';
+  // iOS 27 rejects the whole video (MediaError 4) if a <track> child exists while the source loads.
+  let mountedTracksFor = $state('');
   let audioTracks = $state<AudioTrack[]>([]);
   let selectedAudioIdx = $state(0);
   let selectedSubKey = $state('');
@@ -422,6 +424,7 @@
     active = movie;
     videoUrl = '';
     fallbackVideoUrl = '';
+    mountedTracksFor = '';
     audioTracks = [];
     selectedAudioIdx = 0;
     playbackRate = 1;
@@ -498,6 +501,7 @@
     activeSeries = null;
     videoUrl = '';
     fallbackVideoUrl = '';
+    mountedTracksFor = '';
     openMenu = null;
     infoOpen = false;
     usingAltAudio = false;
@@ -598,13 +602,19 @@
     syncSubtitleCues();
   }
 
+  async function handleLoadedMetadata() {
+    mountedTracksFor = videoUrl;
+    await tick();
+    applyTrackModes();
+  }
+
   function applyTrackModes() {
     void refreshLoadedSubtitles();
     if (!videoEl || !active) return;
-    const tracks = videoEl.textTracks;
-    for (let i = 0; i < tracks.length; i += 1) {
-      const track = tracks[i];
-      const subKey = active.subtitles[i]?.key;
+    const sidecars = [...videoEl.querySelectorAll('track')].map((el) => el.track);
+    for (const track of Array.from(videoEl.textTracks)) {
+      // Some MP4s carry their own text tracks, so textTracks indices do not match the sidecars.
+      const subKey = active.subtitles[sidecars.indexOf(track)]?.key;
       const isPrimary = Boolean(selectedSubKey && subKey === selectedSubKey);
       // Native tracks stay disabled so our custom dual overlay never doubles up;
       // only enable primary native track if iPhone enters native webkit fullscreen.
@@ -1397,7 +1407,7 @@
           playsinline
           preload="metadata"
           ondblclick={toggleFullscreen}
-          onloadedmetadata={() => applyTrackModes()}
+          onloadedmetadata={handleLoadedMetadata}
           onerror={handleVideoError}
           onended={playNextEpisode}
           onplay={syncAltAudio}
@@ -1407,7 +1417,7 @@
           onwebkitbeginfullscreen={() => { nativeIosFs = true; applyTrackModes(); }}
           onwebkitendfullscreen={() => { nativeIosFs = false; applyTrackModes(); }}
         >
-          {#each active.subtitles as sub (sub.key)}
+          {#each mountedTracksFor === videoUrl ? active.subtitles : [] as sub (sub.key)}
             <track
               kind="subtitles"
               src={sub.url}
