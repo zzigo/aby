@@ -52,6 +52,7 @@ See [Phase 0](docs/PHASE-0.md) for assumptions and validation scope.
 See [VPS deployment](docs/DEPLOYMENT.md) for the live layout, tunnel and release sequence.
 See [Audio analysis](docs/ANALYSIS.md) for descriptors, layers 1–8 and the BlackHole capture flow.
 See [Cataloging](docs/CATALOGING.md) for the canonical Wasabi tree, three-letter codes and object-by-object adoption protocol.
+See [iOS video playback](docs/IOS-VIDEO-PLAYBACK.md) for the subtitle track rule, its cause and the debugging checklist.
 
 ## VPS workspace and tunnel
 
