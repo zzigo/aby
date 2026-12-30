@@ -18,20 +18,40 @@ const LANG_LABELS: Record<string, string> = {
   en: 'English',
   spa: 'Español',
   es: 'Español',
+  nor: 'Norsk',
+  nob: 'Norsk',
+  nno: 'Norsk',
+  no: 'Norsk',
+  ita: 'Italiano',
+  it: 'Italiano',
+  ger: 'Deutsch',
+  deu: 'Deutsch',
+  de: 'Deutsch',
   fra: 'Français',
   fr: 'Français',
   fre: 'Français',
   rus: 'Русский',
   ru: 'Русский',
-  ger: 'Deutsch',
-  deu: 'Deutsch',
-  de: 'Deutsch',
-  ita: 'Italiano',
-  it: 'Italiano',
+  por: 'Português',
+  pt: 'Português',
   dan: 'Dansk',
   ukr: 'Українська',
   und: 'Original',
 };
+
+const SUB_LANG_ORDER: Record<string, number> = {
+  eng: 0, en: 0,
+  spa: 1, es: 1,
+  nor: 2, nob: 2, nno: 2, no: 2,
+  ita: 3, it: 3,
+  deu: 4, ger: 4, de: 4,
+  fra: 5, fre: 5, fr: 5,
+  rus: 6, ru: 6,
+};
+
+function subLangRank(lang: string): number {
+  return SUB_LANG_ORDER[lang.toLowerCase()] ?? 99;
+}
 
 const DIRECTOR_NAMES: Record<string, string> = {
   tourneur: 'Jacques Tourneur',
@@ -127,6 +147,9 @@ export const GET: RequestHandler = (event) =>
             label,
             url: `/api/av/movies/vtt?key=${encodeURIComponent(v.key)}`,
           };
+        }).sort((a, b) => {
+          const diff = subLangRank(a.lang) - subLangRank(b.lang);
+          return diff !== 0 ? diff : a.label.localeCompare(b.label);
         });
 
         movies.push({

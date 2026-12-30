@@ -562,7 +562,7 @@
     subNotice = '';
     subCandidates = [];
     try {
-      const qs = new URLSearchParams({ title: active.title, langs: 'es,en,fr,no,de,it,pt' });
+      const qs = new URLSearchParams({ title: active.title, langs: 'en,es,no,it,de,fr,ru' });
       if (active.year) qs.set('year', String(active.year));
       if (dbInfo?.imdbId) qs.set('imdbId', dbInfo.imdbId);
       const res = await fetch(`/api/av/movies/subtitles?${qs.toString()}`);

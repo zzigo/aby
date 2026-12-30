@@ -10,22 +10,35 @@ import type { RequestHandler } from './$types';
 const LANG_MAP_3: Record<string, string> = {
   en: 'eng',
   es: 'spa',
+  no: 'nor',
+  nb: 'nor',
+  nn: 'nor',
+  it: 'ita',
+  de: 'ger',
   fr: 'fra',
   ru: 'rus',
-  de: 'ger',
-  it: 'ita',
   pt: 'por',
 };
 
 const LANG_LABELS: Record<string, string> = {
   eng: 'English',
   spa: 'Español',
+  nor: 'Norsk',
+  ita: 'Italiano',
+  ger: 'Deutsch',
+  deu: 'Deutsch',
   fra: 'Français',
   rus: 'Русский',
-  ger: 'Deutsch',
-  ita: 'Italiano',
   por: 'Português',
 };
+
+const SUB_LANG_PRIORITY = ['en', 'es', 'no', 'nb', 'nn', 'it', 'de', 'fr', 'ru'];
+
+function subLangRank(code: string): number {
+  const c = code.toLowerCase().split('-')[0];
+  const idx = SUB_LANG_PRIORITY.indexOf(c);
+  return idx >= 0 ? idx : SUB_LANG_PRIORITY.length;
+}
 
 export const GET: RequestHandler = (event) =>
   api('av.movies.subtitles.search', async () => {
@@ -38,7 +51,7 @@ export const GET: RequestHandler = (event) =>
     const title = (event.url.searchParams.get('title') ?? '').replace(/\s*\(colorized\)\s*/i, '').trim();
     const year = (event.url.searchParams.get('year') ?? '').trim();
     const imdbId = (event.url.searchParams.get('imdbId') ?? '').replace(/^tt/i, '').trim();
-    const langs = (event.url.searchParams.get('langs') ?? 'es,en,fr').trim();
+    const langs = (event.url.searchParams.get('langs') ?? 'en,es,no,it,de,fr,ru').trim();
 
     const url = new URL('https://api.opensubtitles.com/api/v1/subtitles');
     if (imdbId && /^\d+$/.test(imdbId)) url.searchParams.set('imdb_id', imdbId);
@@ -80,15 +93,19 @@ export const GET: RequestHandler = (event) =>
       }
     }
 
-    candidates.sort((a, b) => b.downloads - a.downloads);
+    candidates.sort((a, b) => {
+      const rankDiff = subLangRank(a.lang) - subLangRank(b.lang);
+      if (rankDiff !== 0) return rankDiff;
+      return b.downloads - a.downloads;
+    });
     const perLang = new Map<string, number>();
     const filtered = candidates.filter((c) => {
       const n = perLang.get(c.lang) ?? 0;
       perLang.set(c.lang, n + 1);
-      return n < 5;
+      return n < 3;
     });
 
-    return { candidates: filtered.slice(0, 15) };
+    return { candidates: filtered.slice(0, 21) };
   });
 
 export const POST: RequestHandler = (event) =>
