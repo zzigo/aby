@@ -179,11 +179,15 @@ export async function inspectWasabiSource(
     if (input.mediaKind === 'aud') {
       if (isCue && cueInfo) {
         console.log(`[CUE] Performing MusicBrainz metadata lookup for album: ${cueInfo.title} by ${cueInfo.performer}`);
-        identification = await identifyWithMusicBrainz({
-          creator: cueInfo.performer,
-          workTitle: cueInfo.title,
-          durationMs: mainInspected.metadata.durationMs
-        });
+        try {
+          identification = await identifyWithMusicBrainz({
+            creator: cueInfo.performer,
+            workTitle: cueInfo.title,
+            durationMs: mainInspected.metadata.durationMs
+          });
+        } catch (error) {
+          console.warn('[CUE][MusicBrainz] Lookup unavailable, continuing with CUE + Discogs:', error instanceof Error ? error.message : String(error));
+        }
       } else {
         console.log(`[AcoustID] Extracting fingerprint for ${sourceObjectKey}...`);
         const fp = await getAudioFingerprint(join(directory, `main${extname(mainAudioKey).toLowerCase()}`), config.FPCALC_PATH);
