@@ -2,7 +2,7 @@ import { CopyObjectCommand, DeleteObjectCommand, GetObjectCommand, HeadObjectCom
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { createReadStream, createWriteStream } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { stat } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import { dirname, extname } from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
@@ -274,12 +274,12 @@ export async function deleteWasabiRelocationSource(objectKey: string): Promise<v
 export async function uploadWasabiArtifact(objectKey: string, localPath: string, contentType: string): Promise<void> {
   const config = readConfig();
   const key = assertAbyObjectKey(objectKey, config.storagePrefix);
-  const file = await stat(localPath);
+  const body = await readFile(localPath);
   await wasabiClient().send(new PutObjectCommand({
     Bucket: config.WASABI_BUCKET!,
     Key: toWasabiKey(key, config.wasabiRootPrefix),
-    Body: createReadStream(localPath),
-    ContentLength: file.size,
+    Body: body,
+    ContentLength: body.byteLength,
     ContentType: contentType,
     Metadata: { derived: 'true' }
   }));
