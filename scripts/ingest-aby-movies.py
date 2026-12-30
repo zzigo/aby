@@ -297,25 +297,29 @@ def find_incoming_movies(root):
                         vids.append((os.path.getsize(fp), fp))
                     elif ext == ".srt" and os.path.getsize(fp) > 100:
                         srts.append(fp)
-            if has_incomplete:
-                print(f"Skipping '{entry}' (still downloading — incomplete .part/.!qb file found)", flush=True)
-                continue
             if not vids:
+                if has_incomplete:
+                    print(f"Skipping '{entry}' (still downloading — incomplete .part/.!qb file found)", flush=True)
                 continue
             ep_vids = [(episode_tag(os.path.basename(vp)), vp) for _, vp in vids if episode_tag(os.path.basename(vp))]
             if len(ep_vids) >= 2:
-                # TV Series season folder: ingest each episode with its matched subtitles
+                # TV Series season folder: ingest each completed episode (even if another episode still has .part)
+                if has_incomplete:
+                    print(f"Note: '{entry}' has incomplete .part file(s) — ingesting {len(ep_vids)} completed episode(s) and keeping folder.", flush=True)
                 ep_vids.sort(key=lambda x: x[0])
                 for idx, (ep, vp) in enumerate(ep_vids):
                     ep_srts = [s for s in sorted(srts) if episode_tag(os.path.basename(s)) == ep]
                     found.append({
                         "video": vp,
-                        "container_dir": full if idx == len(ep_vids) - 1 else None,
+                        "container_dir": (full if (idx == len(ep_vids) - 1 and not has_incomplete) else None),
                         "srts": ep_srts,
                         "episode": ep,
                         "series_dir": entry,
                     })
             else:
+                if has_incomplete:
+                    print(f"Skipping '{entry}' (still downloading — incomplete .part/.!qb file found)", flush=True)
+                    continue
                 vids.sort(reverse=True)
                 found.append({"video": vids[0][1], "container_dir": full, "srts": sorted(srts), "episode": None, "series_dir": None})
     return found
