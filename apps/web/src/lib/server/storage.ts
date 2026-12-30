@@ -297,10 +297,10 @@ export async function readWasabiArtifactText(objectKey: string): Promise<string>
   return response.Body.transformToString('utf-8');
 }
 
-export async function artifactUrl(objectKey: string, contentType: string): Promise<{ url: string; expiresAt: string }> {
+export async function artifactUrl(objectKey: string, contentType: string, expiresInSeconds?: number): Promise<{ url: string; expiresAt: string }> {
   const config = readConfig();
   const key = assertAbyObjectKey(objectKey, config.storagePrefix);
-  const expiresIn = config.ABY_PRESIGNED_URL_TTL_SECONDS;
+  const expiresIn = expiresInSeconds ?? config.ABY_PRESIGNED_URL_TTL_SECONDS;
   const url = await getSignedUrl(wasabiClient(), new GetObjectCommand({
     Bucket: config.WASABI_BUCKET!,
     Key: toWasabiKey(key, config.wasabiRootPrefix),
@@ -325,13 +325,23 @@ export async function playbackUrl(asset: Asset): Promise<{ url: string; expiresA
   return { url, expiresAt: new Date(Date.now() + expiresIn * 1000).toISOString() };
 }
 
+function videoContentTypeForKey(key: string): string | undefined {
+  const lower = key.toLowerCase();
+  if (lower.endsWith('.mp4') || lower.endsWith('.m4v')) return 'video/mp4';
+  if (lower.endsWith('.mov')) return 'video/quicktime';
+  if (lower.endsWith('.webm')) return 'video/webm';
+  return undefined;
+}
+
 export async function sourceVideoPlaybackUrl(objectKey: string): Promise<{ url: string; expiresAt: string }> {
   const config = readConfig();
   const key = assertSourceObjectKey(objectKey, [config.sourceVideoPrefix]);
   const expiresIn = config.ABY_PRESIGNED_URL_TTL_SECONDS;
+  const contentType = videoContentTypeForKey(key);
   const url = await getSignedUrl(wasabiClient(), new GetObjectCommand({
     Bucket: config.WASABI_BUCKET!,
     Key: toWasabiKey(key, config.wasabiRootPrefix),
+    ...(contentType ? { ResponseContentType: contentType } : {}),
     ResponseContentDisposition: `inline; filename="${key.split('/').at(-1)?.replace(/["\r\n]/g, '_') ?? 'video'}"`
   }), { expiresIn });
   return { url, expiresAt: new Date(Date.now() + expiresIn * 1000).toISOString() };

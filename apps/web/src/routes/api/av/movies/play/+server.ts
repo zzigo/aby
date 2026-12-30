@@ -80,7 +80,7 @@ export const GET: RequestHandler = (event) =>
     if (!mp4Key.toLowerCase().endsWith('.mp4')) {
       throw new AbyError('invalid_movie_key', 'Only canonical MP4 files are supported', 400);
     }
-    const { url, expiresAt } = await artifactUrl(mp4Key, 'video/mp4');
+    const { url, expiresAt } = await artifactUrl(mp4Key, 'video/mp4', 6 * 3600);
     const { audioTracks, durationSec } = await probeAudioTracks(mp4Key, url);
     return {
       videoUrl: url,

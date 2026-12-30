@@ -464,6 +464,17 @@
     }
   }
 
+  function handleVideoError() {
+    const code = videoEl?.error?.code;
+    const detail =
+      code === 1 ? 'Playback aborted'
+      : code === 2 ? 'Network error loading video'
+      : code === 3 ? 'Video decode error'
+      : code === 4 ? 'Video source or codec not supported'
+      : 'Video playback error';
+    showToast(detail);
+  }
+
   function closeMovie() {
     clearTimeout(hideTimer);
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
@@ -1374,9 +1385,10 @@
           controls
           autoplay
           playsinline
-          crossorigin="anonymous"
+          preload="metadata"
           ondblclick={toggleFullscreen}
           onloadedmetadata={() => applyTrackModes()}
+          onerror={handleVideoError}
           onended={playNextEpisode}
           onplay={syncAltAudio}
           onpause={syncAltAudio}
