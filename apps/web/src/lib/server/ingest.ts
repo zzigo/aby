@@ -198,11 +198,15 @@ export async function inspectWasabiSource(
         }
         if (!identification) {
           console.log(`[AcoustID] No match. Falling back to metadata text search.`);
-          identification = await identifyWithMusicBrainz({
-            creator: input.creatorDisplay,
-            workTitle: input.workTitle,
-            durationMs: mainInspected.metadata.durationMs
-          });
+          try {
+            identification = await identifyWithMusicBrainz({
+              creator: input.creatorDisplay,
+              workTitle: input.workTitle,
+              durationMs: mainInspected.metadata.durationMs
+            });
+          } catch (error) {
+            console.warn('[MusicBrainz] Lookup unavailable, continuing with embedded tags:', error instanceof Error ? error.message : String(error));
+          }
         }
       }
     }
