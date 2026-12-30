@@ -2,6 +2,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { AbyError, api, ownerFor } from '$lib/server/errors';
 import { artifactUrl, assertAbyObjectKey } from '$lib/server/storage';
+import { signMovieStreamUrl } from '../stream/+server';
 import type { RequestHandler } from './$types';
 
 const execFileAsync = promisify(execFile);
@@ -82,8 +83,10 @@ export const GET: RequestHandler = (event) =>
     }
     const { url, expiresAt } = await artifactUrl(mp4Key, 'video/mp4', 6 * 3600);
     const { audioTracks, durationSec } = await probeAudioTracks(mp4Key, url);
+    const streamUrl = signMovieStreamUrl(mp4Key, 6 * 3600);
     return {
-      videoUrl: url,
+      videoUrl: streamUrl,
+      directUrl: url,
       expiresAt,
       durationSec,
       audioTracks: audioTracks.map((t) => ({

@@ -1377,11 +1377,11 @@
       {#if loadingPlay}
         <div class="theater-loading">Loading…</div>
       {:else if videoUrl}
+        {#key videoUrl}
         <!-- svelte-ignore a11y_media_has_caption -->
         <video
           bind:this={videoEl}
           class="theater-video"
-          src={videoUrl}
           controls
           autoplay
           playsinline
@@ -1397,6 +1397,7 @@
           onwebkitbeginfullscreen={() => { nativeIosFs = true; applyTrackModes(); }}
           onwebkitendfullscreen={() => { nativeIosFs = false; applyTrackModes(); }}
         >
+          <source src={videoUrl} type="video/mp4" />
           {#each active.subtitles as sub (sub.key)}
             <track
               kind="subtitles"
@@ -1406,6 +1407,7 @@
             />
           {/each}
         </video>
+        {/key}
         {#if !nativeIosFs && secondaryCueText}
           <!-- svelte-ignore a11y_no_static_element_interactions -->
           <div
