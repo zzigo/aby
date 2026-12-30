@@ -31,7 +31,7 @@ import { getRepository } from '../apps/web/src/lib/server/repository';
 import {
   copyWasabiSupplementalObject,
   downloadWasabiSourceObject,
-  listWasabiObjects,
+  listWasabiSupplementalFiles,
   uploadWasabiArtifact
 } from '../apps/web/src/lib/server/storage';
 import { readConfig } from '../apps/web/src/lib/server/config';
@@ -60,12 +60,10 @@ const IMAGE_EXTS = new Set(['.jpg', '.jpeg', '.png', '.webp']);
 const FRONT_PRIORITY = /(cover|front|^fr\b|copertina.*front|folder|albumart)/i;
 
 async function findSourceFolderCover(sourceKey: string): Promise<string | null> {
-  const dir = dirname(sourceKey);
-  if (!dir || dir === '.' || dir === 'ref') return null;
   try {
-    const listing = await listWasabiObjects(`${dir}/`);
-    const images = (listing.objects ?? [])
-      .map((o: any) => o.objectKey as string)
+    const files = await listWasabiSupplementalFiles(sourceKey, 0);
+    const images = files
+      .map((o) => o.objectKey)
       .filter((k) => k && IMAGE_EXTS.has(extname(k).toLowerCase()));
     if (!images.length) return null;
     const front = images.find((k) => FRONT_PRIORITY.test(basename(k)));
