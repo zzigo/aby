@@ -198,6 +198,76 @@ def normalize_srt_utf8(srt_path):
     return False
 
 
+def lookup_tmdb_tv(title, year, token, key):
+    if not token and not key:
+        return None
+    params = {"query": title, "include_adult": "false", "language": "en-US"}
+    if year:
+        params["first_air_date_year"] = str(year)
+    if not token and key:
+        params["api_key"] = key
+    headers = {"accept": "application/json"}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    try:
+        url = "https://api.themoviedb.org/3/search/tv?" + urllib.parse.urlencode(params)
+        data = json.loads(urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=10).read())
+        results = data.get("results") or []
+        if not results and year:
+            params.pop("first_air_date_year", None)
+            url = "https://api.themoviedb.org/3/search/tv?" + urllib.parse.urlencode(params)
+            data = json.loads(urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=10).read())
+            results = data.get("results") or []
+        if not results:
+            return None
+        tid = results[0]["id"]
+        dp = {"language": "en-US"}
+        if not token and key:
+            dp["api_key"] = key
+        durl = f"https://api.themoviedb.org/3/tv/{tid}?" + urllib.parse.urlencode(dp)
+        d = json.loads(urllib.request.urlopen(urllib.request.Request(durl, headers=headers), timeout=10).read())
+        creators = [c["name"] for c in (d.get("created_by") or []) if c.get("name")]
+        show_name = d.get("name") or title
+        return {
+            "title": show_name,
+            "year": int(d["first_air_date"][:4]) if d.get("first_air_date") else year,
+            "director": creators[0] if creators else "",
+            "director_slug": slugify_director(show_name),
+            "original_language": (d.get("original_language") or "").lower(),
+            "poster_url": f"https://image.tmdb.org/t/p/w780{d['poster_path']}" if d.get("poster_path") else None,
+        }
+    except Exception:
+        return None
+
+
+def detect_srt_lang(path):
+    low = path.lower()
+    checks = [
+        ("eng", ("english", ".en.", ".eng.", "_en.", "_eng.")),
+        ("spa", ("spanish", "español", "espanol", "latino", ".es.", ".spa.")),
+        ("nor", ("norwegian", "norsk", "bokmal", "bokmål", ".no.", ".nor.", ".nb.")),
+        ("ita", ("italian", "italiano", ".it.", ".ita.")),
+        ("ger", ("german", "deutsch", ".de.", ".ger.", ".deu.")),
+        ("fra", ("french", "français", "francais", ".fr.", ".fra.", ".fre.")),
+        ("rus", ("russian", "рус", ".ru.", ".rus.")),
+        ("por", ("portuguese", "português", "portugues", ".pt.", ".por.")),
+    ]
+    for code, needles in checks:
+        if any(n in low for n in needles):
+            return code
+    return "eng"
+
+
+def episode_tag(name):
+    m = re.search(r"(S\d{1,2}E\d{1,2})", name, flags=re.I)
+    if m:
+        return m.group(1).upper()
+    m2 = re.search(r"\b(\d{1,2})x(\d{2})\b", name, flags=re.I)
+    if m2:
+        return f"S{int(m2.group(1)):02d}E{int(m2.group(2)):02d}"
+    return None
+
+
 def find_incoming_movies(root):
     if not os.path.exists(root):
         return []
@@ -209,9 +279,9 @@ def find_incoming_movies(root):
         if os.path.isfile(full):
             ext = os.path.splitext(entry)[1].lower()
             if ext in VIDEO_EXTS and os.path.getsize(full) > 50_000_000:
-                found.append({"video": full, "container_dir": None, "srts": []})
+                ep = episode_tag(entry)
+                found.append({"video": full, "container_dir": None, "srts": [], "episode": ep, "series_dir": None})
         elif os.path.isdir(full):
-            # Skip folder if any incomplete download file exists inside
             has_incomplete = False
             vids = []
             srts = []
@@ -227,10 +297,27 @@ def find_incoming_movies(root):
                         vids.append((os.path.getsize(fp), fp))
                     elif ext == ".srt" and os.path.getsize(fp) > 100:
                         srts.append(fp)
-            if has_incomplete or not vids:
+            if has_incomplete:
+                print(f"Skipping '{entry}' (still downloading — incomplete .part/.!qb file found)", flush=True)
                 continue
-            vids.sort(reverse=True)
-            found.append({"video": vids[0][1], "container_dir": full, "srts": sorted(srts)})
+            if not vids:
+                continue
+            ep_vids = [(episode_tag(os.path.basename(vp)), vp) for _, vp in vids if episode_tag(os.path.basename(vp))]
+            if len(ep_vids) >= 2:
+                # TV Series season folder: ingest each episode with its matched subtitles
+                ep_vids.sort(key=lambda x: x[0])
+                for idx, (ep, vp) in enumerate(ep_vids):
+                    ep_srts = [s for s in sorted(srts) if episode_tag(os.path.basename(s)) == ep]
+                    found.append({
+                        "video": vp,
+                        "container_dir": full if idx == len(ep_vids) - 1 else None,
+                        "srts": ep_srts,
+                        "episode": ep,
+                        "series_dir": entry,
+                    })
+            else:
+                vids.sort(reverse=True)
+                found.append({"video": vids[0][1], "container_dir": full, "srts": sorted(srts), "episode": None, "series_dir": None})
     return found
 
 
@@ -240,16 +327,31 @@ def sanitize_filename(name):
 
 def process_movie(item, token, key, dry_run=False, keep_local=False, swap_audio=False):
     video_path = item["video"]
-    guess_title, guess_year = clean_filename_guess(os.path.basename(video_path))
-    meta = lookup_tmdb(guess_title, guess_year, token, key) or {
-        "title": guess_title,
-        "year": guess_year,
-        "director": "",
-        "director_slug": "cinema",
-        "original_language": "",
-        "poster_url": None,
-    }
-    safe_title = sanitize_filename(meta["title"])
+    ep = item.get("episode")
+    if ep:
+        raw_show = item.get("series_dir") or os.path.basename(video_path)
+        raw_show = re.sub(r"[-–—]?\s*(season\s*\d+|s\d+e\d+|\d+x\d+).*$", "", raw_show, flags=re.I)
+        guess_title, guess_year = clean_filename_guess(raw_show)
+        meta = lookup_tmdb_tv(guess_title, guess_year, token, key) or {
+            "title": guess_title,
+            "year": guess_year,
+            "director": "",
+            "director_slug": slugify_director(guess_title),
+            "original_language": "",
+            "poster_url": None,
+        }
+        safe_title = sanitize_filename(f"{meta['title']} {ep}")
+    else:
+        guess_title, guess_year = clean_filename_guess(os.path.basename(video_path))
+        meta = lookup_tmdb(guess_title, guess_year, token, key) or {
+            "title": guess_title,
+            "year": guess_year,
+            "director": "",
+            "director_slug": "cinema",
+            "original_language": "",
+            "poster_url": None,
+        }
+        safe_title = sanitize_filename(meta["title"])
     folder_label = f"{meta['year']} - {safe_title}" if meta["year"] else safe_title
     dest_rel = f"{meta['director_slug']}/{folder_label}"
     dest_remote = f"{ABY_MOV}/{dest_rel}"
@@ -329,15 +431,15 @@ def process_movie(item, token, key, dry_run=False, keep_local=False, swap_audio=
             selected_audio.append(a)
 
         ext_srts = []
-        for s in item["srts"]:
-            cp = os.path.join(work, os.path.basename(s))
+        for idx, s in enumerate(item["srts"]):
+            cp = os.path.join(work, f"{idx}_{os.path.basename(s)}")
             shutil.copy2(s, cp)
             normalize_srt_utf8(cp)
-            ext_srts.append(cp)
+            ext_srts.append((cp, detect_srt_lang(s)))
 
         cmd = ["ffmpeg", "-loglevel", "warning", "-y", "-fflags", "+genpts", "-i", video_path]
-        for s in ext_srts:
-            cmd += ["-i", s]
+        for cp, _ in ext_srts:
+            cmd += ["-i", cp]
         cmd += ["-map", f"0:{vid['index']}"]
         for a in selected_audio:
             cmd += ["-map", f"0:{a['index']}"]
@@ -373,13 +475,11 @@ def process_movie(item, token, key, dry_run=False, keep_local=False, swap_audio=
                 used_vtts.add(vtt_name)
             sub_idx += 1
 
-        for s in ext_srts:
-            b = os.path.basename(s).lower()
-            l = "spa" if any(x in b for x in (".es.", ".spa.", "spanish", "latino")) else ("fra" if ".fr." in b else ("rus" if ".ru." in b else "eng"))
+        for cp, l in ext_srts:
             cmd += [f"-metadata:s:s:{sub_idx}", f"language={l}", f"-disposition:s:{sub_idx}", "0"]
             vtt_name = f"{safe_title}.{l}.vtt" if f"{safe_title}.{l}.vtt" not in used_vtts else f"{safe_title}.{l}.{sub_idx + 1}.vtt"
             vtt_path = os.path.join(out_dir, vtt_name)
-            r = run(["ffmpeg", "-loglevel", "warning", "-y", "-i", s, "-c:s", "webvtt", vtt_path], check=False)
+            r = run(["ffmpeg", "-loglevel", "warning", "-y", "-i", cp, "-c:s", "webvtt", vtt_path], check=False)
             if r.returncode == 0 and os.path.exists(vtt_path) and os.path.getsize(vtt_path) > 30:
                 used_vtts.add(vtt_name)
             sub_idx += 1
@@ -411,7 +511,7 @@ def process_movie(item, token, key, dry_run=False, keep_local=False, swap_audio=
             run(["ffmpeg", "-loglevel", "warning", "-y", "-ss", ss, "-i", out_mp4, "-frames:v", "1", "-update", "1", "-q:v", "3", poster_path], check=False)
 
         # Upload canonical MP4 + VTT + poster to Wasabi
-        run(["rclone", "copy", out_dir, dest_remote, "--progress"])
+        run(["rclone", "copy", out_dir, dest_remote, "--s3-no-check-bucket", "--progress"])
         chk = json.loads(run(["rclone", "lsjson", f"{dest_remote}/{safe_title}.mp4"], capture=True).stdout)
         if not chk or chk[0].get("Size", 0) != out_sz:
             raise RuntimeError("Wasabi upload size verification failed")
@@ -419,7 +519,7 @@ def process_movie(item, token, key, dry_run=False, keep_local=False, swap_audio=
         # Rule 4: archive 5.1+ original to mov/spatial/
         if max_ch > 2:
             print(f"    Archiving {max_ch}ch original to mov/spatial/ ...", flush=True)
-            run(["rclone", "copyto", video_path, f"{SPATIAL_DEST}/{os.path.basename(video_path)}", "--progress"])
+            run(["rclone", "copyto", video_path, f"{SPATIAL_DEST}/{os.path.basename(video_path)}", "--s3-no-check-bucket", "--progress"])
 
         # Clean local incoming file/folder
         if not keep_local:
