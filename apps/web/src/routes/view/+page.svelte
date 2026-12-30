@@ -152,6 +152,38 @@
   let secondaryCueText = $state('');
   let nativeIosFs = $state(false);
   let playbackRate = $state(1);
+
+  interface ParsedCue {
+    start: number;
+    end: number;
+    text: string;
+  }
+
+  interface SubBoxLayout {
+    x: number; // percent 6..94
+    y: number; // percent 8..94
+    scale: number; // snapped scale
+  }
+
+  const SCALE_STEPS = [0.65, 0.75, 0.85, 1.0, 1.15, 1.3, 1.5, 1.75, 2.0];
+  const DEFAULT_SUB_LAYOUT: { primary: SubBoxLayout; secondary: SubBoxLayout } = {
+    primary: { x: 50, y: 88, scale: 1.0 },
+    secondary: { x: 50, y: 76, scale: 0.9 },
+  };
+  const SUB_LAYOUT_STORAGE_KEY = 'aby.movie.subLayout.v1';
+
+  let subLayout = $state<{ primary: SubBoxLayout; secondary: SubBoxLayout }>({
+    primary: { ...DEFAULT_SUB_LAYOUT.primary },
+    secondary: { ...DEFAULT_SUB_LAYOUT.secondary },
+  });
+  let draggingSub = $state<'primary' | 'secondary' | null>(null);
+  let dragMode = $state<'move' | 'scale'>('move');
+  let dragStart = { clientX: 0, clientY: 0, x: 50, y: 88, scaleIdx: 3, stageW: 1, stageH: 1 };
+
+  const vttCueCache = new Map<string, ParsedCue[]>();
+  let primaryCues: ParsedCue[] = [];
+  let secondaryCues: ParsedCue[] = [];
+  let stageVideoWrapEl = $state<HTMLElement | null>(null);
   let loadingPlay = $state(false);
   let controlsVisible = $state(true);
   let hideTimer: ReturnType<typeof setTimeout> | undefined;
@@ -202,6 +234,26 @@
   }
 
   onMount(async () => {
+    try {
+      const savedLayout = localStorage.getItem(SUB_LAYOUT_STORAGE_KEY);
+      if (savedLayout) {
+        const parsed = JSON.parse(savedLayout);
+        if (parsed?.primary && parsed?.secondary) {
+          subLayout = {
+            primary: {
+              x: Number(parsed.primary.x) || DEFAULT_SUB_LAYOUT.primary.x,
+              y: Number(parsed.primary.y) || DEFAULT_SUB_LAYOUT.primary.y,
+              scale: Number(parsed.primary.scale) || DEFAULT_SUB_LAYOUT.primary.scale,
+            },
+            secondary: {
+              x: Number(parsed.secondary.x) || DEFAULT_SUB_LAYOUT.secondary.x,
+              y: Number(parsed.secondary.y) || DEFAULT_SUB_LAYOUT.secondary.y,
+              scale: Number(parsed.secondary.scale) || DEFAULT_SUB_LAYOUT.secondary.scale,
+            },
+          };
+        }
+      }
+    } catch { /* ignore */ }
     try {
       const res = await fetch('/api/av/movies');
       const body = await res.json();
@@ -274,6 +326,8 @@
     lastSecondarySubKey = secondarySubKey;
     primaryCueText = '';
     secondaryCueText = '';
+    primaryCues = [];
+    secondaryCues = [];
     nativeIosFs = false;
     usingAltAudio = false;
     openMenu = null;
@@ -288,6 +342,7 @@
 
     void loadMovieInfo(movie);
     void loadCaptures(movie);
+    void refreshLoadedSubtitles();
 
     try {
       const res = await fetch(`/api/av/movies/play?key=${encodeURIComponent(movie.mp4Key)}`);
@@ -332,17 +387,64 @@
     }
   }
 
-  function readTrackCueText(track: TextTrack | undefined): string {
-    if (!track || !track.activeCues || track.activeCues.length === 0) return '';
-    const lines: string[] = [];
-    for (let i = 0; i < track.activeCues.length; i += 1) {
-      const cue = track.activeCues[i] as VTTCue;
-      if (cue?.text) {
-        const clean = String(cue.text).replace(/<[^>]+>/g, '').trim();
-        if (clean) lines.push(clean);
-      }
+  function parseVttTimestamp(raw: string): number {
+    const cleaned = raw.trim().replace(',', '.');
+    const parts = cleaned.split(':').map(Number);
+    if (parts.some((n) => Number.isNaN(n))) return -1;
+    if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+    if (parts.length === 2) return parts[0] * 60 + parts[1];
+    return -1;
+  }
+
+  function parseVtt(raw: string): ParsedCue[] {
+    const cues: ParsedCue[] = [];
+    const blocks = raw.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split(/\n{2,}/);
+    for (const block of blocks) {
+      const lines = block.split('\n').map((l) => l.trimEnd());
+      const arrowIdx = lines.findIndex((l) => l.includes('-->'));
+      if (arrowIdx < 0) continue;
+      const [startStr, endPart] = lines[arrowIdx].split('-->');
+      if (!startStr || !endPart) continue;
+      const start = parseVttTimestamp(startStr);
+      const end = parseVttTimestamp(endPart.trim().split(/\s+/)[0]);
+      if (start < 0 || end < 0) continue;
+      const text = lines
+        .slice(arrowIdx + 1)
+        .join('\n')
+        .replace(/<[^>]+>/g, '')
+        .replace(/&nbsp;/g, ' ')
+        .replace(/&amp;/g, '&')
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .trim();
+      if (text) cues.push({ start, end, text });
     }
-    return lines.join('\n');
+    return cues;
+  }
+
+  async function fetchParsedCues(sub: SubtitleTrack): Promise<ParsedCue[]> {
+    const cached = vttCueCache.get(sub.key);
+    if (cached) return cached;
+    try {
+      const res = await fetch(sub.url);
+      if (!res.ok) return [];
+      const text = await res.text();
+      const parsed = parseVtt(text);
+      vttCueCache.set(sub.key, parsed);
+      return parsed;
+    } catch {
+      return [];
+    }
+  }
+
+  function activeCueTextAt(cues: ParsedCue[], t: number): string {
+    if (!cues.length) return '';
+    const hits: string[] = [];
+    for (let i = 0; i < cues.length; i += 1) {
+      const c = cues[i];
+      if (t >= c.start && t <= c.end) hits.push(c.text);
+    }
+    return hits.join('\n');
   }
 
   function syncSubtitleCues() {
@@ -351,34 +453,120 @@
       secondaryCueText = '';
       return;
     }
-    const tracks = videoEl.textTracks;
-    const pIdx = selectedSubKey ? active.subtitles.findIndex((s) => s.key === selectedSubKey) : -1;
-    const sIdx = secondarySubKey ? active.subtitles.findIndex((s) => s.key === secondarySubKey) : -1;
-    primaryCueText = pIdx >= 0 ? readTrackCueText(tracks[pIdx]) : '';
-    secondaryCueText = sIdx >= 0 ? readTrackCueText(tracks[sIdx]) : '';
+    const t = videoEl.currentTime;
+    primaryCueText = selectedSubKey ? activeCueTextAt(primaryCues, t) : '';
+    secondaryCueText = secondarySubKey ? activeCueTextAt(secondaryCues, t) : '';
+  }
+
+  async function refreshLoadedSubtitles() {
+    if (!active) return;
+    const pSub = selectedSubKey ? active.subtitles.find((s) => s.key === selectedSubKey) : undefined;
+    const sSub = secondarySubKey ? active.subtitles.find((s) => s.key === secondarySubKey) : undefined;
+    const [pLoaded, sLoaded] = await Promise.all([
+      pSub ? fetchParsedCues(pSub) : Promise.resolve([]),
+      sSub ? fetchParsedCues(sSub) : Promise.resolve([]),
+    ]);
+    primaryCues = pLoaded;
+    secondaryCues = sLoaded;
+    syncSubtitleCues();
   }
 
   function applyTrackModes() {
+    void refreshLoadedSubtitles();
     if (!videoEl || !active) return;
     const tracks = videoEl.textTracks;
     for (let i = 0; i < tracks.length; i += 1) {
       const track = tracks[i];
       const subKey = active.subtitles[i]?.key;
       const isPrimary = Boolean(selectedSubKey && subKey === selectedSubKey);
-      const isSecondary = Boolean(secondarySubKey && subKey === secondarySubKey);
-      // Keep active tracks in 'hidden' so the browser loads & parses cues without ugly native overlap;
-      // only fall back to native 'showing' for primary if iPhone enters native webkit fullscreen.
-      if (nativeIosFs && isPrimary) {
-        track.mode = 'showing';
-      } else if (isPrimary || isSecondary) {
-        track.mode = 'hidden';
-        track.oncuechange = syncSubtitleCues;
-      } else {
-        track.mode = 'disabled';
-        track.oncuechange = null;
-      }
+      // Native tracks stay disabled so our custom dual overlay never doubles up;
+      // only enable primary native track if iPhone enters native webkit fullscreen.
+      track.mode = nativeIosFs && isPrimary ? 'showing' : 'disabled';
     }
-    syncSubtitleCues();
+  }
+
+  function persistSubLayout() {
+    try {
+      localStorage.setItem(SUB_LAYOUT_STORAGE_KEY, JSON.stringify(subLayout));
+    } catch { /* ignore */ }
+  }
+
+  function resetSubLayout() {
+    subLayout = {
+      primary: { ...DEFAULT_SUB_LAYOUT.primary },
+      secondary: { ...DEFAULT_SUB_LAYOUT.secondary },
+    };
+    persistSubLayout();
+    showToast('Subtitle layout reset');
+  }
+
+  function nearestScaleIdx(val: number): number {
+    let best = 0;
+    let bestDiff = Infinity;
+    for (let i = 0; i < SCALE_STEPS.length; i += 1) {
+      const d = Math.abs(SCALE_STEPS[i] - val);
+      if (d < bestDiff) { bestDiff = d; best = i; }
+    }
+    return best;
+  }
+
+  function stepSubScale(slot: 'primary' | 'secondary', delta: number) {
+    const idx = nearestScaleIdx(subLayout[slot].scale);
+    const next = SCALE_STEPS[Math.max(0, Math.min(SCALE_STEPS.length - 1, idx + delta))];
+    subLayout[slot] = { ...subLayout[slot], scale: next };
+    persistSubLayout();
+    showToast(`Sub ${slot === 'primary' ? '1' : '2'}: ${next}×`);
+  }
+
+  function startSubDrag(e: PointerEvent, slot: 'primary' | 'secondary') {
+    if (!stageVideoWrapEl) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const target = e.currentTarget as HTMLElement;
+    target.setPointerCapture(e.pointerId);
+    const rect = stageVideoWrapEl.getBoundingClientRect();
+    draggingSub = slot;
+    dragMode = e.shiftKey ? 'scale' : 'move';
+    dragStart = {
+      clientX: e.clientX,
+      clientY: e.clientY,
+      x: subLayout[slot].x,
+      y: subLayout[slot].y,
+      scaleIdx: nearestScaleIdx(subLayout[slot].scale),
+      stageW: Math.max(1, rect.width),
+      stageH: Math.max(1, rect.height),
+    };
+  }
+
+  function moveSubDrag(e: PointerEvent, slot: 'primary' | 'secondary') {
+    if (draggingSub !== slot) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const dx = e.clientX - dragStart.clientX;
+    const dy = e.clientY - dragStart.clientY;
+    if (dragMode === 'scale' || e.shiftKey) {
+      // Shift+drag scales in snapped steps (right or up enlarges, left or down shrinks)
+      const deltaSteps = Math.round((dx - dy) / 28);
+      const nextIdx = Math.max(0, Math.min(SCALE_STEPS.length - 1, dragStart.scaleIdx + deltaSteps));
+      const nextScale = SCALE_STEPS[nextIdx];
+      if (subLayout[slot].scale !== nextScale) {
+        subLayout[slot] = { ...subLayout[slot], scale: nextScale };
+        showToast(`Sub ${slot === 'primary' ? '1' : '2'}: ${nextScale}×`);
+      }
+    } else {
+      const nx = Math.max(8, Math.min(92, dragStart.x + (dx / dragStart.stageW) * 100));
+      const ny = Math.max(8, Math.min(94, dragStart.y + (dy / dragStart.stageH) * 100));
+      subLayout[slot] = { ...subLayout[slot], x: Math.round(nx * 10) / 10, y: Math.round(ny * 10) / 10 };
+    }
+  }
+
+  function endSubDrag(e: PointerEvent, slot: 'primary' | 'secondary') {
+    if (draggingSub !== slot) return;
+    e.stopPropagation();
+    const target = e.currentTarget as HTMLElement;
+    if (target.hasPointerCapture(e.pointerId)) target.releasePointerCapture(e.pointerId);
+    draggingSub = null;
+    persistSubLayout();
   }
 
   function applySubtitle(subKey: string, persistDefault = false) {
@@ -814,7 +1002,7 @@
     onmousemove={wakeControls}
     ontouchstart={wakeControls}
   >
-    <div class="theater-stage">
+    <div class="theater-stage" bind:this={stageVideoWrapEl}>
       <div class="theater-bar" class:hidden={!controlsVisible && !openMenu}>
         <button type="button" class="bar-btn" onclick={closeMovie} aria-label="Back to gallery" title="Gallery (Esc)">
           ←
@@ -885,6 +1073,9 @@
                         ⇅
                       </button>
                     {/if}
+                    <button type="button" class="pop-action" onclick={resetSubLayout} title="Reset subtitle positions & sizes">
+                      Reset
+                    </button>
                     <button type="button" class="pop-action" onclick={searchSubtitlesDb} disabled={subSearching}>
                       {subSearching ? 'Searching…' : 'Search DB'}
                     </button>
@@ -924,6 +1115,27 @@
 
                 {#if subNotice}
                   <div class="pop-empty">{subNotice}</div>
+                {/if}
+                {#if selectedSubKey || secondarySubKey}
+                  <div class="sub-size-bar">
+                    {#if selectedSubKey}
+                      <div class="size-grp">
+                        <span class="dot p">1</span>
+                        <button type="button" onclick={() => stepSubScale('primary', -1)} aria-label="Smaller primary">−</button>
+                        <small>{subLayout.primary.scale}×</small>
+                        <button type="button" onclick={() => stepSubScale('primary', 1)} aria-label="Larger primary">+</button>
+                      </div>
+                    {/if}
+                    {#if secondarySubKey}
+                      <div class="size-grp">
+                        <span class="dot s">2</span>
+                        <button type="button" onclick={() => stepSubScale('secondary', -1)} aria-label="Smaller secondary">−</button>
+                        <small>{subLayout.secondary.scale}×</small>
+                        <button type="button" onclick={() => stepSubScale('secondary', 1)} aria-label="Larger secondary">+</button>
+                      </div>
+                    {/if}
+                  </div>
+                  <div class="sub-hint">Drag subs to move · Shift+drag to resize</div>
                 {/if}
                 {#if subCandidates.length > 0}
                   <div class="pop-divider">OpenSubtitles</div>
@@ -1006,14 +1218,34 @@
             />
           {/each}
         </video>
-        {#if !nativeIosFs && (primaryCueText || secondaryCueText)}
-          <div class="dual-sub-overlay" aria-live="polite">
-            {#if secondaryCueText}
-              <div class="sub-line secondary">{secondaryCueText}</div>
-            {/if}
-            {#if primaryCueText}
-              <div class="sub-line primary">{primaryCueText}</div>
-            {/if}
+        {#if !nativeIosFs && secondaryCueText}
+          <!-- svelte-ignore a11y_no_static_element_interactions -->
+          <div
+            class="sub-box secondary"
+            class:dragging={draggingSub === 'secondary'}
+            style={`left:${subLayout.secondary.x}%;top:${subLayout.secondary.y}%;font-size:calc(clamp(14px, 1.9vw, 21px) * ${subLayout.secondary.scale});`}
+            onpointerdown={(e) => startSubDrag(e, 'secondary')}
+            onpointermove={(e) => moveSubDrag(e, 'secondary')}
+            onpointerup={(e) => endSubDrag(e, 'secondary')}
+            onpointercancel={(e) => endSubDrag(e, 'secondary')}
+            title="Drag to move · Shift+drag to resize"
+          >
+            {secondaryCueText}
+          </div>
+        {/if}
+        {#if !nativeIosFs && primaryCueText}
+          <!-- svelte-ignore a11y_no_static_element_interactions -->
+          <div
+            class="sub-box primary"
+            class:dragging={draggingSub === 'primary'}
+            style={`left:${subLayout.primary.x}%;top:${subLayout.primary.y}%;font-size:calc(clamp(15px, 2.2vw, 24px) * ${subLayout.primary.scale});`}
+            onpointerdown={(e) => startSubDrag(e, 'primary')}
+            onpointermove={(e) => moveSubDrag(e, 'primary')}
+            onpointerup={(e) => endSubDrag(e, 'primary')}
+            onpointercancel={(e) => endSubDrag(e, 'primary')}
+            title="Drag to move · Shift+drag to resize"
+          >
+            {primaryCueText}
           </div>
         {/if}
         <audio bind:this={altAudioEl} preload="none"></audio>
@@ -1585,42 +1817,94 @@
     font-weight: 600;
   }
 
-  .dual-sub-overlay {
+  .sub-box {
     position: absolute;
-    left: 50%;
-    bottom: clamp(54px, 9svh, 88px);
-    transform: translateX(-50%);
-    width: min(92%, 960px);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    z-index: 18;
-    pointer-events: none;
-    text-align: center;
-  }
-
-  .sub-line {
-    display: inline-block;
-    max-width: 100%;
-    padding: 4px 12px;
-    border-radius: 5px;
-    background: rgba(8, 9, 8, 0.72);
-    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+    transform: translate(-50%, -50%);
+    max-width: min(88%, 960px);
+    padding: 5px 14px;
+    border-radius: 6px;
+    background: rgba(8, 9, 8, 0.78);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92);
     white-space: pre-line;
-    line-height: 1.35;
+    text-align: center;
+    line-height: 1.32;
+    z-index: 19;
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+    transition: box-shadow 0.12s ease;
   }
 
-  .sub-line.primary {
+  .sub-box:hover {
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
+  }
+
+  .sub-box.dragging {
+    cursor: grabbing;
+    box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.55);
+  }
+
+  .sub-box.primary {
     color: #ffffff;
-    font-size: clamp(15px, 2.2vw, 24px);
     font-weight: 500;
+    border-left: 2.5px solid rgba(255, 255, 255, 0.55);
   }
 
-  .sub-line.secondary {
-    color: #f5d87a;
-    font-size: clamp(13px, 1.75vw, 19px);
-    font-weight: 400;
+  .sub-box.secondary {
+    color: #ffd666;
+    font-weight: 450;
+    border-left: 2.5px solid rgba(255, 214, 102, 0.85);
+  }
+
+  .sub-size-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 6px;
+    padding: 6px 6px 2px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .size-grp {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .size-grp .dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font: 600 9.5px ui-monospace, monospace;
+  }
+  .size-grp .dot.p { background: rgba(255, 255, 255, 0.22); color: #fff; }
+  .size-grp .dot.s { background: rgba(255, 214, 102, 0.24); color: #ffd666; }
+
+  .size-grp button {
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: transparent;
+    color: #e8e6e1;
+    font: 12px ui-monospace, monospace;
+    cursor: pointer;
+  }
+  .size-grp small {
+    min-width: 32px;
+    text-align: center;
+    font: 10px ui-monospace, monospace;
+    color: #9a9d96;
+  }
+
+  .sub-hint {
+    padding: 2px 6px 4px;
+    font: 9.5px ui-monospace, monospace;
+    color: #787b75;
   }
 
   .pop-head {
