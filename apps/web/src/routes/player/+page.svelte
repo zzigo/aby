@@ -20,18 +20,24 @@
   import FloatingCapture from '$lib/components/FloatingCapture.svelte';
   import TrackEditor from '$lib/components/TrackEditor.svelte';
   import AlbumEditor from '$lib/components/AlbumEditor.svelte';
-  import GalleryView from '$lib/components/GalleryView.svelte';
+  import GalleryView, { type GalleryGroupBy, type GallerySortBy } from '$lib/components/GalleryView.svelte';
 
-  const views = ['Cover', 'Waveform', 'Analysis', 'Gallery'] as const;
+  const views = ['Cover', 'Waveform', 'Analysis'] as const;
+  type CatalogView = 'list' | 'gallery';
   type CatalogMode = 'album' | 'work' | 'creator' | 'folder' | 'tag';
   let { data }: { data: PageData } = $props();
   let items = $state<CatalogItem[]>([]);
   let selected = $state<CatalogItem | null>(null);
   let viewIndex = $state(0);
   let drawerOpen = $state(false);
+  let drawerExpanded = $state(false);
   let loading = $state(true);
   let message = $state('');
+  let catalogView = $state<CatalogView>('list');
   let catalogMode = $state<CatalogMode>('album');
+  let galleryGroupBy = $state<GalleryGroupBy>('none');
+  let catalogSortBy = $state<GallerySortBy>('recent');
+  let catalogSortDesc = $state(true);
   let catalogQuery = $state('');
   let activeFolder = $state<string | null>(null);
   let favoriteFolders = $state<string[]>([]);
@@ -107,18 +113,27 @@
     })).sort((a, b) => a.title.localeCompare(b.title));
   });
   const albumGroups = $derived.by(() => {
-    const groups = new SvelteMap<string, { id: string; title: string; albumId?: string; items: CatalogItem[] }>();
+    const groups = new SvelteMap<string, { id: string; title: string; albumId?: string; latestCreatedAt: string; items: CatalogItem[] }>();
     for (const item of visibleItems) {
       const id = item.albumId ?? `direct:${item.asset.workId}`;
       let group = groups.get(id);
       if (!group) {
-        group = { id, title: item.albumTitle ?? item.workTitle, ...(item.albumId ? { albumId: item.albumId } : {}), items: [] };
+        group = { id, title: item.albumTitle ?? item.workTitle, ...(item.albumId ? { albumId: item.albumId } : {}), latestCreatedAt: item.asset.createdAt, items: [] };
         groups.set(id, group);
+      } else if (item.asset.createdAt > group.latestCreatedAt) {
+        group.latestCreatedAt = item.asset.createdAt;
       }
       group.items.push(item);
     }
-    return [...groups.values()].map((group) => ({ ...group, items: sortTracks(group.items) }))
-      .sort((left, right) => left.title.localeCompare(right.title));
+    const dir = catalogSortDesc ? -1 : 1;
+    return [...groups.values()]
+      .map((group) => ({ ...group, items: sortTracks(group.items) }))
+      .sort((left, right) => {
+        if (catalogSortBy === 'recent') {
+          return (left.latestCreatedAt.localeCompare(right.latestCreatedAt) || left.title.localeCompare(right.title)) * dir;
+        }
+        return left.title.localeCompare(right.title) * dir;
+      });
   });
   const creatorGroups = $derived.by(() => nestedGroups(visibleItems, (item) => item.albumArtist || item.creator || 'Unknown', (item) => item.workTitle));
   const folderGroups = $derived.by(() => nestedGroups(
@@ -282,6 +297,14 @@
         const storedRecents: unknown = JSON.parse(localStorage.getItem(`aby.recent-folders:${storageSuffix}`) ?? '[]');
         favoriteFolders = Array.isArray(storedFavorites) ? storedFavorites.filter((value): value is string => typeof value === 'string') : [];
         recentFolders = Array.isArray(storedRecents) ? storedRecents.filter((value): value is string => typeof value === 'string') : [];
+        const storedView = localStorage.getItem('aby.catalog-view');
+        if (storedView === 'list' || storedView === 'gallery') catalogView = storedView;
+        const storedSort = localStorage.getItem('aby.catalog-sort');
+        if (storedSort && ['recent', 'title', 'artist', 'year', 'composer', 'collection', 'set'].includes(storedSort)) {
+          catalogSortBy = storedSort as GallerySortBy;
+        }
+        const storedDesc = localStorage.getItem('aby.catalog-sort-desc');
+        if (storedDesc === 'true' || storedDesc === 'false') catalogSortDesc = storedDesc === 'true';
       } catch {
         favoriteFolders = [];
         recentFolders = [];
@@ -329,8 +352,37 @@
       }
     };
     window.addEventListener('keydown', handleShortcut);
-    return () => window.removeEventListener('keydown', handleShortcut);
+    const handleSmartFind = (event: Event) => {
+      const assetId = (event as CustomEvent<{ assetId?: string }>).detail?.assetId;
+      if (!assetId) return;
+      const hit = items.find((item) => item.asset.id === assetId);
+      if (hit) {
+        viewIndex = 0;
+        void playItem(hit);
+      }
+    };
+    window.addEventListener('aby:smart-find-select', handleSmartFind);
+    return () => {
+      window.removeEventListener('keydown', handleShortcut);
+      window.removeEventListener('aby:smart-find-select', handleSmartFind);
+    };
   });
+
+  function setCatalogView(next: CatalogView) {
+    catalogView = next;
+    localStorage.setItem('aby.catalog-view', next);
+  }
+
+  function handleCatalogSortChange() {
+    if (catalogSortBy === 'recent') catalogSortDesc = true;
+    localStorage.setItem('aby.catalog-sort', catalogSortBy);
+    localStorage.setItem('aby.catalog-sort-desc', String(catalogSortDesc));
+  }
+
+  function toggleCatalogSortDir() {
+    catalogSortDesc = !catalogSortDesc;
+    localStorage.setItem('aby.catalog-sort-desc', String(catalogSortDesc));
+  }
 
   onMount(() => currentPlayback.subscribe((playback) => {
     if (!playback) return;
@@ -620,18 +672,7 @@
   <section class="instrument-stage" ontouchstart={startViewGesture} ontouchend={endViewGesture} aria-label={`${views[viewIndex]} visualization`}>
     {#if message}<div class="instrument-status">{message}</div>{/if}
 
-    {#if viewIndex === 3}
-      <div class="listen-gallery-stage">
-        <GalleryView
-          items={visibleItems}
-          onselect={(item) => {
-            selected = item;
-            viewIndex = 0;
-            void playItem(item);
-          }}
-        />
-      </div>
-    {:else if selected}
+    {#if selected}
       {#if viewIndex === 0}
         <div class="cover-view">
           <div class="cover-flip" data-flipped={coverFlipped ? 'true' : 'false'}>
@@ -648,16 +689,27 @@
                 <button class="cover-flip__button flip-back-control" onclick={() => coverFlipped = false} aria-label="Return to cover" title="Return to cover">×</button>
                 <button class="cover-edit-control" onclick={() => editAlbumForItem(selected!)} aria-label={`Edit ${selected.albumTitle ?? selected.recordingTitle}`} title={selected.albumId ? 'Edit album' : 'Edit track'}>✎</button>
                 {#if bookletPageIndex < 0}
+                  {@const meta = selected.asset.canonicalMetadata}
+                  {@const discogsMeta = meta.discogs}
                   <dl>
                     <div><dt>Track</dt><dd>{displayTrackTitle(selected.recordingTitle, selected.trackNumber)}</dd></div>
                     <div><dt>Album</dt><dd>{selected.albumTitle ?? '—'}</dd></div>
                     <div><dt>Artist</dt><dd>{selected.albumArtist ?? selected.creator ?? '—'}</dd></div>
                     <div><dt>Work</dt><dd>{selected.workTitle}</dd></div>
-                    <div><dt>Release</dt><dd>{selected.releaseDate ?? '—'}</dd></div>
-                    <div><dt>Label</dt><dd>{selected.label ?? '—'}</dd></div>
-                    <div><dt>Format</dt><dd>{formatTechnicalFormat(selected.asset.technicalMetadata)}</dd></div>
+                    <div><dt>Release</dt><dd>{selected.releaseDate ?? '—'}{discogsMeta?.country ? ` · ${discogsMeta.country}` : ''}</dd></div>
+                    <div><dt>Label</dt><dd>{selected.label ?? '—'}{meta.catalogNumber ? ` (${meta.catalogNumber})` : ''}</dd></div>
+                    <div><dt>Format</dt><dd>{formatTechnicalFormat(selected.asset.technicalMetadata)}{discogsMeta?.formats?.length ? ` · ${discogsMeta.formats.map((f) => [f.name, ...(f.descriptions ?? [])].join(', ')).join(' / ')}` : ''}</dd></div>
                     <div><dt>Length</dt><dd>{formatDuration(selected.asset.technicalMetadata.durationMs)}</dd></div>
-                    <div class="notes"><dt>Notes</dt><dd>{selected.asset.canonicalMetadata.notes ?? selected.asset.canonicalMetadata.albumNotes ?? '—'}</dd></div>
+                    {#if meta.roles?.length}
+                      <div class="notes"><dt>Credits</dt><dd>{meta.roles.map((r) => `${r.name} (${r.role})`).join(' · ')}</dd></div>
+                    {/if}
+                    {#if discogsMeta?.companies?.length}
+                      <div class="notes"><dt>Recording</dt><dd>{discogsMeta.companies.map((c) => c.role ? `${c.role}: ${c.name}` : c.name).join(' · ')}</dd></div>
+                    {/if}
+                    {#if meta.albumTags?.length || meta.tags?.length}
+                      <div><dt>Genres</dt><dd>{[...new Set([...(meta.albumTags ?? []), ...(meta.tags ?? [])])].join(' · ')}</dd></div>
+                    {/if}
+                    <div class="notes"><dt>Notes</dt><dd>{meta.notes ?? meta.albumNotes ?? discogsMeta?.notes ?? '—'}</dd></div>
                     {#if selected.hasLyrics}<div class="back-lyrics"><dt>Plain lyrics</dt><dd>{lyricsDocument?.plainText ?? (lyricsLoading ? 'Loading…' : '—')}</dd></div>{/if}
                   </dl>
                 {:else if selectedBookletPages[bookletPageIndex]}
@@ -712,27 +764,25 @@
       <div class="instrument-empty">Commit an asset in Inspect, then return here to play it.</div>
     {/if}
 
-    {#if viewIndex !== 3}
-      <button class="side-navigation visualization previous" onclick={() => selectView(-1)} aria-label="Previous visualization" title="Previous visualization">
-        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M25 16H7m0 0 7-7m-7 7 7 7" /></svg>
+    <button class="side-navigation visualization previous" onclick={() => selectView(-1)} aria-label="Previous visualization" title="Previous visualization">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M25 16H7m0 0 7-7m-7 7 7 7" /></svg>
+    </button>
+    <button class="side-navigation visualization next" onclick={() => selectView(1)} aria-label="Next visualization" title="Next visualization">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 16h18m0 0-7-7m7 7-7 7" /></svg>
+    </button>
+    {#if selected}
+      <button class="side-navigation album previous" onclick={() => navigateAlbum(-1)} disabled={selectedAlbumIndex <= 0} title="Previous album" aria-label="Previous album">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 7v18M24 8l-8 8 8 8" /></svg>
       </button>
-      <button class="side-navigation visualization next" onclick={() => selectView(1)} aria-label="Next visualization" title="Next visualization">
-        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 16h18m0 0-7-7m7 7-7 7" /></svg>
+      <button class="side-navigation album next" onclick={() => navigateAlbum(1)} disabled={selectedAlbumIndex < 0 || selectedAlbumIndex >= navigationAlbums.length - 1} title="Next album" aria-label="Next album">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M23 7v18M8 8l8 8-8 8" /></svg>
       </button>
-      {#if selected}
-        <button class="side-navigation album previous" onclick={() => navigateAlbum(-1)} disabled={selectedAlbumIndex <= 0} title="Previous album" aria-label="Previous album">
-          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 7v18M24 8l-8 8 8 8" /></svg>
-        </button>
-        <button class="side-navigation album next" onclick={() => navigateAlbum(1)} disabled={selectedAlbumIndex < 0 || selectedAlbumIndex >= navigationAlbums.length - 1} title="Next album" aria-label="Next album">
-          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M23 7v18M8 8l8 8-8 8" /></svg>
-        </button>
-        <button class="side-navigation track previous" onclick={() => navigateTrack(-1)} disabled={selectedTrackIndex < 0 || selectedAlbumItems.length < 2} title="Previous track" aria-label="Previous track">
-          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="m20 7-9 9 9 9" /></svg>
-        </button>
-        <button class="side-navigation track next" onclick={() => navigateTrack(1)} disabled={selectedTrackIndex < 0 || selectedAlbumItems.length < 2} title="Next track" aria-label="Next track">
-          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="m12 7 9 9-9 9" /></svg>
-        </button>
-      {/if}
+      <button class="side-navigation track previous" onclick={() => navigateTrack(-1)} disabled={selectedTrackIndex < 0 || selectedAlbumItems.length < 2} title="Previous track" aria-label="Previous track">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="m20 7-9 9 9 9" /></svg>
+      </button>
+      <button class="side-navigation track next" onclick={() => navigateTrack(1)} disabled={selectedTrackIndex < 0 || selectedAlbumItems.length < 2} title="Next track" aria-label="Next track">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="m12 7 9 9-9 9" /></svg>
+      </button>
     {/if}
     {#if selected?.hasLyrics}
       <button class:active={lyricsOpen} class="lyrics-toggle" onclick={toggleLyrics} disabled={lyricsLoading} title="Toggle lyrics" aria-label="Toggle lyrics">
@@ -749,12 +799,30 @@
     </div>
   </section>
 
-  <aside class:open={drawerOpen} class="catalog-drawer">
+  <aside class:open={drawerOpen} class:expanded={drawerOpen && drawerExpanded} class="catalog-drawer">
     <div class="catalog-bar">
       <button class="drawer-handle" onclick={() => drawerOpen = !drawerOpen} ontouchstart={startDrawerGesture} ontouchend={endDrawerGesture} aria-expanded={drawerOpen}>
         <span></span><strong>Catalog</strong><small>{items.length} items</small>
       </button>
-      <div class="catalog-track-navigation" role="group" aria-label="Tracks in current album">
+      <div class="catalog-track-navigation" role="group" aria-label="Catalog and track controls">
+        {#if drawerOpen}
+          <button
+            type="button"
+            class="expand-toggle"
+            class:active={drawerExpanded}
+            onclick={() => drawerExpanded = !drawerExpanded}
+            aria-label={drawerExpanded ? 'Compact catalog height' : 'Expand catalog to full height'}
+            title={drawerExpanded ? 'Compact height' : 'Full height'}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              {#if drawerExpanded}
+                <path d="M4 14h6v6M20 10h-6V4M14 10l6-6M10 14l-6 6" />
+              {:else}
+                <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+              {/if}
+            </svg>
+          </button>
+        {/if}
         <button onclick={() => navigateTrack(-1)} disabled={selectedTrackIndex < 0 || selectedAlbumItems.length < 2} aria-label="Previous track in album" title="Previous track in album">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5l-10 7 10 7Z" /></svg>
         </button>
@@ -764,14 +832,93 @@
       </div>
     </div>
     <div class="catalog-header">
-      <div class="catalog-modes" role="toolbar" aria-label="Catalog grouping">
-        <button class:active={catalogMode === 'album'} onclick={() => catalogMode = 'album'} title="Albums" aria-label="Group by album">▣</button>
-        <button class:active={catalogMode === 'work'} onclick={() => catalogMode = 'work'} title="Works and versions" aria-label="Group by work and version">≋</button>
-        <button class:active={catalogMode === 'creator'} onclick={() => catalogMode = 'creator'} title="Composers and works" aria-label="Group by composer">♯</button>
-        <button class:active={catalogMode === 'folder'} onclick={() => catalogMode = 'folder'} title="Canonical folders" aria-label="Group by folder">⌑</button>
-        <button class:active={catalogMode === 'tag'} onclick={() => catalogMode = 'tag'} title="Tags" aria-label="Group by tag">#</button>
+      <div class="catalog-view-toggle" role="group" aria-label="Catalog view mode">
+        <button type="button" class:active={catalogView === 'list'} onclick={() => setCatalogView('list')} title="List view" aria-label="List view">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+          </svg>
+        </button>
+        <button type="button" class:active={catalogView === 'gallery'} onclick={() => setCatalogView('gallery')} title="Gallery view" aria-label="Gallery view">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /><rect x="14" y="14" width="7" height="7" />
+          </svg>
+        </button>
       </div>
-      <label class="catalog-search"><span>⌕</span><input bind:value={catalogQuery} type="search" placeholder="SEARCH" aria-label="Search catalog" /></label>
+
+      <span class="header-divider" aria-hidden="true"></span>
+
+      {#if catalogView === 'list'}
+        <div class="catalog-modes" role="toolbar" aria-label="Catalog grouping">
+          <button type="button" class:active={catalogMode === 'album'} onclick={() => catalogMode = 'album'} title="Group by album" aria-label="Group by album">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="2.5" />
+            </svg>
+          </button>
+          <button type="button" class:active={catalogMode === 'work'} onclick={() => catalogMode = 'work'} title="Group by work" aria-label="Group by work">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" />
+            </svg>
+          </button>
+          <button type="button" class:active={catalogMode === 'creator'} onclick={() => catalogMode = 'creator'} title="Group by composer" aria-label="Group by composer">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="8" r="4" /><path d="M4 20a8 8 0 0 1 16 0" />
+            </svg>
+          </button>
+          <button type="button" class:active={catalogMode === 'folder'} onclick={() => catalogMode = 'folder'} title="Group by canonical folder" aria-label="Group by folder">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" />
+            </svg>
+          </button>
+          <button type="button" class:active={catalogMode === 'tag'} onclick={() => catalogMode = 'tag'} title="Group by tag" aria-label="Group by tag">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18" />
+            </svg>
+          </button>
+        </div>
+      {:else}
+        <label class="catalog-select" title="Group gallery albums by">
+          <select bind:value={galleryGroupBy} aria-label="Group gallery by">
+            <option value="none">All</option>
+            <option value="artist">Artist</option>
+            <option value="composer">Composer</option>
+            <option value="year">Year</option>
+            <option value="collection">Collection</option>
+            <option value="set">Set</option>
+            <option value="tags">Tags</option>
+          </select>
+        </label>
+      {/if}
+
+      <div class="catalog-sort">
+        <select bind:value={catalogSortBy} onchange={handleCatalogSortChange} aria-label="Sort catalog">
+          <option value="recent">Recently added</option>
+          <option value="title">Title</option>
+          {#if catalogView === 'gallery'}
+            <option value="artist">Artist</option>
+            <option value="year">Year</option>
+            <option value="composer">Composer</option>
+            <option value="collection">Collection</option>
+            <option value="set">Set</option>
+          {/if}
+        </select>
+        <button type="button" class="sort-dir-btn" onclick={toggleCatalogSortDir} aria-label={catalogSortDesc ? 'Sort descending' : 'Sort ascending'} title={catalogSortDesc ? 'Descending' : 'Ascending'}>
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            {#if catalogSortDesc}
+              <path d="M12 5v14m0 0-5-5m5 5 5-5" />
+            {:else}
+              <path d="M12 19V5m0 0-5 5m5-5 5 5" />
+            {/if}
+          </svg>
+        </button>
+      </div>
+
+      <label class="catalog-search">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
+        </svg>
+        <input bind:value={catalogQuery} type="search" placeholder="FILTER" aria-label="Filter catalog" />
+        <button type="button" class="catalog-cmdp" onclick={() => window.dispatchEvent(new Event('aby:open-smart-find'))} title="Global smart find (⌘P)">⌘P</button>
+      </label>
     </div>
     <div class="folder-shortcuts" aria-label="Canonical Aby folders">
       <button class:active={activeFolder === null} onclick={() => selectFolder(null)}>All</button>
@@ -808,8 +955,22 @@
         {#if item.segments.length}<div class="catalog-segments">{#each item.segments as segment (segment.id)}<button onclick={() => playSegment(item, segment)}><span>{segment.label ?? 'Segment'}</span><small>{formatDuration(segment.startTimeMs)}–{formatDuration(segment.endTimeMs)}</small></button>{/each}</div>{/if}
       </article>
     {/snippet}
-    <div class="catalog-items">
-      {#if catalogMode === 'album'}
+    <div class="catalog-items" class:gallery-host={catalogView === 'gallery'}>
+      {#if catalogView === 'gallery'}
+        <GalleryView
+          items={visibleItems}
+          embedded={true}
+          externalGroupBy={galleryGroupBy}
+          externalSortBy={catalogSortBy}
+          externalSortDescending={catalogSortDesc}
+          onselect={(item) => {
+            selected = item;
+            viewIndex = 0;
+            drawerOpen = false;
+            void playItem(item);
+          }}
+        />
+      {:else if catalogMode === 'album'}
         {#each albumGroups as album (album.id)}
           <details class="album-group ontology-root">
             <summary><span>{album.title}</span><span class="album-meta"><small>{album.items.length} tracks</small></span></summary>
@@ -851,13 +1012,20 @@
 {/if}
 
 <style>
-  .listen-gallery-stage {
-    position: absolute;
-    inset: 0 0 56px 0;
-    overflow: hidden;
-  }
   .work-group>h3{margin:16px 14px 7px;font:600 11px/1.2 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--signal)}
-  .catalog-header{height:48px;flex:0 0 48px;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:0 14px;border-bottom:1px solid var(--line);background:#0e0f0e}.catalog-modes{display:flex;gap:2px}.catalog-modes button{width:34px;height:34px;padding:0;border:0;background:transparent;color:var(--muted);font:16px ui-monospace,monospace}.catalog-modes button.active{background:var(--signal);color:#10110f}.catalog-search{height:34px;min-width:100px;flex:1;display:flex;align-items:center;gap:7px;border-bottom:1px solid #3b3f39;color:var(--muted)}.catalog-search input{width:100%;min-width:0;border:0;background:transparent;color:#fff;outline:0;font:10px ui-monospace,monospace;letter-spacing:.08em}.ontology-root{border-top:0;border-bottom:1px solid var(--line)}
+  .catalog-header{min-height:48px;flex:0 0 auto;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:6px 14px;border-bottom:1px solid var(--line);background:#0e0f0e;overflow-x:auto;scrollbar-width:none}.catalog-header::-webkit-scrollbar{display:none}
+  .catalog-view-toggle,.catalog-modes{display:flex;gap:2px;flex:0 0 auto}
+  .catalog-view-toggle button,.catalog-modes button,.sort-dir-btn{width:32px;height:32px;padding:0;border:0;border-radius:4px;background:transparent;color:var(--muted);display:inline-grid;place-items:center;cursor:pointer}
+  .catalog-view-toggle button:hover,.catalog-modes button:hover,.sort-dir-btn:hover{color:#fff;background:rgba(255,255,255,.06)}
+  .catalog-view-toggle button.active,.catalog-modes button.active{background:var(--signal);color:#10110f}
+  .header-divider{width:1px;height:18px;background:var(--line);flex:0 0 auto}
+  .catalog-select,.catalog-sort{display:inline-flex;align-items:center;gap:2px;flex:0 0 auto}
+  .catalog-select select,.catalog-sort select{height:30px;padding:0 8px;border:1px solid var(--line);border-radius:4px;background:#171916;color:#f2f3ef;font:10px ui-monospace,monospace;outline:0;cursor:pointer}
+  .catalog-search{height:32px;min-width:110px;flex:1 1 140px;display:flex;align-items:center;gap:7px;padding:0 4px;border-bottom:1px solid #3b3f39;color:var(--muted)}.catalog-search input{width:100%;min-width:0;border:0;background:transparent;color:#fff;outline:0;font:10px ui-monospace,monospace;letter-spacing:.08em}
+  .catalog-cmdp{flex:0 0 auto;padding:2px 5px;border:1px solid rgba(255,255,255,.15);border-radius:4px;background:transparent;color:var(--muted);font:9px ui-monospace,monospace;cursor:pointer}.catalog-cmdp:hover{border-color:var(--signal);color:var(--signal)}
+  .catalog-items.gallery-host{overflow:hidden;display:flex;flex-direction:column}
+  .expand-toggle{color:var(--muted) !important}.expand-toggle.active,.expand-toggle:hover{color:var(--signal) !important}
+  .ontology-root{border-top:0;border-bottom:1px solid var(--line)}
   .album-group{position:relative;margin:0;border-top:1px solid var(--line)}.album-group summary{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:7px 52px 7px 14px;box-sizing:border-box;cursor:pointer;font-size:12px;background:#121411;list-style-position:inside}.album-group summary small{color:var(--muted);font:9px ui-monospace,monospace}.album-group[open] summary{background:#181b16}.album-meta{display:flex;align-items:center;gap:8px}.album-edit-button{position:absolute;z-index:3;top:6px;right:8px;width:36px;height:32px;border:1px solid transparent;background:#151714;color:var(--muted);font-size:16px}.album-edit-button:hover,.album-edit-button:focus-visible{border-color:var(--signal);color:var(--signal)}
   .catalog-items article{position:relative;overflow:hidden;touch-action:pan-y}.catalog-primary{position:relative;z-index:1;padding-right:68px;transition:transform .16s ease;background:var(--surface)}.actions-open .catalog-primary{transform:translateX(92px)}
   .item-actions{position:absolute;inset:0 auto 0 0;width:92px;display:grid;grid-template-columns:1fr 1fr;background:var(--signal)}.item-actions button{border:0;border-right:1px solid #1c2117;background:transparent;color:#10110f;font-size:20px}

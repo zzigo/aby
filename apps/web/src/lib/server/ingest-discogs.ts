@@ -30,6 +30,29 @@ export function applyDiscogsToIngestPreview(
     ...(discogs.genres ?? []),
     ...(discogs.styles ?? [])
   ])];
+  const albumTags = [...new Set([
+    ...(preview.candidateMetadata.albumTags ?? []),
+    ...(discogs.genres ?? []),
+    ...(discogs.styles ?? [])
+  ])];
+  const roles = (() => {
+    const existing = preview.candidateMetadata.roles ?? [];
+    const incoming = (discogs.credits ?? []).map((credit) => ({
+      name: credit.name,
+      role: credit.role
+    }));
+    const seen = new Set(existing.map((r) => `${r.name.toLowerCase()}::${r.role.toLowerCase()}`));
+    const merged = [...existing];
+    for (const r of incoming) {
+      const key = `${r.name.toLowerCase()}::${r.role.toLowerCase()}`;
+      if (!seen.has(key)) {
+        seen.add(key);
+        merged.push(r);
+      }
+    }
+    return merged;
+  })();
+  const albumNotes = preview.candidateMetadata.albumNotes || discogs.notes;
   const imageCandidates = discogs.coverUrl ? [
     {
       authority: 'discogs',
@@ -65,6 +88,9 @@ export function applyDiscogsToIngestPreview(
       ...(discogs.label ? { label: discogs.label } : {}),
       ...(discogs.catalogNumber ? { catalogNumber: discogs.catalogNumber } : {}),
       ...(tags.length ? { tags } : {}),
+      ...(albumTags.length ? { albumTags } : {}),
+      ...(roles.length ? { roles } : {}),
+      ...(albumNotes ? { albumNotes } : {}),
       discogs,
       discogsRefreshedAt: fetchedAt,
       metadataSources,

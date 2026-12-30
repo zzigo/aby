@@ -5,6 +5,7 @@
   import PersistentPlayer from '$lib/components/PersistentPlayer.svelte';
   import KeyboardShortcuts from '$lib/components/KeyboardShortcuts.svelte';
   import PlaybackModeMenu from '$lib/components/PlaybackModeMenu.svelte';
+  import SmartFindModal from '$lib/components/SmartFindModal.svelte';
 
   let { data, children } = $props();
   let userMenuOpen = $state(false);
@@ -36,6 +37,19 @@
       <a class:active={page.url.pathname.startsWith('/workspace')} href={resolve('/workspace')}>Workspace</a>
     </nav>
     <div class="header-tools">
+      <button
+        type="button"
+        class="smart-find-trigger"
+        onclick={() => window.dispatchEvent(new Event('aby:open-smart-find'))}
+        aria-label="Global smart find (Command+P)"
+        title="Smart find (⌘P)"
+      >
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
+        <kbd>⌘P</kbd>
+      </button>
       <PlaybackModeMenu />
       <KeyboardShortcuts />
       <div class="avatar-wrap">
@@ -81,13 +95,39 @@
 
 {@render children()}
 
-{#if !page.url.pathname.startsWith('/share/')}<PersistentPlayer />{/if}
+{#if !page.url.pathname.startsWith('/share/')}<PersistentPlayer /><SmartFindModal />{/if}
 
 <style>
   .avatar-wrap {
     position: relative;
     display: inline-flex;
     align-items: center;
+  }
+
+  .smart-find-trigger {
+    height: 28px;
+    padding: 0 8px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--muted, #8c8f88);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    font: 10px ui-monospace, monospace;
+    transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  }
+
+  .smart-find-trigger:hover {
+    border-color: var(--signal, #c6ff52);
+    color: #fff;
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .smart-find-trigger kbd {
+    font: 9px ui-monospace, monospace;
+    letter-spacing: 0.04em;
   }
 
   .avatar-btn {

@@ -819,7 +819,13 @@ export class PostgresAbyRepository implements AbyRepository {
             releaseDate: finalReleaseDate,
             label: finalLabel,
             catalogNumber: finalCatalogNumber,
-            imageCandidates: preview.candidate_metadata.imageCandidates
+            imageCandidates: preview.candidate_metadata.imageCandidates,
+            ...(preview.candidate_metadata.roles?.length ? { roles: preview.candidate_metadata.roles } : {}),
+            ...(preview.candidate_metadata.albumTags?.length ? { albumTags: preview.candidate_metadata.albumTags } : {}),
+            ...(preview.candidate_metadata.albumNotes || preview.candidate_metadata.discogs?.notes
+              ? { albumNotes: preview.candidate_metadata.albumNotes ?? preview.candidate_metadata.discogs?.notes }
+              : {}),
+            ...(preview.candidate_metadata.discogs ? { discogs: preview.candidate_metadata.discogs } : {})
           }, provenance]
         );
       }

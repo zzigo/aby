@@ -1,0 +1,543 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-12-30T12:10:02.087782+00:00",
+  "source_root": "wasabi:untref-licmusica/zzttuntref/ref",
+  "destinations": {
+    "aby_audio": "wasabi:untref-licmusica/zzttuntref/aby/aud",
+    "aby_video": "wasabi:untref-licmusica/zzttuntref/aby/mov",
+    "libros_drive": "/Users/zztt/Library/CloudStorage/GoogleDrive-lucianoazzigotti@gmail.com/My Drive/libros",
+    "libros_wasabi": "wasabi:untref-licmusica/zzttuntref/libros",
+    "glip": "wasabi:untref-licmusica/zzttuntref/glip",
+    "backup": "wasabi:untref-licmusica/zzttuntref/back"
+  },
+  "daily_batch_policy": {
+    "schedule": "CRON_TZ=Europe/Oslo 0 8 * * *",
+    "max_gib_per_day": 10,
+    "non_destructive_during_migration": true,
+    "final_retirement": {
+      "goal": "Borrar completamente wasabi:untref-licmusica/zzttuntref/ref cuando el 100% de las carpetas estén en estado migrated_verified o backed_up.",
+      "command": "rclone purge wasabi:untref-licmusica/zzttuntref/ref",
+      "requires_explicit_user_approval": true,
+      "status": "pending_full_migration"
+    }
+  },
+  "folders": {
+    "01": {
+      "status": "pending",
+      "files": 2,
+      "bytes": 5241152,
+      "audio_files": 2,
+      "pdf_files": 0,
+      "video_files": 0,
+      "util_patch_files": 0,
+      "migrated_items": [],
+      "notes": ""
+    },
+    "urban": {
+      "status": "pending",
+      "files": 4,
+      "bytes": 23653358,
+      "audio_files": 4,
+      "pdf_files": 0,
+      "video_files": 0,
+      "util_patch_files": 0,
+      "migrated_items": [],
+      "notes": ""
+    },
+    "11": {
+      "status": "pending",
+      "files": 22,
+      "bytes": 40127664,
+      "audio_files": 18,
+      "pdf_files": 0,
+      "video_files": 0,
+      "util_patch_files": 0,
+      "migrated_items": [],
+      "notes": ""
+    },
+    "tec": {
+      "status": "pending",
+      "files": 44,
+      "bytes": 63043942,
+      "audio_files": 43,
+      "pdf_files": 1,
+      "video_files": 0,
+      "util_patch_files": 0,
+      "migrated_items": [],
+      "notes": ""
+    },
+    "Impro": {
+      "status": "pending",
+      "files": 25,
+      "bytes": 156223351,
+      "audio_files": 24,
+      "pdf_files": 0,
+      "video_files": 0,
+      "util_patch_files": 0,
+      "migrated_items": [],
+      "notes": ""
+    },
+    "opera": {
+      "status": "pending",
+      "files": 32,
+      "bytes": 160894495,
+      "audio_files": 32,
+      "pdf_files": 0,
+      "video_files": 0,
+      "util_patch_files": 0,
+      "migrated_items": [],
+      "notes": ""
+    },
+    "españa": {
+      "status": "pending",
+      "files": 82,
+      "bytes": 217994014,
+      "audio_files": 76,
+      "pdf_files": 0,
+      "video_files": 0,
+      "util_patch_files": 0,
+      "migrated_items": [],
+      "notes": ""
+    },
+    "mus.in": {
+      "status": "pending",
+      "files": 2,
+      "bytes": 271500570,
+      "audio_files": 2,
+      "pdf_files": 0,
+      "video_files": 0,
+      "util_patch_files": 0,
+      "migrated_items": [],
+      "notes": ""
+    },
+    "disnovation": {
+      "status": "pending",
+      "files": 17,
+      "bytes": 289586498,
+      "audio_files": 1,
+      "pdf_files": 0,
+      "video_files": 0,
+      "util_patch_files": 0,
+      "migrated_items": [],
+      "notes": ""
+    },
+    "funk": {
+      "status": "pending",
+      "files": 62,
+      "bytes": 305504459,
+      "audio_files": 58,
+      "pdf_files": 0,
+      "video_files": 0,
+      "util_patch_files": 0,
+      "migrated_items": [],
+      "notes": ""
+    },
+    "12": {
+      "status": "in_progress",
+      "files": 56,
+      "bytes": 481461722,
+      "audio_files": 51,
+      "pdf_files": 2,
+      "video_files": 0,
+      "util_patch_files": 0,
+      "migrated_items": [
+        {
+          "item": "12/Mastri Leoninus e Perotinus (+ 12/perotin - sederunt principes.pdf)",
+          "migrated_at": "2026-12-30T12:12:06.646210+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "a924b320-eaf6-4f46-b7f4-1d94322791c7",
+            "recording_id": "fa818138-f095-4e4f-8cbf-65a827fb9d17",
+            "asset_id": "833b6562-05c4-4e21-beb4-b7b556783857",
+            "tracks_promoted": 6,
+            "canonical_prefix": "aby/aud/12/leonin/music-of-the-middle-ages-vol-2-notre-dame-organa-de-santa-maria-russell-oberlin/",
+            "source_retirement_state": "candidate"
+          },
+          "libros_zotero_seshat": [
+            {
+              "kind": "musical_score",
+              "drive_path": "06 scores/12/Perotin_Sederunt_Principes.pdf",
+              "zotero_collection_key": "7KCPU4WJ",
+              "zotero_item_key": "KEGAIMSU",
+              "zotero_attachment_key": "JQNPJTPU",
+              "link_mode": "linked_file",
+              "extra": "type: musical_score"
+            },
+            {
+              "kind": "composer_writing",
+              "drive_path": "04 s123/compositores/Pérotin/Notre_Dame_Organa_Leoninus_Perotinus_LEMS8002.pdf",
+              "zotero_collection_key": "N6ZMVE3D",
+              "zotero_item_key": "BIES4952",
+              "zotero_attachment_key": "ANK5SBI6",
+              "link_mode": "linked_file"
+            }
+          ]
+        }
+      ],
+      "notes": ""
+    },
+    "escuela": {
+      "status": "pending",
+      "files": 223,
+      "bytes": 489980733,
+      "audio_files": 223,
+      "pdf_files": 0,
+      "video_files": 0,
+      "util_patch_files": 0,
+      "migrated_items": [],
+      "notes": ""
+    },
+    "16": {
+      "status": "pending",
+      "files": 174,
+      "bytes": 982705199,
+      "audio_files": 141,
+      "pdf_files": 4,
+      "video_files": 0,
+      "util_patch_files": 0,
+      "migrated_items": [],
+      "notes": ""
+    },
+    "antropología": {
+      "status": "pending",
+      "files": 362,
+      "bytes": 1216568630,
+      "audio_files": 362,
+      "pdf_files": 0,
+      "video_files": 0,
+      "util_patch_files": 0,
+      "migrated_items": [],
+      "notes": ""
+    },
+    "14": {
+      "status": "pending",
+      "files": 98,
+      "bytes": 1672517961,
+      "audio_files": 73,
+      "pdf_files": 0,
+      "video_files": 0,
+      "util_patch_files": 0,
+      "migrated_items": [],
+      "notes": ""
+    },
+    "hablado": {
+      "status": "pending",
+      "files": 529,
+      "bytes": 2124618137,
+      "audio_files": 518,
+      "pdf_files": 1,
+      "video_files": 0,
+      "util_patch_files": 7,
+      "migrated_items": [],
+      "notes": ""
+    },
+    "21 refvid": {
+      "status": "pending",
+      "files": 12,
+      "bytes": 2180863881,
+      "audio_files": 0,
+      "pdf_files": 0,
+      "video_files": 12,
+      "util_patch_files": 0,
+      "migrated_items": [],
+      "notes": ""
+    },
+    "autres": {
+      "status": "pending",
+      "files": 325,
+      "bytes": 2617491338,
+      "audio_files": 316,
+      "pdf_files": 0,
+      "video_files": 0,
+      "util_patch_files": 0,
+      "migrated_items": [],
+      "notes": ""
+    },
+    "caribe": {
+      "status": "pending",
+      "files": 655,
+      "bytes": 3066467267,
+      "audio_files": 649,
+      "pdf_files": 0,
+      "video_files": 0,
+      "util_patch_files": 1,
+      "migrated_items": [],
+      "notes": ""
+    },
+    "tango": {
+      "status": "pending",
+      "files": 1048,
+      "bytes": 3149943235,
+      "audio_files": 1037,
+      "pdf_files": 2,
+      "video_files": 0,
+      "util_patch_files": 1,
+      "migrated_items": [],
+      "notes": ""
+    },
+    "brasil": {
+      "status": "pending",
+      "files": 724,
+      "bytes": 3238595758,
+      "audio_files": 701,
+      "pdf_files": 0,
+      "video_files": 0,
+      "util_patch_files": 0,
+      "migrated_items": [],
+      "notes": ""
+    },
+    "21 works with patches and samples": {
+      "status": "backed_up",
+      "files": 278,
+      "bytes": 3526247401,
+      "audio_files": 141,
+      "pdf_files": 29,
+      "video_files": 9,
+      "util_patch_files": 67,
+      "migrated_items": [],
+      "notes": "Movida a wasabi:untref-licmusica/zzttuntref/back/21 works with patches and samples (ya existe copia en Google Drive)."
+    },
+    "15": {
+      "status": "pending",
+      "files": 547,
+      "bytes": 3543680262,
+      "audio_files": 361,
+      "pdf_files": 5,
+      "video_files": 0,
+      "util_patch_files": 0,
+      "migrated_items": [],
+      "notes": ""
+    },
+    "soundtrack": {
+      "status": "pending",
+      "files": 826,
+      "bytes": 5333865459,
+      "audio_files": 761,
+      "pdf_files": 50,
+      "video_files": 0,
+      "util_patch_files": 0,
+      "migrated_items": [],
+      "notes": ""
+    },
+    "21 lat": {
+      "status": "pending",
+      "files": 731,
+      "bytes": 6503138021,
+      "audio_files": 288,
+      "pdf_files": 279,
+      "video_files": 2,
+      "util_patch_files": 7,
+      "migrated_items": [],
+      "notes": ""
+    },
+    "17": {
+      "status": "pending",
+      "files": 976,
+      "bytes": 7318069919,
+      "audio_files": 764,
+      "pdf_files": 59,
+      "video_files": 0,
+      "util_patch_files": 0,
+      "migrated_items": [],
+      "notes": ""
+    },
+    "francia": {
+      "status": "pending",
+      "files": 1869,
+      "bytes": 8265124288,
+      "audio_files": 1788,
+      "pdf_files": 0,
+      "video_files": 0,
+      "util_patch_files": 1,
+      "migrated_items": [],
+      "notes": ""
+    },
+    "experimental": {
+      "status": "pending",
+      "files": 774,
+      "bytes": 8875585419,
+      "audio_files": 741,
+      "pdf_files": 1,
+      "video_files": 0,
+      "util_patch_files": 1,
+      "migrated_items": [],
+      "notes": ""
+    },
+    "world": {
+      "status": "pending",
+      "files": 1741,
+      "bytes": 10044742646,
+      "audio_files": 1620,
+      "pdf_files": 0,
+      "video_files": 0,
+      "util_patch_files": 0,
+      "migrated_items": [],
+      "notes": ""
+    },
+    "electro": {
+      "status": "pending",
+      "files": 1575,
+      "bytes": 10971103882,
+      "audio_files": 1433,
+      "pdf_files": 0,
+      "video_files": 0,
+      "util_patch_files": 2,
+      "migrated_items": [],
+      "notes": ""
+    },
+    "sur": {
+      "status": "pending",
+      "files": 2474,
+      "bytes": 11606466716,
+      "audio_files": 2430,
+      "pdf_files": 0,
+      "video_files": 1,
+      "util_patch_files": 0,
+      "migrated_items": [],
+      "notes": ""
+    },
+    "jazz": {
+      "status": "pending",
+      "files": 1469,
+      "bytes": 11769376385,
+      "audio_files": 1428,
+      "pdf_files": 2,
+      "video_files": 0,
+      "util_patch_files": 0,
+      "migrated_items": [],
+      "notes": ""
+    },
+    "21 late": {
+      "status": "pending",
+      "files": 3900,
+      "bytes": 13107851694,
+      "audio_files": 612,
+      "pdf_files": 18,
+      "video_files": 86,
+      "util_patch_files": 1897,
+      "migrated_items": [],
+      "notes": ""
+    },
+    "rock": {
+      "status": "pending",
+      "files": 2391,
+      "bytes": 13652277658,
+      "audio_files": 2119,
+      "pdf_files": 0,
+      "video_files": 0,
+      "util_patch_files": 0,
+      "migrated_items": [],
+      "notes": ""
+    },
+    "20 lat": {
+      "status": "pending",
+      "files": 1530,
+      "bytes": 15365557418,
+      "audio_files": 863,
+      "pdf_files": 257,
+      "video_files": 1,
+      "util_patch_files": 5,
+      "migrated_items": [],
+      "notes": ""
+    },
+    "18": {
+      "status": "pending",
+      "files": 2371,
+      "bytes": 17498337110,
+      "audio_files": 1397,
+      "pdf_files": 949,
+      "video_files": 0,
+      "util_patch_files": 0,
+      "migrated_items": [],
+      "notes": ""
+    },
+    "interpretes": {
+      "status": "pending",
+      "files": 612,
+      "bytes": 19703265322,
+      "audio_files": 388,
+      "pdf_files": 3,
+      "video_files": 15,
+      "util_patch_files": 0,
+      "migrated_items": [],
+      "notes": ""
+    },
+    "festivales": {
+      "status": "pending",
+      "files": 333,
+      "bytes": 25376828615,
+      "audio_files": 213,
+      "pdf_files": 19,
+      "video_files": 16,
+      "util_patch_files": 0,
+      "migrated_items": [],
+      "notes": ""
+    },
+    "20 early": {
+      "status": "pending",
+      "files": 5268,
+      "bytes": 33618232570,
+      "audio_files": 3156,
+      "pdf_files": 1469,
+      "video_files": 0,
+      "util_patch_files": 7,
+      "migrated_items": [],
+      "notes": ""
+    },
+    "19": {
+      "status": "pending",
+      "files": 5320,
+      "bytes": 34811127326,
+      "audio_files": 1881,
+      "pdf_files": 2444,
+      "video_files": 1,
+      "util_patch_files": 1,
+      "migrated_items": [],
+      "notes": ""
+    },
+    "20 electro": {
+      "status": "pending",
+      "files": 1113,
+      "bytes": 39720579196,
+      "audio_files": 903,
+      "pdf_files": 11,
+      "video_files": 0,
+      "util_patch_files": 18,
+      "migrated_items": [],
+      "notes": ""
+    },
+    "21 early": {
+      "status": "pending",
+      "files": 4217,
+      "bytes": 56705976434,
+      "audio_files": 1789,
+      "pdf_files": 824,
+      "video_files": 272,
+      "util_patch_files": 43,
+      "migrated_items": [],
+      "notes": ""
+    },
+    "20 late": {
+      "status": "pending",
+      "files": 7540,
+      "bytes": 90953174396,
+      "audio_files": 4221,
+      "pdf_files": 1508,
+      "video_files": 27,
+      "util_patch_files": 31,
+      "migrated_items": [],
+      "notes": ""
+    },
+    "Aperghis - Récitations": {
+      "status": "empty_ready_to_retire",
+      "files": 0,
+      "bytes": 0,
+      "audio_files": 0,
+      "pdf_files": 0,
+      "video_files": 0,
+      "util_patch_files": 0,
+      "migrated_items": [],
+      "notes": "Carpeta vacía en ref/."
+    }
+  }
+}
