@@ -106,6 +106,7 @@ export interface AbyRepository {
   saveSpectrogramAnalysis(ownerId: string, asset: Asset, input: Omit<SpectrogramAnalysis, 'id' | 'assetId' | 'sourceAssetChecksum' | 'createdAt'>): Promise<SpectrogramAnalysis>;
   getDerivedAnalysis(ownerId: string, assetId: string, tool: string): Promise<DerivedAnalysisRecord | null>;
   saveDerivedAnalysis(ownerId: string, asset: Asset, input: DerivedAnalysisInput): Promise<DerivedAnalysisRecord>;
+  listAnalyzedToolsByAsset(ownerId: string): Promise<Map<string, string[]>>;
   getTimedText(ownerId: string, assetId: string, textType: TimedTextDocument['textType']): Promise<TimedTextDocument | null>;
   saveTimedText(ownerId: string, assetId: string, input: TimedTextSaveInput): Promise<TimedTextDocument>;
   listSourceRetirementCandidates(ownerId: string): Promise<SourceRetirementCandidate[]>;
@@ -368,6 +369,23 @@ export class MemoryAbyRepository implements AbyRepository {
     };
     this.#derivedAnalyses.set(`${asset.id}:${input.tool}`, analysis);
     return structuredClone(analysis);
+  }
+
+  async listAnalyzedToolsByAsset(ownerId: string): Promise<Map<string, string[]>> {
+    const map = new Map<string, string[]>();
+    for (const [assetId, spec] of this.#spectrograms.entries()) {
+      if (this.#assets.get(assetId)?.ownerId === ownerId) {
+        map.set(assetId, [...(map.get(assetId) ?? []), spec.tool || 'spectrogram']);
+      }
+    }
+    for (const analysis of this.#derivedAnalyses.values()) {
+      if (this.#assets.get(analysis.assetId)?.ownerId === ownerId && analysis.reviewState !== 'rejected') {
+        const list = map.get(analysis.assetId) ?? [];
+        if (!list.includes(analysis.tool)) list.push(analysis.tool);
+        map.set(analysis.assetId, list);
+      }
+    }
+    return map;
   }
 
   async getTimedText(ownerId: string, assetId: string, textType: TimedTextDocument['textType']): Promise<TimedTextDocument | null> {
@@ -1062,6 +1080,21 @@ export class PostgresAbyRepository implements AbyRepository {
     } finally {
       client.release();
     }
+  }
+
+  async listAnalyzedToolsByAsset(ownerId: string): Promise<Map<string, string[]>> {
+    const result = await this.#pool.query(
+      `SELECT asset_id, array_agg(DISTINCT tool ORDER BY tool) AS tools
+       FROM aby.analysis
+       WHERE owner_id=$1 AND review_state != 'rejected'
+       GROUP BY asset_id`,
+      [ownerId]
+    );
+    const map = new Map<string, string[]>();
+    for (const row of result.rows) {
+      map.set(String(row.asset_id), Array.isArray(row.tools) ? row.tools.map(String) : []);
+    }
+    return map;
   }
 
   async getTimedText(ownerId: string, assetId: string, textType: TimedTextDocument['textType']): Promise<TimedTextDocument | null> {

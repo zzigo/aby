@@ -1,49 +1,169 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { resolve } from '$app/paths';
   import { SvelteMap, SvelteSet } from 'svelte/reactivity';
 
-  type WorkspaceRow = Record<string, any> & { id: string; type: string; media: string; title: string };
-  const labels: Record<string,string> = { type:'TYPE',media:'MEDIA',title:'TITLE',work:'WORK',creator:'CREATOR',year:'YEAR',state:'STATE',source:'SOURCE',destination:'DESTINATION',sizeBytes:'SIZE',durationMs:'DURATION',tags:'TAGS',externalIds:'EXTERNAL IDS',createdAt:'CREATED',operation:'PROCESS' };
+  type WorkspaceRow = Record<string, any> & {
+    id: string;
+    type: string;
+    media: string;
+    title: string;
+    audioLangs?: string[];
+    subtitles?: string[];
+    analysis?: string[];
+    tags?: string[];
+  };
+
+  type FilterKey = 'media' | 'creator' | 'audioLangs' | 'subtitles' | 'analysis' | 'tags';
+
+  const LABELS: Record<string, string> = {
+    media: 'Media',
+    title: 'Title',
+    creator: 'Creator',
+    year: 'Year',
+    audioLangs: 'Audio',
+    subtitles: 'Subs',
+    analysis: 'Analysis',
+    durationMs: 'Duration',
+    sizeBytes: 'Size',
+    tags: 'Tags',
+    work: 'Work',
+    state: 'State',
+    source: 'Source',
+  };
+
+  const DEFAULT_COLUMNS = [
+    'media',
+    'title',
+    'creator',
+    'year',
+    'audioLangs',
+    'subtitles',
+    'analysis',
+    'durationMs',
+    'sizeBytes',
+    'tags',
+  ];
+
+  const FILTER_FIELDS: Array<{ key: FilterKey; label: string }> = [
+    { key: 'media', label: 'Media' },
+    { key: 'creator', label: 'Creator' },
+    { key: 'audioLangs', label: 'Audio' },
+    { key: 'subtitles', label: 'Subs' },
+    { key: 'analysis', label: 'Analysis' },
+    { key: 'tags', label: 'Tags' },
+  ];
+
   let rows = $state<WorkspaceRow[]>([]);
   let columns = $state<string[]>([]);
-  let visibleColumns = $state<string[]>([]);
-  let query = $state('');
+  let visibleColumns = $state<string[]>([...DEFAULT_COLUMNS]);
   let selectedIds = $state<string[]>([]);
   let showColumns = $state(false);
-  let snapshotName = $state('');
-  let snapshots = $state<Array<{ name: string; columns: string[] }>>([]);
-  let bulkField = $state<'title'|'creator'|'tags'>('tags');
+  let groupedMode = $state(false);
+  let bulkField = $state<'title' | 'creator' | 'tags'>('tags');
   let bulkValue = $state('');
   let message = $state('');
   let loading = $state(true);
-  let sortColumn = $state<string | null>(null);
+  let sortColumn = $state<string | null>('media');
   let sortDirection = $state<1 | -1>(1);
-  let columnFilters = $state<Record<string, string>>({});
   let expandedGroups = new SvelteSet<string>();
 
-  const filteredRows = $derived.by(() => {
-    const needle = query.trim().toLocaleLowerCase();
-    return rows.filter((row) => {
-      if (needle && !Object.values(row).some((value) => JSON.stringify(value).toLocaleLowerCase().includes(needle))) return false;
-      for (const [column, filterValue] of Object.entries(columnFilters)) {
-        if (!filterValue.trim()) continue;
-        if (!display(row, column).toLocaleLowerCase().includes(filterValue.trim().toLocaleLowerCase())) return false;
-      }
-      return true;
-    });
+  // Dynamic searchable dropdown values
+  let filters = $state<Record<FilterKey, string>>({
+    media: '',
+    creator: '',
+    audioLangs: '',
+    subtitles: '',
+    analysis: '',
+    tags: '',
   });
+  let openDropdown = $state<FilterKey | null>(null);
+
+  function rowTokens(row: WorkspaceRow, key: FilterKey): string[] {
+    if (key === 'media') return row.media ? [String(row.media)] : [];
+    if (key === 'creator') return row.creator ? [String(row.creator)] : [];
+    if (key === 'audioLangs') {
+      const list = Array.isArray(row.audioLangs) ? row.audioLangs : [];
+      return list.length ? list : ['none'];
+    }
+    if (key === 'subtitles') {
+      const list = Array.isArray(row.subtitles) ? row.subtitles : [];
+      return list.length ? list : ['none'];
+    }
+    if (key === 'analysis') {
+      const list = Array.isArray(row.analysis) ? row.analysis : [];
+      return list.length ? ['analyzed', ...list] : ['unanalyzed'];
+    }
+    if (key === 'tags') {
+      return Array.isArray(row.tags) ? row.tags.filter(Boolean) : [];
+    }
+    return [];
+  }
+
+  function rowMatchesFilter(row: WorkspaceRow, key: FilterKey, rawQuery: string): boolean {
+    const q = rawQuery.trim().toLowerCase();
+    if (!q) return true;
+    const tokens = rowTokens(row, key);
+    if (tokens.some((t) => t.toLowerCase().includes(q))) return true;
+    // Also allow typing a title inside Creator/Media if user just starts typing
+    if (key === 'creator' && String(row.title ?? '').toLowerCase().includes(q)) return true;
+    return false;
+  }
+
+  // Faceted option lists for each dropdown (computed from rows matching all OTHER filters)
+  function dropdownOptions(key: FilterKey): Array<{ value: string; count: number }> {
+    const counts = new Map<string, number>();
+    const q = filters[key].trim().toLowerCase();
+
+    for (const row of rows) {
+      let ok = true;
+      for (const f of FILTER_FIELDS) {
+        if (f.key === key) continue;
+        if (!rowMatchesFilter(row, f.key, filters[f.key])) {
+          ok = false;
+          break;
+        }
+      }
+      if (!ok) continue;
+      for (const tok of new Set(rowTokens(row, key))) {
+        if (!tok) continue;
+        if (q && !tok.toLowerCase().includes(q)) continue;
+        counts.set(tok, (counts.get(tok) ?? 0) + 1);
+      }
+    }
+
+    return [...counts.entries()]
+      .map(([value, count]) => ({ value, count }))
+      .sort((a, b) => b.count - a.count || a.value.localeCompare(b.value, undefined, { numeric: true }))
+      .slice(0, 60);
+  }
+
+  const hasActiveFilters = $derived(FILTER_FIELDS.some((f) => filters[f.key].trim().length > 0));
+
+  const filteredRows = $derived.by(() =>
+    rows.filter((row) => FILTER_FIELDS.every((f) => rowMatchesFilter(row, f.key, filters[f.key])))
+  );
+
   const sortedRows = $derived.by(() => {
     if (!sortColumn) return filteredRows;
-    const column = sortColumn;
+    const col = sortColumn;
     return [...filteredRows].sort((left, right) => {
-      const rawLeft = left[column]; const rawRight = right[column];
-      let result: number;
-      if (typeof rawLeft === 'number' && typeof rawRight === 'number') result = rawLeft - rawRight;
-      else result = display(left, column).localeCompare(display(right, column), undefined, { numeric: true });
-      return result * sortDirection;
+      const a = left[col];
+      const b = right[col];
+      let cmp: number;
+      if (col === 'audioLangs' || col === 'subtitles' || col === 'analysis' || col === 'tags') {
+        const al = Array.isArray(a) ? a.length : 0;
+        const bl = Array.isArray(b) ? b.length : 0;
+        if (al !== bl && (al === 0 || bl === 0)) cmp = bl - al;
+        else cmp = display(left, col).localeCompare(display(right, col), undefined, { numeric: true });
+      } else if (typeof a === 'number' && typeof b === 'number') {
+        cmp = a - b;
+      } else {
+        cmp = display(left, col).localeCompare(display(right, col), undefined, { numeric: true });
+      }
+      return cmp * sortDirection;
     });
   });
+
   const groups = $derived.by(() => {
     const map = new SvelteMap<string, { key: string; label: string; rows: WorkspaceRow[] }>();
     for (const row of sortedRows) {
@@ -54,17 +174,31 @@
     }
     return [...map.values()].sort((left, right) => left.label.localeCompare(right.label, undefined, { numeric: true }));
   });
-  const allVisibleSelected = $derived(filteredRows.length > 0 && filteredRows.every((row) => selectedIds.includes(row.id)));
+
+  const allVisibleSelected = $derived(
+    filteredRows.length > 0 && filteredRows.every((row) => selectedIds.includes(row.id))
+  );
+
+  function clearAllFilters() {
+    filters = { media: '', creator: '', audioLangs: '', subtitles: '', analysis: '', tags: '' };
+    openDropdown = null;
+  }
 
   function toggleSort(column: string) {
     if (sortColumn === column) {
       if (sortDirection === 1) sortDirection = -1;
       else { sortColumn = null; sortDirection = 1; }
-    } else { sortColumn = column; sortDirection = 1; }
+    } else {
+      sortColumn = column;
+      sortDirection = 1;
+    }
   }
+
   function toggleGroup(key: string) {
-    if (expandedGroups.has(key)) expandedGroups.delete(key); else expandedGroups.add(key);
+    if (expandedGroups.has(key)) expandedGroups.delete(key);
+    else expandedGroups.add(key);
   }
+
   function toggleGroupSelection(group: { key: string; rows: WorkspaceRow[] }) {
     const groupIds = group.rows.map((row) => row.id);
     const allSelected = groupIds.every((id) => selectedIds.includes(id));
@@ -74,114 +208,324 @@
   }
 
   function formatBytes(value: number) {
-    if (!value) return '—'; const units=['B','KB','MB','GB','TB']; let amount=value; let unit=0;
-    while(amount>=1000&&unit<units.length-1){amount/=1000;unit+=1} return `${amount.toFixed(unit?1:0)} ${units[unit]}`;
+    if (!value) return '—';
+    const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+    let amount = value;
+    let unit = 0;
+    while (amount >= 1000 && unit < units.length - 1) { amount /= 1000; unit += 1; }
+    return `${amount.toFixed(unit ? 1 : 0)} ${units[unit]}`;
   }
-  function formatDuration(value: number) { if (!value) return '—'; const seconds=Math.round(value/1000); return `${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}`; }
-  function display(row: WorkspaceRow, column: string) {
+
+  function formatDuration(value: number) {
+    if (!value) return '—';
+    const total = Math.round(value / 1000);
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = total % 60;
+    return h > 0
+      ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+      : `${m}:${String(s).padStart(2, '0')}`;
+  }
+
+  function display(row: WorkspaceRow, column: string): string {
     const value = row[column];
     if (column === 'sizeBytes') return formatBytes(Number(value));
     if (column === 'durationMs') return formatDuration(Number(value));
-    if (column === 'createdAt') return value ? new Date(value).toLocaleDateString() : '—';
-    if (column === 'tags') return Array.isArray(value) ? value.join(' · ') : '';
-    if (column === 'externalIds') return value ? Object.entries(value).map(([key,id]) => `${key}:${id}`).join(' · ') : '';
-    if (column === 'operation') return value ? `${value.state} ${value.transferredBytes ? formatBytes(value.transferredBytes) : ''}` : '';
+    if (column === 'audioLangs' || column === 'subtitles' || column === 'analysis' || column === 'tags') {
+      return Array.isArray(value) && value.length ? value.join(' · ') : '—';
+    }
     return value === null || value === undefined || value === '' ? '—' : String(value);
   }
 
   async function loadWorkspace() {
     loading = true;
     try {
-      const response = await fetch('/api/workspace'); const body = await response.json();
+      const response = await fetch('/api/workspace');
+      const body = await response.json();
       if (!response.ok) throw new Error(body.error?.message ?? 'Workspace could not be loaded');
-      rows = body.rows ?? []; columns = body.columns ?? [];
-      if (!visibleColumns.length) visibleColumns = columns.filter((column: string) => !['externalIds','createdAt'].includes(column));
-    } catch (error) { message = error instanceof Error ? error.message : 'Workspace could not be loaded'; }
-    finally { loading = false; }
+      rows = body.rows ?? [];
+      columns = body.columns ?? [...DEFAULT_COLUMNS];
+      if (!visibleColumns.length) visibleColumns = [...DEFAULT_COLUMNS];
+    } catch (error) {
+      message = error instanceof Error ? error.message : 'Workspace could not be loaded';
+    } finally {
+      loading = false;
+    }
   }
 
   onMount(() => {
-    try { snapshots = JSON.parse(localStorage.getItem('aby.workspace.snapshots') ?? '[]'); } catch { snapshots = []; }
     void loadWorkspace();
+    const closeOnOutside = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target?.closest('.combo')) openDropdown = null;
+    };
+    window.addEventListener('click', closeOnOutside);
+    return () => window.removeEventListener('click', closeOnOutside);
   });
-  function toggleColumn(column: string) { visibleColumns = visibleColumns.includes(column) ? visibleColumns.filter((value) => value !== column) : [...visibleColumns, column]; }
-  function toggleRow(id: string) { selectedIds = selectedIds.includes(id) ? selectedIds.filter((value) => value !== id) : [...selectedIds, id]; }
+
+  function toggleColumn(column: string) {
+    visibleColumns = visibleColumns.includes(column)
+      ? visibleColumns.filter((value) => value !== column)
+      : [...visibleColumns, column];
+  }
+
+  function toggleRow(id: string) {
+    selectedIds = selectedIds.includes(id)
+      ? selectedIds.filter((value) => value !== id)
+      : [...selectedIds, id];
+  }
+
   function toggleAll() {
-    if (allVisibleSelected) selectedIds = selectedIds.filter((id) => !filteredRows.some((row) => row.id === id));
-    else selectedIds = [...new Set([...selectedIds, ...filteredRows.map((row) => row.id)])];
+    if (allVisibleSelected) {
+      selectedIds = selectedIds.filter((id) => !filteredRows.some((row) => row.id === id));
+    } else {
+      selectedIds = [...new Set([...selectedIds, ...filteredRows.map((row) => row.id)])];
+    }
   }
-  function saveSnapshot() {
-    const name = snapshotName.trim(); if (!name) return;
-    snapshots = [{ name, columns: [...visibleColumns] }, ...snapshots.filter((snapshot) => snapshot.name !== name)].slice(0, 20);
-    localStorage.setItem('aby.workspace.snapshots', JSON.stringify(snapshots)); snapshotName = ''; message = `Snapshot “${name}” saved.`;
-  }
+
   async function applyBulk() {
-    if (!selectedIds.length || !bulkValue.trim()) { message = 'Select rows and add a value.'; return; }
-    const response = await fetch('/api/workspace', { method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({ids:selectedIds,field:bulkField,value:bulkValue}) });
-    const body = await response.json(); if (!response.ok) { message = body.error?.message ?? 'Bulk edit failed'; return; }
-    message = `${body.updated} rows updated${body.skipped ? ` · ${body.skipped} skipped` : ''}.`; bulkValue=''; await loadWorkspace();
-  }
-  async function execute(row: WorkspaceRow) {
-    if (!row.operation?.id) return;
-    const response = await fetch(`/api/av/operations/${row.operation.id}/execute`, { method:'POST' }); const body = await response.json();
-    message = response.ok ? 'Operation accepted; process beacons will update here.' : body.error?.message ?? 'Operation failed to start'; await loadWorkspace();
+    if (!selectedIds.length || !bulkValue.trim()) {
+      message = 'Select rows and add a value.';
+      return;
+    }
+    const response = await fetch('/api/workspace', {
+      method: 'PATCH',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ ids: selectedIds, field: bulkField, value: bulkValue }),
+    });
+    const body = await response.json();
+    if (!response.ok) {
+      message = body.error?.message ?? 'Bulk edit failed';
+      return;
+    }
+    message = `${body.updated} updated${body.skipped ? ` · ${body.skipped} skipped` : ''}`;
+    bulkValue = '';
+    await loadWorkspace();
   }
 </script>
 
-<svelte:head><title>WORKSPACE · Aby</title><meta name="description" content="Desktop data workspace for every Aby item and capture." /></svelte:head>
+<svelte:head>
+  <title>Workspace · Aby</title>
+</svelte:head>
 
-<main class="workspace-shell">
-  <header class="workspace-head"><div><span>ABY / WORKSPACE</span><h1>Everything, inspectable.</h1></div><div class="workspace-search"><input bind:value={query} type="search" placeholder="LIVE SEARCH ACROSS ALL FIELDS" aria-label="Search workspace" /><small>{filteredRows.length} / {rows.length} rows · {selectedIds.length} selected</small></div><button onclick={() => showColumns=!showColumns}>COLUMNS {showColumns?'×':'+'}</button></header>
-  <section class="workspace-tools">
-    <div class="snapshots"><input bind:value={snapshotName} placeholder="Snapshot name" /><button onclick={saveSnapshot}>SAVE VIEW</button>{#each snapshots as snapshot (snapshot.name)}<button onclick={() => visibleColumns=[...snapshot.columns]}>{snapshot.name}</button>{/each}</div>
-    <div class="bulk"><strong>BULK EDIT</strong><select bind:value={bulkField}><option value="tags">TAGS</option><option value="creator">CREATOR / DIRECTOR</option><option value="title">TITLE</option></select><input bind:value={bulkValue} placeholder={bulkField==='tags'?'comma, separated, tags':'New value'} /><button onclick={applyBulk}>APPLY TO {selectedIds.length}</button></div>
+<main class="ws">
+  <section class="ws-bar">
+    <div class="combos">
+      {#each FILTER_FIELDS as field (field.key)}
+        {@const opts = openDropdown === field.key ? dropdownOptions(field.key) : []}
+        <div class="combo" class:filled={Boolean(filters[field.key].trim())}>
+          <input
+            type="text"
+            bind:value={filters[field.key]}
+            placeholder={field.label}
+            aria-label={field.label}
+            onfocus={() => (openDropdown = field.key)}
+            oninput={() => (openDropdown = field.key)}
+            onkeydown={(e) => {
+              if (e.key === 'Escape') openDropdown = null;
+              if (e.key === 'Enter' && opts.length > 0) {
+                filters[field.key] = opts[0].value;
+                openDropdown = null;
+              }
+            }}
+          />
+          {#if filters[field.key]}
+            <button
+              type="button"
+              class="combo-clear"
+              onclick={() => { filters[field.key] = ''; openDropdown = null; }}
+              aria-label={`Clear ${field.label}`}
+            >×</button>
+          {:else}
+            <button
+              type="button"
+              class="combo-caret"
+              onclick={() => (openDropdown = openDropdown === field.key ? null : field.key)}
+              aria-label={`Open ${field.label} options`}
+            >▾</button>
+          {/if}
+
+          {#if openDropdown === field.key}
+            <div class="combo-menu">
+              {#if opts.length === 0}
+                <div class="combo-empty">No matches</div>
+              {:else}
+                {#each opts as opt (opt.value)}
+                  <button
+                    type="button"
+                    class="combo-opt"
+                    class:active={filters[field.key].toLowerCase() === opt.value.toLowerCase()}
+                    onclick={() => { filters[field.key] = opt.value; openDropdown = null; }}
+                  >
+                    <span class="truncate">{opt.value}</span>
+                    <small>{opt.count}</small>
+                  </button>
+                {/each}
+              {/if}
+            </div>
+          {/if}
+        </div>
+      {/each}
+
+      {#if hasActiveFilters}
+        <button type="button" class="pill-btn" onclick={clearAllFilters}>Reset</button>
+      {/if}
+    </div>
+
+    <div class="ws-right">
+      <span class="ws-count">{filteredRows.length}<small>/{rows.length}</small></span>
+      <button
+        type="button"
+        class="pill-btn"
+        class:active={groupedMode}
+        onclick={() => (groupedMode = !groupedMode)}
+        title="Toggle flat / album-grouped view"
+      >
+        {groupedMode ? 'Grouped' : 'Flat'}
+      </button>
+      <div class="cols-wrap">
+        <button
+          type="button"
+          class="pill-btn"
+          class:active={showColumns}
+          onclick={() => (showColumns = !showColumns)}
+        >
+          Cols
+        </button>
+        {#if showColumns}
+          <div class="cols-pop">
+            {#each columns as column (column)}
+              <label>
+                <input
+                  type="checkbox"
+                  checked={visibleColumns.includes(column)}
+                  onchange={() => toggleColumn(column)}
+                />
+                <span>{LABELS[column] ?? column}</span>
+              </label>
+            {/each}
+          </div>
+        {/if}
+      </div>
+    </div>
   </section>
-  {#if showColumns}<aside class="column-picker">{#each columns as column (column)}<label><input type="checkbox" checked={visibleColumns.includes(column)} onchange={() => toggleColumn(column)} /> {labels[column] ?? column}</label>{/each}</aside>{/if}
-  {#if message}<p class="workspace-message">{message}</p>{/if}
+
+  {#if selectedIds.length > 0}
+    <section class="bulk-bar">
+      <span>{selectedIds.length} selected</span>
+      <select bind:value={bulkField} aria-label="Bulk edit field">
+        <option value="tags">Tags</option>
+        <option value="creator">Creator</option>
+        <option value="title">Title</option>
+      </select>
+      <input
+        bind:value={bulkValue}
+        placeholder={bulkField === 'tags' ? 'comma, separated, tags' : 'New value'}
+      />
+      <button type="button" class="accent" onclick={applyBulk}>Apply</button>
+      <button type="button" onclick={() => (selectedIds = [])}>Clear</button>
+    </section>
+  {/if}
+
+  {#if message}
+    <p class="ws-msg">{message}</p>
+  {/if}
+
   <div class="table-wrap">
     <table>
       <thead>
         <tr>
-          <th class="select-cell"><input type="checkbox" checked={allVisibleSelected} onchange={toggleAll} aria-label="Select visible rows" /></th>
+          <th class="sel">
+            <input type="checkbox" checked={allVisibleSelected} onchange={toggleAll} aria-label="Select all visible" />
+          </th>
           {#each visibleColumns as column (column)}
-            <th class="sortable" onclick={() => toggleSort(column)}>
-              {labels[column] ?? column}
-              {#if sortColumn === column}<span class="sort-arrow">{sortDirection === 1 ? '▲' : '▼'}</span>{/if}
+            <th class="sortable" class:sorted={sortColumn === column} onclick={() => toggleSort(column)}>
+              {LABELS[column] ?? column}
+              {#if sortColumn === column}
+                <span class="arrow">{sortDirection === 1 ? '▲' : '▼'}</span>
+              {/if}
             </th>
           {/each}
-          <th>ACTION</th>
-        </tr>
-        <tr class="filter-row">
-          <th class="select-cell"></th>
-          {#each visibleColumns as column (column)}
-            <th><input class="column-filter" bind:value={columnFilters[column]} placeholder="filter…" aria-label={`Filter ${labels[column] ?? column}`} /></th>
-          {/each}
-          <th></th>
+          <th class="act"></th>
         </tr>
       </thead>
       <tbody>
         {#if loading}
-          <tr><td colspan={visibleColumns.length + 2}>Loading workspace…</td></tr>
+          <tr><td colspan={visibleColumns.length + 2} class="empty-row">Loading…</td></tr>
+        {:else if sortedRows.length === 0}
+          <tr><td colspan={visibleColumns.length + 2} class="empty-row">No matching items.</td></tr>
+        {:else if !groupedMode}
+          {#each sortedRows as row (row.id)}
+            <tr class:selected={selectedIds.includes(row.id)}>
+              <td class="sel">
+                <input type="checkbox" checked={selectedIds.includes(row.id)} onchange={() => toggleRow(row.id)} aria-label={`Select ${row.title}`} />
+              </td>
+              {#each visibleColumns as column (column)}
+                <td class:title-col={column === 'title'} class:mono={['year', 'durationMs', 'sizeBytes', 'source'].includes(column)} title={display(row, column)}>
+                  {#if column === 'media'}
+                    <span class={`badge media-${row.media}`}>{row.media}</span>
+                  {:else if column === 'audioLangs' && Array.isArray(row.audioLangs) && row.audioLangs.length}
+                    <span class="chips">{#each row.audioLangs as l}<span>{l}</span>{/each}</span>
+                  {:else if column === 'subtitles' && Array.isArray(row.subtitles) && row.subtitles.length}
+                    <span class="chips subs">{#each row.subtitles as s}<span>{s}</span>{/each}</span>
+                  {:else if column === 'analysis' && Array.isArray(row.analysis) && row.analysis.length}
+                    <span class="chips an">{#each row.analysis as t}<span>{t}</span>{/each}</span>
+                  {:else}
+                    {display(row, column)}
+                  {/if}
+                </td>
+              {/each}
+              <td class="act">
+                {#if row.destination?.startsWith('/')}
+                  <a href={row.destination}>↗</a>
+                {/if}
+              </td>
+            </tr>
+          {/each}
         {:else}
           {#each groups as group (group.key)}
             <tr class="group-row" onclick={() => toggleGroup(group.key)}>
-              <td class="select-cell">
-                <input type="checkbox" checked={group.rows.every((row) => selectedIds.includes(row.id))} onclick={(event) => event.stopPropagation()} onchange={() => toggleGroupSelection(group)} aria-label={`Select all rows in ${group.label}`} />
+              <td class="sel">
+                <input
+                  type="checkbox"
+                  checked={group.rows.every((row) => selectedIds.includes(row.id))}
+                  onclick={(e) => e.stopPropagation()}
+                  onchange={() => toggleGroupSelection(group)}
+                  aria-label={`Select ${group.label}`}
+                />
               </td>
               <td colspan={visibleColumns.length + 1} class="group-label">
-                <span class="group-toggle">{expandedGroups.has(group.key) ? '▾' : '▸'}</span>
+                <span class="gtog">{expandedGroups.has(group.key) ? '▾' : '▸'}</span>
                 <strong>{group.label}</strong>
-                <small>{group.rows.length} row{group.rows.length === 1 ? '' : 's'}</small>
+                <small>{group.rows.length}</small>
               </td>
             </tr>
             {#if expandedGroups.has(group.key)}
               {#each group.rows as row (row.id)}
                 <tr class:selected={selectedIds.includes(row.id)}>
-                  <td class="select-cell"><input type="checkbox" checked={selectedIds.includes(row.id)} onchange={() => toggleRow(row.id)} aria-label={`Select ${row.title}`} /></td>
+                  <td class="sel">
+                    <input type="checkbox" checked={selectedIds.includes(row.id)} onchange={() => toggleRow(row.id)} aria-label={`Select ${row.title}`} />
+                  </td>
                   {#each visibleColumns as column (column)}
-                    <td class:mono={['source', 'destination', 'externalIds'].includes(column)} title={display(row, column)}>{display(row, column)}</td>
+                    <td class:title-col={column === 'title'} class:mono={['year', 'durationMs', 'sizeBytes', 'source'].includes(column)} title={display(row, column)}>
+                      {#if column === 'media'}
+                        <span class={`badge media-${row.media}`}>{row.media}</span>
+                      {:else if column === 'audioLangs' && Array.isArray(row.audioLangs) && row.audioLangs.length}
+                        <span class="chips">{#each row.audioLangs as l}<span>{l}</span>{/each}</span>
+                      {:else if column === 'subtitles' && Array.isArray(row.subtitles) && row.subtitles.length}
+                        <span class="chips subs">{#each row.subtitles as s}<span>{s}</span>{/each}</span>
+                      {:else if column === 'analysis' && Array.isArray(row.analysis) && row.analysis.length}
+                        <span class="chips an">{#each row.analysis as t}<span>{t}</span>{/each}</span>
+                      {:else}
+                        {display(row, column)}
+                      {/if}
+                    </td>
                   {/each}
-                  <td>{#if row.operation && ['pending', 'failed'].includes(row.operation.state)}<button class="execute" onclick={() => execute(row)}>EXECUTE</button>{:else if row.destination?.startsWith('/share/')}<a href={resolve(row.destination)} target="_blank">OPEN ↗</a>{:else}—{/if}</td>
+                  <td class="act">
+                    {#if row.destination?.startsWith('/')}
+                      <a href={row.destination}>↗</a>
+                    {/if}
+                  </td>
                 </tr>
               {/each}
             {/if}
@@ -193,6 +537,426 @@
 </main>
 
 <style>
-  .workspace-shell{width:100%;min-height:calc(100svh - 64px);padding:24px 0 80px;background:#0b0c0b;overflow:hidden}.workspace-head{padding:0 24px 22px;display:grid;grid-template-columns:1fr minmax(320px,620px) auto;align-items:end;gap:24px;border-bottom:1px solid var(--line)}.workspace-head span{color:var(--signal);font:9px ui-monospace,monospace;letter-spacing:.13em}.workspace-head h1{margin:5px 0 0;font:400 34px Georgia,serif}.workspace-search{display:grid;gap:6px}.workspace-search input{height:38px;padding:0 12px;border:1px solid #42463e;background:#101110;color:#fff;font:11px ui-monospace,monospace}.workspace-search small{color:var(--muted);font:9px ui-monospace,monospace}.workspace-head>button,.workspace-tools button{height:34px;border:1px solid var(--line);background:#151714;color:#d9ddd4;font:9px ui-monospace,monospace}.workspace-tools{padding:10px 24px;display:flex;justify-content:space-between;gap:18px;border-bottom:1px solid var(--line)}.snapshots,.bulk{display:flex;align-items:center;gap:5px;overflow-x:auto}.workspace-tools input,.workspace-tools select{height:34px;box-sizing:border-box;padding:0 8px;border:1px solid var(--line);background:#0b0c0b;color:#fff;font:9px ui-monospace,monospace}.bulk strong{margin-right:5px;color:var(--signal);font:9px ui-monospace,monospace}.bulk button{border-color:var(--signal);color:var(--signal)}.column-picker{padding:12px 24px;display:flex;flex-wrap:wrap;gap:5px 18px;border-bottom:1px solid var(--line);background:#121310}.column-picker label{margin:0;color:var(--muted);font:9px ui-monospace,monospace}.workspace-message{margin:0;padding:9px 24px;border-bottom:1px solid var(--line);color:var(--signal);font:10px ui-monospace,monospace}.table-wrap{width:100%;overflow:auto;max-height:calc(100svh - 230px)}table{border-collapse:collapse;min-width:100%;font-size:11px}th{position:sticky;z-index:2;top:0;height:34px;box-sizing:border-box;padding:9px 10px;border-right:1px solid #30332e;border-bottom:1px solid #4a4e45;background:#151714;color:#9da198;text-align:left;font:8px ui-monospace,monospace;letter-spacing:.08em}th.sortable{cursor:pointer;user-select:none}.sort-arrow{margin-left:4px;color:var(--signal)}tr.filter-row th{top:34px;padding:4px 6px;background:#121310}.column-filter{width:100%;box-sizing:border-box;height:24px;padding:0 6px;border:1px solid var(--line);background:#0b0c0b;color:#fff;font:8px ui-monospace,monospace}tr.group-row{cursor:pointer;background:#161813}tr.group-row td{background:#161813;border-bottom:1px solid #30332e}tr.group-row:hover td{background:#1d201a}.group-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.group-toggle{display:inline-block;width:14px;color:var(--signal)}.group-label strong{color:#f2f3ef;font-weight:500;margin-right:8px}.group-label small{color:var(--muted);font:8px ui-monospace,monospace}td{max-width:320px;padding:8px 10px;border-right:1px solid #242620;border-bottom:1px solid #242620;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#d9ddd5}tr.selected td{background:#c6ff520c}td.mono{font:9px ui-monospace,monospace;color:#aeb2a8}.select-cell{position:sticky;z-index:3;left:0;width:34px;min-width:34px;max-width:34px;background:#111210;text-align:center}.execute{padding:6px 8px;border:1px solid var(--signal);background:transparent;color:var(--signal);font:8px ui-monospace,monospace}td a{color:var(--signal);font:9px ui-monospace,monospace}
-  @media(max-width:900px){.workspace-shell::before{content:'WORKSPACE is designed for desktop.';display:block;padding:12px 18px;color:var(--signal);font:10px ui-monospace,monospace}.workspace-head{grid-template-columns:1fr;padding:0 16px 16px}.workspace-tools{padding:10px 16px;display:grid}.table-wrap{max-height:none}}
+  .ws {
+    width: 100%;
+    min-height: calc(100svh - 60px);
+    padding: 16px 24px 72px;
+    background: #0b0c0b;
+    color: #e4e6e0;
+    font-size: 13.5px;
+  }
+
+  .ws-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding-bottom: 14px;
+    flex-wrap: wrap;
+  }
+
+  .combos {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .combo {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 146px;
+    height: 36px;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.045);
+    transition: background 0.12s ease;
+  }
+
+  .combo:focus-within,
+  .combo.filled {
+    background: rgba(255, 255, 255, 0.09);
+  }
+
+  .combo input {
+    width: 100%;
+    height: 100%;
+    padding: 0 26px 0 11px;
+    border: 0;
+    background: transparent;
+    color: #f2f3ef;
+    font-size: 13px;
+    outline: none;
+  }
+
+  .combo input::placeholder {
+    color: #848880;
+  }
+
+  .combo-caret,
+  .combo-clear {
+    position: absolute;
+    right: 4px;
+    width: 22px;
+    height: 22px;
+    border: 0;
+    background: transparent;
+    color: #8a8e86;
+    font-size: 13px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+
+  .combo-clear:hover,
+  .combo-caret:hover {
+    color: #fff;
+  }
+
+  .combo-menu {
+    position: absolute;
+    top: calc(100% + 5px);
+    left: 0;
+    min-width: 196px;
+    max-width: 260px;
+    max-height: 280px;
+    overflow-y: auto;
+    padding: 5px;
+    border-radius: 8px;
+    background: #141614;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .combo-opt {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 10px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: #e4e6e0;
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .combo-opt:hover,
+  .combo-opt.active {
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  .combo-opt small {
+    font: 11px ui-monospace, monospace;
+    color: #878b83;
+    flex-shrink: 0;
+  }
+
+  .combo-empty {
+    padding: 8px 10px;
+    font-size: 12px;
+    color: #7c8079;
+  }
+
+  .ws-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .ws-count {
+    font: 12px ui-monospace, monospace;
+    color: #d0d3cc;
+    margin-right: 4px;
+  }
+  .ws-count small {
+    color: #757971;
+  }
+
+  .pill-btn {
+    height: 34px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.05);
+    color: #c7cac2;
+    font: 12px ui-monospace, monospace;
+    cursor: pointer;
+  }
+
+  .pill-btn:hover,
+  .pill-btn.active {
+    background: rgba(255, 255, 255, 0.13);
+    color: #fff;
+  }
+
+  .cols-wrap {
+    position: relative;
+  }
+
+  .cols-pop {
+    position: absolute;
+    top: calc(100% + 5px);
+    right: 0;
+    width: 170px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: #141614;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    z-index: 40;
+  }
+
+  .cols-pop label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: #d5d8d0;
+    cursor: pointer;
+  }
+
+  .bulk-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    border-radius: 8px;
+    background: rgba(198, 255, 82, 0.07);
+    font-size: 13px;
+  }
+
+  .bulk-bar select,
+  .bulk-bar input {
+    height: 32px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.45);
+    color: #f2f3ef;
+    font-size: 13px;
+  }
+
+  .bulk-bar button {
+    height: 32px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #e4e6e0;
+    font: 12px ui-monospace, monospace;
+    cursor: pointer;
+  }
+
+  .bulk-bar button.accent {
+    background: var(--signal, #c6ff52);
+    color: #0a0b0a;
+    font-weight: 600;
+  }
+
+  .ws-msg {
+    margin: 0 0 12px;
+    font: 12px ui-monospace, monospace;
+    color: var(--signal, #c6ff52);
+  }
+
+  .table-wrap {
+    width: 100%;
+    overflow: auto;
+    max-height: calc(100svh - 140px);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+
+  th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding: 10px 12px;
+    background: #0b0c0b;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    color: #8b8f87;
+    text-align: left;
+    font: 500 11px ui-monospace, monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    white-space: nowrap;
+  }
+
+  th.sortable {
+    cursor: pointer;
+    user-select: none;
+  }
+
+  th.sortable:hover,
+  th.sorted {
+    color: #f2f3ef;
+  }
+
+  .arrow {
+    margin-left: 5px;
+    color: var(--signal, #c6ff52);
+  }
+
+  td {
+    max-width: 340px;
+    padding: 11px 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #d6d9d2;
+  }
+
+  tbody tr:hover td {
+    background: rgba(255, 255, 255, 0.03);
+  }
+
+  tr.selected td {
+    background: rgba(198, 255, 82, 0.06);
+  }
+
+  td.title-col {
+    color: #f5f6f2;
+    font-weight: 500;
+  }
+
+  td.mono {
+    font: 12px ui-monospace, monospace;
+    color: #a6aaa1;
+  }
+
+  .sel {
+    width: 32px;
+    text-align: center;
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+
+  .act {
+    width: 36px;
+    text-align: right;
+  }
+
+  .act a {
+    color: #9aa095;
+    text-decoration: none;
+    font-size: 14px;
+  }
+
+  .act a:hover {
+    color: var(--signal, #c6ff52);
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font: 11px ui-monospace, monospace;
+    text-transform: lowercase;
+    background: rgba(255, 255, 255, 0.07);
+    color: #cfd2cb;
+  }
+
+  .badge.media-movie {
+    background: rgba(255, 214, 102, 0.14);
+    color: #ffd666;
+  }
+
+  .badge.media-audio {
+    background: rgba(126, 232, 250, 0.12);
+    color: #8ee8f8;
+  }
+
+  .badge.media-capture {
+    background: rgba(198, 255, 82, 0.12);
+    color: #c6ff52;
+  }
+
+  .chips {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .chips span {
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.06);
+    font: 11px ui-monospace, monospace;
+    color: #d4d7d0;
+  }
+
+  .chips.subs span {
+    background: rgba(255, 214, 102, 0.1);
+    color: #f3d277;
+  }
+
+  .chips.an span {
+    background: rgba(198, 255, 82, 0.12);
+    color: #c6ff52;
+  }
+
+  .group-row {
+    cursor: pointer;
+  }
+
+  .group-row td {
+    background: rgba(255, 255, 255, 0.025);
+  }
+
+  .gtog {
+    display: inline-block;
+    width: 16px;
+    color: var(--signal, #c6ff52);
+  }
+
+  .group-label strong {
+    color: #f2f3ef;
+    font-weight: 500;
+    margin-right: 8px;
+  }
+
+  .group-label small {
+    font: 11px ui-monospace, monospace;
+    color: #82867e;
+  }
+
+  .empty-row {
+    padding: 36px 12px;
+    text-align: center;
+    color: #80847c;
+  }
+
+  .truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 720px) {
+    .ws {
+      padding: 12px 12px 60px;
+    }
+    .combo {
+      width: calc(50% - 4px);
+    }
+    .table-wrap {
+      max-height: none;
+    }
+  }
 </style>
