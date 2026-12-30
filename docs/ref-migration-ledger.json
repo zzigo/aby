@@ -23,14 +23,45 @@
   },
   "folders": {
     "01": {
-      "status": "pending",
+      "status": "migrated_verified",
       "files": 2,
       "bytes": 5241152,
       "audio_files": 2,
       "pdf_files": 0,
       "video_files": 0,
       "util_patch_files": 0,
-      "migrated_items": [],
+      "migrated_items": [
+        {
+          "source": "ref/01/Atrium Musicae de Madrid & Paniagua/01 Anakrousis, Orestes Stasimo.mp3",
+          "migrated_at": "2026-12-30T13:08:51.468237+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "030f5495-56f9-4855-95a2-ae23c40ce61c",
+            "album_id": "40b2f503-966e-40e5-8528-149b6a90b354",
+            "asset_id": "f0ca0532-42be-42d1-ad2f-2d3639d69464",
+            "tracks_promoted": 1,
+            "object_key": "aby/aud/01/paniagua/musique-de-la-grece-antique/01-Anakrousis, Orestes Stasimo.mp3",
+            "cover_url": "https://i.discogs.com/1ThpEbQEhX2F26mFlWSBdTVCIiRGwTRaKbjWwJhMCHM/rs:fit/g:sm/q:90/h:528/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTIwMDk3/NTUtMTI4MzQ0NjA4/Mi5qcGVn.jpeg",
+            "discogs_url": "https://www.discogs.com/release/2009755-Atrium-Musicæ-De-Madrid-Gregorio-Paniagua-Musique-De-La-Grèce-Antique",
+            "credits_count": 14
+          }
+        },
+        {
+          "source": "ref/01/Synaula - La Musica Della Antica Roma - 03 - Etruria.mp3",
+          "migrated_at": "2026-12-30T13:08:51.468237+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "27963c47-b647-4483-9615-50d46be354a3",
+            "album_id": "49e4bac7-56f2-42be-a823-0a6247fe391a",
+            "asset_id": "67c0d704-865f-427e-bf86-a6cd6ca3bb5d",
+            "tracks_promoted": 1,
+            "object_key": "aby/aud/01/synaulia/la-musica-dell-antica-roma-volume-1-strumenti-a-fiato/Synaula - La Musica Della Antica Roma - 03 - Etruria.mp3",
+            "cover_url": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        }
+      ],
       "notes": ""
     },
     "urban": {
@@ -45,25 +76,85 @@
       "notes": ""
     },
     "11": {
-      "status": "pending",
+      "status": "migrated_verified",
       "files": 22,
       "bytes": 40127664,
       "audio_files": 18,
       "pdf_files": 0,
       "video_files": 0,
       "util_patch_files": 0,
-      "migrated_items": [],
+      "migrated_items": [
+        {
+          "source": "ref/11/Canti Gregoriani (Monaci dell'Abbazia di Notre Dame) - Dies Irae.mp3",
+          "migrated_at": "2026-12-30T13:08:51.468237+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "cb90b762-9d47-41c3-8f7d-700fc49bc6e7",
+            "album_id": "b716768f-8f04-499c-8d55-00aa5c221de2",
+            "asset_id": "b10d8cc9-88e6-44b1-82ec-952a422b5973",
+            "tracks_promoted": 2,
+            "object_key": "aby/aud/11/chant/gregorian-chant/Canti Gregoriani (Monaci dell'Abbazia di Notre Dame) - Dies Irae.mp3",
+            "cover_url": "https://i.discogs.com/Ffqz8gfST4JEB6M53ubQ-WPlbv_Ow8Atb_YbHsRTtWw/rs:fit/g:sm/q:90/h:600/w:597/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTE3Nzcw/NzQ3LTE2MTUzMzE5/OTgtNjUzMi5qcGVn.jpeg",
+            "discogs_url": "https://www.discogs.com/release/17770747-Pius-X-Choir-Gregorian-Chant-Gregorian-Masses",
+            "credits_count": 3
+          }
+        },
+        {
+          "source": "ref/11/Paques Chant Gregorienn/CANTO GREGORIANO - Track No01.mp3",
+          "migrated_at": "2026-12-30T13:08:51.468237+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "b98d00e1-70a7-4437-9929-b75662cab078",
+            "album_id": "25d488e2-8736-416d-b702-67e22bc8522d",
+            "asset_id": "15b50f76-bc32-4bf4-9a3b-85f162e949d1",
+            "tracks_promoted": 16,
+            "object_key": "aby/aud/11/chant/paques/CANTO GREGORIANO - Track No01.mp3",
+            "cover_url": "https://i.discogs.com/Pf7ih_li3RwV7aNn3_BLvyNOO7X5i9E0KP6SpMpXkr0/rs:fit/g:sm/q:90/h:590/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTgxNTc5/MjMtMTQ1NjIyMzAw/NC00MjUwLmpwZWc.jpeg",
+            "discogs_url": "https://www.discogs.com/release/8157923-Chœur-Des-Moines-De-LAbbaye-Saint-Pierre-De-Solesmes-Direction-Dom-Jean-Claire-Pâques",
+            "credits_count": 2
+          }
+        }
+      ],
       "notes": ""
     },
     "tec": {
-      "status": "pending",
+      "status": "migrated_verified",
       "files": 44,
       "bytes": 63043942,
       "audio_files": 43,
       "pdf_files": 1,
       "video_files": 0,
       "util_patch_files": 0,
-      "migrated_items": [],
+      "migrated_items": [
+        {
+          "source": "ref/tec/Bregman - Auditory Scene Analysis/Track01.mp3",
+          "migrated_at": "2026-12-30T13:08:51.468237+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "465fd565-f996-40ca-a44e-833c8b504e03",
+            "album_id": "b4b34836-ed5d-4253-a66b-d9fa162aeac0",
+            "asset_id": "e0c5e6d0-740c-4e07-8116-b770342db98a",
+            "tracks_promoted": 43,
+            "object_key": "aby/aud/tec/bregman/bregman-auditory-scene-analysis/Track01.mp3",
+            "cover_url": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/tec/Bregman - Auditory Scene Analysis/ASA-Demo-Booklet9V4.pdf",
+          "migrated_at": "2026-12-30T13:08:51.468237+00:00",
+          "status": "migrated_verified",
+          "libros_zotero_seshat": [
+            {
+              "title": "Auditory Scene Analysis: Demonstrations Booklet",
+              "drive_path": "04 s123/percepción musical/Bregman_Auditory_Scene_Analysis_Demo_Booklet.pdf",
+              "zotero_item_key": "ZX2EIXAX",
+              "zotero_attachment_key": "3TC4FTFU"
+            }
+          ]
+        }
+      ],
       "notes": ""
     },
     "Impro": {
@@ -133,7 +224,7 @@
       "notes": ""
     },
     "12": {
-      "status": "in_progress",
+      "status": "migrated_verified",
       "files": 56,
       "bytes": 481461722,
       "audio_files": 51,
@@ -172,6 +263,66 @@
               "link_mode": "linked_file"
             }
           ]
+        },
+        {
+          "source": "ref/12/1996 - Hildegard von Bingen - Symphony of the Harmony of Celestial Revelations/01 - Favus distillans.mp3",
+          "migrated_at": "2026-12-30T13:08:51.468237+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "e35fe12a-9260-4c65-8fc2-1d384db6a4ea",
+            "album_id": "88b027ae-75cc-46b5-b911-49bb7ed328ce",
+            "asset_id": "c7329eab-7559-48b1-ac5e-cd25d89f9b72",
+            "tracks_promoted": 14,
+            "object_key": "aby/aud/12/bingen/symphony-of-the-harmony-of-celestial-revelations-the-complete-hildegard-von-bingen-volume-1/01-Favus distillans.mp3",
+            "cover_url": "https://i.discogs.com/yOCkJMpt8ItxLl4VoZSuqKsaX2CistNExd5LeraUAyM/rs:fit/g:sm/q:90/h:365/w:371/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTE0NDUw/OTAtMTIyMDI1NTk0/NS5qcGVn.jpeg",
+            "discogs_url": "https://www.discogs.com/release/1445090-Sinfonye-Symphony-Of-The-Harmony-Of-Celestial-Revelations-The-Complete-Hildegard-Von-Bingen-Volume-O",
+            "credits_count": 22
+          }
+        },
+        {
+          "source": "ref/12/Mastro Leoninus - Organa/Magister Leoninus - Sacred Music from 12th-century Paris - 01 - Alleluya. Non vos relinquam orphanos.mp3",
+          "migrated_at": "2026-12-30T13:08:51.468237+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "55481053-5275-4341-98b4-9d0b26c1c012",
+            "album_id": "44198ed9-0ffa-4be9-bc78-dfd5df9884d3",
+            "asset_id": "e8b0abc0-5c8e-4f97-814b-1985e1abdfb6",
+            "tracks_promoted": 9,
+            "object_key": "aby/aud/12/leonin/sacred-music-from-12th-century-paris/Magister Leoninus - Sacred Music from 12th-century Paris - 01 - Alleluya. Non vos relinquam orphanos.mp3",
+            "cover_url": "https://i.discogs.com/wVwoR_NHhcOnsIDr1lHEiTtwyVd53nwsZecNiEUmcJY/rs:fit/g:sm/q:90/h:598/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTIwMTY1/MjQ1LTE2MzExNDIx/NzAtODM2OS5qcGVn.jpeg",
+            "discogs_url": "https://www.discogs.com/release/20165245-Magister-Leoninus-Red-Byrd-Cappella-Amsterdam-Sacred-Music-From-12th-Century-Paris",
+            "credits_count": 10
+          }
+        },
+        {
+          "source": "ref/12/New Music Consort/Pulse! Percussion Works/01 Double Music.mp3",
+          "migrated_at": "2026-12-30T13:08:51.468237+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "a87a16c8-1ae1-4dd1-b6cc-53d3efe4c78f",
+            "album_id": "0014fb35-224e-4aa0-bcf0-f5922c5033c9",
+            "asset_id": "59adf2ee-6c4d-40be-8062-e9f3944f2fbf",
+            "tracks_promoted": 6,
+            "object_key": "aby/aud/20E/consort/pulse/01-Double Music.mp3",
+            "cover_url": "https://i.discogs.com/EtfOQEMtdnchfTJvGAifgYhvR7GM6W7mmDoaklodIZA/rs:fit/g:sm/q:90/h:325/w:213/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTYwMzA0/MDgtMTQwOTc0MTE1/OS00MDg4LmpwZWc.jpeg",
+            "discogs_url": "https://www.discogs.com/release/6030408-Pulse-27-Pulse",
+            "credits_count": 6
+          }
+        },
+        {
+          "source": "ref/12/The Hilliard Ensemble In Paradisum/01 Track01.mp3",
+          "migrated_at": "2026-12-30T13:08:51.468237+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "322c7b5c-2f69-4db7-8172-00c66cac20cb",
+            "album_id": "4cdff7aa-616b-4dd9-b586-e2da529ac770",
+            "asset_id": "6f2a8ef2-8393-4025-8eed-529c7cbdefbd",
+            "tracks_promoted": 16,
+            "object_key": "aby/aud/12/ensemble/in-paradisum-music-of-victoria-and-palestrina/01-Track01.mp3",
+            "cover_url": "https://i.discogs.com/uoO4NR0kcO6h8WNOPj5jOoq35xG7YlKgr9NUnYU7CWk/rs:fit/g:sm/q:90/h:534/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTMyMjYx/MzU4LTE3MzEzNTU0/NzAtNTA2Mi5qcGVn.jpeg",
+            "discogs_url": "https://www.discogs.com/release/32261358-The-Hilliard-Ensemble-Victoria-Palestrina-In-Paradisum-Music-Of-Victoria-And-Palestrina",
+            "credits_count": 14
+          }
         }
       ],
       "notes": ""
@@ -188,14 +339,185 @@
       "notes": ""
     },
     "16": {
-      "status": "pending",
+      "status": "migrated_verified",
       "files": 174,
       "bytes": 982705199,
       "audio_files": 141,
       "pdf_files": 4,
       "video_files": 0,
       "util_patch_files": 0,
-      "migrated_items": [],
+      "migrated_items": [
+        {
+          "source": "ref/16/Nicolas Gombert/Missa media vita in morte sumus (The Hilliard Ensemble)/01 Media vita in morte sumus.m4a",
+          "migrated_at": "2026-12-30T13:08:51.468237+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "3a39322a-e0c1-445e-879c-bb39f8784161",
+            "album_id": "77baad29-c6a9-4693-8adc-eb069c40d0d2",
+            "asset_id": "dad16f09-c525-4d61-941f-00cc765fdf8b",
+            "tracks_promoted": 11,
+            "object_key": "aby/aud/16/gombert/missa-media-vita-in-morte-sumus/01-Media vita in morte sumus.m4a",
+            "cover_url": "https://i.discogs.com/aYYuuooORvxq-F0AqhICFk8p9Sdw5U1krlA09DcfUzk/rs:fit/g:sm/q:90/h:594/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTE1OTM3/NTM3LTE2MDA1MzU2/MzEtNzA0MC5qcGVn.jpeg",
+            "discogs_url": "https://www.discogs.com/release/15937537-Nicolas-Gombert-The-Hilliard-Ensemble-Missa-Media-Vita-In-Morte-Sumus",
+            "credits_count": 12
+          }
+        },
+        {
+          "source": "ref/16/Medioevo e Rinascimento nella Corte Mantovana - 11 - Tromboncino - Virgine bella.mp3",
+          "migrated_at": "2026-12-30T13:08:51.468237+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "15c75f03-60f1-4c1d-90d9-5f0b0ba2d141",
+            "album_id": "7f472bb0-abc0-4737-9244-2c05d6b4854a",
+            "asset_id": "ceba1856-a040-45b1-a7e6-25b3160abc26",
+            "tracks_promoted": 6,
+            "object_key": "aby/aud/16/tromboncino/medioevo-rinascimento-a-mantua-ferrara/Medioevo e Rinascimento nella Corte Mantovana - 11 - Tromboncino - Virgine bella.mp3",
+            "cover_url": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/16/Florilegium Musicae - Armonia Antiqua_LUXURIA  frottole,danze e canti carnacialeschi @/various artists - 01 - Pavana ~descorda~ (Capirola).mp3",
+          "migrated_at": "2026-12-30T13:08:51.468237+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "4156db47-1ef1-44d0-87ce-1900c95bbc2b",
+            "album_id": "a2ba7c7e-0a91-4410-88f6-1c341ffcd447",
+            "asset_id": "aecc0482-dafd-491c-9d02-1eb655a07995",
+            "tracks_promoted": 18,
+            "object_key": "aby/aud/16/musicae/luxuria-frottole-danze-e-canti-carnascialeschi-del-rinascimento-italiano/various artists - 01 - Pavana ~descorda~ (Capirola).mp3",
+            "cover_url": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/16/Seicento Italiano (Accademia Bizantina)/01 - Kapsberger, Giovanni Girolamo (1580-1651) - Sinfonia XVII.mp3",
+          "migrated_at": "2026-12-30T13:08:51.468237+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "7ba54359-9b5d-4279-b71b-5e62d57649de",
+            "album_id": "2f1d31dc-5026-494f-a239-f0d3fffe7ea6",
+            "asset_id": "f5d93e6b-f0ee-4e85-8f32-2782478d4e75",
+            "tracks_promoted": 21,
+            "object_key": "aby/aud/16/bizantina/seicento-italiano/01-Kapsberger, Giovanni Girolamo (1580-1651) - Sinfonia XVII.mp3",
+            "cover_url": "https://i.discogs.com/jkR8AmBnPYed9u7ICAkm_uzV8jcvceOU9GiisziCefs/rs:fit/g:sm/q:90/h:599/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTE5NjA3/NTc4LTE2MjcxMzU5/NTgtNTU5OC5qcGVn.jpeg",
+            "discogs_url": "https://www.discogs.com/release/19607578-Frescobaldi-Picchi-Merula-Marini-Castello-Kapsberger-Trabaci-Falconiero-Bounamente-Storace-Accademia",
+            "credits_count": 15
+          }
+        },
+        {
+          "source": "ref/16/XVI Renacimiento Kohan/Renacimiento - CD I/01. Ciconia-Et in terra pax.mp3",
+          "migrated_at": "2026-12-30T13:08:51.468237+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "553be9b0-b51a-4e66-bea4-4c44b7a02fee",
+            "album_id": "95c7c3a9-9a7b-4da0-9508-8d6c3ac83bd6",
+            "asset_id": "8fcebed3-bb51-4f50-be51-94baf9b43eaa",
+            "tracks_promoted": 17,
+            "object_key": "aby/aud/16/artists/renacimiento-cd-1/01-Ciconia-Et in terra pax.mp3",
+            "cover_url": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/16/XVI Renacimiento Kohan/Renacimiento - CD 2/18. Ockeghem - Missa Lhomme armÇ Kyrie.mp3",
+          "migrated_at": "2026-12-30T13:08:51.468237+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "6e592d44-f6b8-4436-b970-1e5fd8010873",
+            "album_id": "ac7002eb-b3c0-4709-82b5-7742c6711aed",
+            "asset_id": "9f54f5c2-4cf0-4f26-80ce-02fc2ee431d5",
+            "tracks_promoted": 15,
+            "object_key": "aby/aud/16/artists/kyrie-classical-music-for-reflection-and-meditation/18-Ockeghem - Missa Lhomme armÇ Kyrie.mp3",
+            "cover_url": "https://i.discogs.com/Xj-j6hzCXyRFSj4xSaCf0mZiOF_fnD3sho1N9f27Qzw/rs:fit/g:sm/q:90/h:499/w:500/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTY3MjU1/ODktMTQ0NjU2NTkz/Mi0yNDgyLmpwZWc.jpeg",
+            "discogs_url": "https://www.discogs.com/release/6725589-Various-Kyrie-Classical-Music-For-Reflection-And-Meditation",
+            "credits_count": 2
+          }
+        },
+        {
+          "source": "ref/16/XVI Renacimiento Kohan/Renacimiento-CD3/33. Isaac - Innsbruck, Ich muss dich lassen.mp3",
+          "migrated_at": "2026-12-30T13:08:51.468237+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "8753cbfc-7110-4a6b-9fad-aed6793f16a0",
+            "album_id": "fbf4c54c-25a4-44fd-b6a5-a0dc8234d1a3",
+            "asset_id": "fc10d6a8-6acb-4388-8bf5-a58c1033efb5",
+            "tracks_promoted": 23,
+            "object_key": "aby/aud/16/artists/renacimiento-cd-3/33-Isaac - Innsbruck, Ich muss dich lassen.mp3",
+            "cover_url": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/16/XVI Renacimiento Kohan/Renacimiento-CD-4/56. LeJeune - D'une coline m'i promenant.mp3",
+          "migrated_at": "2026-12-30T13:08:51.468237+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "338e4bcf-a9a0-41e7-a488-47349b86bdfc",
+            "album_id": "e6be5adf-5efd-40d0-88f1-05ab1f2b64c7",
+            "asset_id": "e57b6bfa-a633-4b9c-a312-6aa603aa4b60",
+            "tracks_promoted": 10,
+            "object_key": "aby/aud/16/artists/renacimiento-cd-4/56-LeJeune - D'une coline m'i promenant.mp3",
+            "cover_url": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/16/XVI Renacimiento Kohan/Renacimiento-CD-5/66. Byrd - Christ Rising again.mp3",
+          "migrated_at": "2026-12-30T13:08:51.468237+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "36f8db8b-b7dd-44ef-b8fe-97f9fe79c042",
+            "album_id": "d5488f37-45f9-493e-83eb-f21636fb5afd",
+            "asset_id": "f1c468b4-e29c-4951-aaf0-84d2fc5dce47",
+            "tracks_promoted": 20,
+            "object_key": "aby/aud/16/artists/renacimiento-cd-5/66-Byrd - Christ Rising again.mp3",
+            "cover_url": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/16 PDFs (Orlando di Lasso x3 + Música del Renacimiento Antología)",
+          "migrated_at": "2026-12-30T13:08:51.468237+00:00",
+          "status": "migrated_verified",
+          "libros_zotero_seshat": [
+            {
+              "title": "Matona mia cara",
+              "drive_path": "06 scores/16 17 18E/Lasso_Matona_mia_cara.pdf",
+              "zotero_item_key": "VE59JUQ2",
+              "zotero_attachment_key": "UU4GC5PQ",
+              "extra": "type: musical_score"
+            },
+            {
+              "title": "Lagrime di San Pietro",
+              "drive_path": "06 scores/16 17 18E/Lasso_Lagrime_di_San_Pietro.pdf",
+              "zotero_item_key": "VZRN8UIJ",
+              "zotero_attachment_key": "T579D8SK",
+              "extra": "type: musical_score"
+            },
+            {
+              "title": "Stabat Mater",
+              "drive_path": "06 scores/16 17 18E/Lasso_Stabat_Mater.pdf",
+              "zotero_item_key": "DTIHCGJD",
+              "zotero_attachment_key": "SAKA8KHZ",
+              "extra": "type: musical_score"
+            },
+            {
+              "title": "Música del Renacimiento: Antología",
+              "drive_path": "06 scores/16 17 18E/Musica_del_Renacimiento_Antologia.pdf",
+              "zotero_item_key": "GHH28J5V",
+              "zotero_attachment_key": "S64JCD5A",
+              "extra": "type: musical_score"
+            }
+          ]
+        }
+      ],
       "notes": ""
     },
     "antropología": {

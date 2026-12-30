@@ -10,14 +10,33 @@
  * Automatically:
  *  1. Runs Aby's inspectWasabiSource (ffprobe, SHA-256, AcoustID, MusicBrainz, Cover Art Archive, Wikidata)
  *  2. Enriches with Discogs (cover art, performers/credits, recording companies, formats, mics/technique notes, genres/styles)
- *  3. Promotes all album tracks to canonical aby/aud/... with byte & SHA-256 verification
- *  4. Commits Work -> Album -> Recordings -> Assets into Aby PostgreSQL
+ *  3. 4-tier Cover Art Waterfall if no cover yet:
+ *       Tier 1: Discogs / Cover Art Archive
+ *       Tier 2: Local cover scan in source ref/ folder (cover.jpg, front.jpg, fr.jpg, copertina fronte.jpg, *.jpg/*.png) -> copied to canonical aby/aud/.../cover.<ext>
+ *       Tier 3: Apple Music / iTunes Search API (600x600bb.jpg)
+ *       Tier 4: Embedded ID3/MP4 artwork extracted via ffmpeg -> uploaded to aby/aud/.../cover.jpg
+ *  4. Promotes all album tracks to canonical aby/aud/... with byte & SHA-256 verification
+ *  5. Commits Work -> Album -> Recordings -> Assets into Aby PostgreSQL
  */
+import { execFile } from 'node:child_process';
+import { mkdtemp, rm, stat } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { basename, dirname, extname, join } from 'node:path';
+import { promisify } from 'node:util';
 import { inspectWasabiSource } from '../apps/web/src/lib/server/ingest';
 import { searchDiscogsRelease, getDiscogsRelease } from '../apps/web/src/lib/server/discogs';
 import { applyDiscogsToIngestPreview } from '../apps/web/src/lib/server/ingest-discogs';
 import { promoteIngestCandidate } from '../apps/web/src/lib/server/promotion';
 import { getRepository } from '../apps/web/src/lib/server/repository';
+import {
+  copyWasabiSupplementalObject,
+  downloadWasabiSourceObject,
+  listWasabiObjects,
+  uploadWasabiArtifact
+} from '../apps/web/src/lib/server/storage';
+import { readConfig } from '../apps/web/src/lib/server/config';
+
+const execFileAsync = promisify(execFile);
 
 function arg(flag: string): string | undefined {
   const idx = process.argv.indexOf(flag);
@@ -37,6 +56,72 @@ if (!sourceObjectKey || !collectionCode || !creatorDisplay || !workTitle) {
   process.exit(1);
 }
 
+const IMAGE_EXTS = new Set(['.jpg', '.jpeg', '.png', '.webp']);
+const FRONT_PRIORITY = /(cover|front|^fr\b|copertina.*front|folder|albumart)/i;
+
+async function findSourceFolderCover(sourceKey: string): Promise<string | null> {
+  const dir = dirname(sourceKey);
+  if (!dir || dir === '.' || dir === 'ref') return null;
+  try {
+    const listing = await listWasabiObjects(`${dir}/`);
+    const images = (listing.objects ?? [])
+      .map((o: any) => o.objectKey as string)
+      .filter((k) => k && IMAGE_EXTS.has(extname(k).toLowerCase()));
+    if (!images.length) return null;
+    const front = images.find((k) => FRONT_PRIORITY.test(basename(k)));
+    return front ?? images[0]!;
+  } catch {
+    return null;
+  }
+}
+
+async function searchItunesCover(creator: string, albumTitle: string): Promise<string | null> {
+  const term = `${creator} ${albumTitle}`.replace(/\s+/g, ' ').trim();
+  if (term.length < 4) return null;
+  try {
+    const url = new URL('https://itunes.apple.com/search');
+    url.searchParams.set('term', term);
+    url.searchParams.set('entity', 'album');
+    url.searchParams.set('limit', '5');
+    const res = await fetch(url, { signal: AbortSignal.timeout(10_000) });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { results?: Array<{ artistName?: string; collectionName?: string; artworkUrl100?: string }> };
+    const norm = (s: string) => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const cTokens = norm(creator).split(/\W+/).filter((t) => t.length >= 3);
+    const aTokens = norm(albumTitle).split(/\W+/).filter((t) => t.length >= 3);
+    const match = (data.results ?? []).find((r) => {
+      const hay = `${norm(r.artistName ?? '')} ${norm(r.collectionName ?? '')}`;
+      const cHit = !cTokens.length || cTokens.some((t) => hay.includes(t));
+      const aHit = aTokens.slice(0, 2).some((t) => hay.includes(t));
+      return cHit && aHit && Boolean(r.artworkUrl100);
+    });
+    if (!match?.artworkUrl100) return null;
+    return match.artworkUrl100.replace(/100x100bb/i, '600x600bb');
+  } catch {
+    return null;
+  }
+}
+
+async function extractEmbeddedCover(sourceKey: string, canonicalDir: string): Promise<{ artifactObjectKey: string; contentType: string } | null> {
+  const dir = await mkdtemp(join(tmpdir(), 'aby-cover-extract-'));
+  try {
+    const audioPath = join(dir, `track${extname(sourceKey).toLowerCase()}`);
+    const outPath = join(dir, 'cover.jpg');
+    await downloadWasabiSourceObject(sourceKey, audioPath);
+    const config = readConfig();
+    await execFileAsync(config.FFMPEG_PATH, ['-y', '-v', 'error', '-i', audioPath, '-an', '-vcodec', 'mjpeg', '-frames:v', '1', outPath], { timeout: 15_000 });
+    const st = await stat(outPath).catch(() => null);
+    if (!st || st.size < 1000) return null;
+    const artifactObjectKey = `${canonicalDir}/cover.jpg`;
+    await uploadWasabiArtifact(artifactObjectKey, outPath, 'image/jpeg');
+    return { artifactObjectKey, contentType: 'image/jpeg' };
+  } catch {
+    return null;
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
+
 const repo = getRepository();
 
 // 1. Inspect source in Wasabi
@@ -51,13 +136,14 @@ let preview = await inspectWasabiSource(ownerId, {
 
 // 2. Automatically enrich with Discogs (cover + credits/performers + recording/mics/technique notes)
 let discogsCandidate = null;
+const isGenericCompilation = /^various(\s+artists)?$/i.test(creatorDisplay) && /\bcd\s*\d+/i.test(workTitle);
 try {
   if (discogsIdOverride) {
     discogsCandidate = await getDiscogsRelease(discogsIdOverride);
-  } else {
+  } else if (!isGenericCompilation) {
     discogsCandidate = await searchDiscogsRelease({
-      creator: preview.candidateMetadata.albumArtist || preview.candidateMetadata.creator || creatorDisplay,
-      albumTitle: preview.candidateMetadata.albumTitle || workTitle,
+      creator: creatorDisplay || preview.candidateMetadata.albumArtist || preview.candidateMetadata.creator || '',
+      albumTitle: workTitle || preview.candidateMetadata.albumTitle || '',
       year: preview.candidateMetadata.releaseDate
     });
   }
@@ -69,14 +155,72 @@ try {
   console.warn('[Discogs] Enrichment skipped:', error instanceof Error ? error.message : String(error));
 }
 
+// 3. Cover Art Waterfall if Discogs / CAA didn't yield a cover
+const canonicalDir = dirname(preview.candidateMetadata.canonicalObjectKey || `aby/aud/${collectionCode}/unknown/album/track.mp3`);
+if (!preview.candidateMetadata.imageCandidates?.length) {
+  // Tier 2: Source folder scan in ref/
+  const folderCover = await findSourceFolderCover(sourceObjectKey);
+  if (folderCover && !dryRun) {
+    const ext = extname(folderCover).toLowerCase() || '.jpg';
+    const contentType = ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : 'image/jpeg';
+    const artifactObjectKey = `${canonicalDir}/cover${ext}`;
+    await copyWasabiSupplementalObject(folderCover, artifactObjectKey, true);
+    preview.candidateMetadata.imageCandidates = [{
+      authority: 'manual-upload',
+      url: `https://aby.zztt.org/${artifactObjectKey}`,
+      kind: 'cover',
+      exactRelease: true,
+      sourceId: artifactObjectKey,
+      provenance: { artifactObjectKey, contentType, sourceObjectKey: folderCover }
+    }];
+    await repo.updatePreviewMetadata(ownerId, preview.id, preview.candidateMetadata);
+  }
+}
+
+if (!preview.candidateMetadata.imageCandidates?.length) {
+  // Tier 3: Apple Music / iTunes Search API
+  const itunesUrl = await searchItunesCover(
+    creatorDisplay || preview.candidateMetadata.creator || '',
+    preview.candidateMetadata.albumTitle || workTitle
+  );
+  if (itunesUrl) {
+    preview.candidateMetadata.imageCandidates = [{
+      authority: 'itunes',
+      url: itunesUrl,
+      kind: 'cover',
+      exactRelease: false,
+      sourceId: itunesUrl,
+      provenance: { provider: 'itunes' }
+    }];
+    await repo.updatePreviewMetadata(ownerId, preview.id, preview.candidateMetadata);
+  }
+}
+
+if (!preview.candidateMetadata.imageCandidates?.length && !dryRun) {
+  // Tier 4: Embedded ID3/MP4 artwork
+  const embedded = await extractEmbeddedCover(sourceObjectKey, canonicalDir);
+  if (embedded) {
+    preview.candidateMetadata.imageCandidates = [{
+      authority: 'manual-upload',
+      url: `https://aby.zztt.org/${embedded.artifactObjectKey}`,
+      kind: 'cover',
+      exactRelease: true,
+      sourceId: embedded.artifactObjectKey,
+      provenance: embedded
+    }];
+    await repo.updatePreviewMetadata(ownerId, preview.id, preview.candidateMetadata);
+  }
+}
+
 if (dryRun) {
   console.log(JSON.stringify({
     dryRun: true,
     previewId: preview.id,
     albumTitle: preview.candidateMetadata.albumTitle,
     creator: preview.candidateMetadata.creator,
-    coverUrl: preview.candidateMetadata.imageCandidates?.[0]?.url,
-    discogsUrl: discogsCandidate?.canonicalUrl,
+    coverUrl: preview.candidateMetadata.imageCandidates?.[0]?.url ?? null,
+    coverAuthority: preview.candidateMetadata.imageCandidates?.[0]?.authority ?? null,
+    discogsUrl: discogsCandidate?.canonicalUrl ?? null,
     creditsCount: preview.candidateMetadata.roles?.length ?? 0,
     hasNotes: Boolean(preview.candidateMetadata.albumNotes),
     tracks: preview.candidateMetadata.tracks?.length ?? 1
@@ -84,10 +228,10 @@ if (dryRun) {
   process.exit(0);
 }
 
-// 3. Promote to canonical Wasabi path & verify SHA-256
+// 4. Promote to canonical Wasabi path & verify SHA-256
 const promoted = await promoteIngestCandidate(ownerId, preview.id, repo);
 
-// 4. Commit to Aby PostgreSQL
+// 5. Commit to Aby PostgreSQL
 const meta = promoted.preview.candidateMetadata;
 const asset = await repo.commitPreview(
   ownerId,
@@ -111,6 +255,7 @@ console.log(JSON.stringify({
   objectKey: asset.objectKey,
   tracksPromoted: meta.tracks?.length ?? 1,
   coverUrl: meta.imageCandidates?.[0]?.url ?? null,
+  coverAuthority: meta.imageCandidates?.[0]?.authority ?? null,
   discogsUrl: discogsCandidate?.canonicalUrl ?? null,
   creditsCount: meta.roles?.length ?? 0,
   sourceRetirement: promoted.sourceRetirement

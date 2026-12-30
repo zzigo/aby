@@ -29,7 +29,7 @@ export const GET: RequestHandler = async (event) => {
   }
 
   const source = new URL(candidate.url);
-  const allowedHosts = ['i.discogs.com', 'coverartarchive.org', 'archive.org', 'upload.wikimedia.org'];
+  const allowedHosts = ['i.discogs.com', 'coverartarchive.org', 'archive.org', 'upload.wikimedia.org', 'mzstatic.com'];
   if (!allowedHosts.some((host) => source.hostname === host || source.hostname.endsWith(`.${host}`))) {
     throw new AbyError('cover_source_invalid', 'Cover source is not allowed', 400);
   }
