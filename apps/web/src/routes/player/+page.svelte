@@ -1109,7 +1109,7 @@
   <aside class:open={drawerOpen} class:expanded={drawerOpen && drawerExpanded} class="catalog-drawer">
     <div class="catalog-bar">
       <button class="drawer-handle" onclick={() => drawerOpen = !drawerOpen} ontouchstart={startDrawerGesture} ontouchend={endDrawerGesture} aria-expanded={drawerOpen}>
-        <span></span><strong>Catalog</strong><small>{items.length} items</small>
+        <span></span><strong>Catalog</strong><small>{navigationAlbums.length} albums · {items.length} items</small>
       </button>
       <div class="catalog-track-navigation" role="group" aria-label="Catalog and track controls">
         {#if selected && selectedAlbumItems.length > 1}
