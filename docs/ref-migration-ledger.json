@@ -1305,14 +1305,213 @@
       "notes": ""
     },
     "hablado": {
-      "status": "pending",
+      "status": "migrated_verified",
       "files": 529,
       "bytes": 2124618137,
       "audio_files": 518,
       "pdf_files": 1,
       "video_files": 0,
       "util_patch_files": 7,
-      "migrated_items": [],
+      "migrated_items": [
+        {
+          "source": "ref/hablado/01_sollers_rimbaud.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "f73e2828-e4a3-4888-923a-8f25c3645fe8",
+            "album_id": "ad556b93-14ec-4cef-8138-ccdc1bf7f0d5",
+            "asset_id": "58c64730-561e-4f31-b38f-f15c97e8427b",
+            "tracks_promoted": 31,
+            "object_key": "aby/aud/hablado/hablado/la-parole-de-rimbaud/01-sollers_rimbaud.mp3",
+            "cover_url": "https://i.discogs.com/V0KwxOMe_5oXu4GrW-E3Hcms9pQECdoLooR09qtqHqY/rs:fit/g:sm/q:90/h:600/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTM3NDgw/NDA0LTE3ODAwOTI3/OTAtMjU3NS5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/37480404-Bad-Mouth-5-Mal-Hablado",
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/hablado/Audiard_repliques/01-Track 1.MP3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "54b7e795-b4b2-4151-a116-38324572217d",
+            "album_id": "c77e4d6c-e52c-4e4d-a75f-8421903afe8d",
+            "asset_id": "1a9c9f35-7a15-4ec1-89fe-63520ed51398",
+            "tracks_promoted": 37,
+            "object_key": "aby/aud/hablado/audiardrepliques/audiard-repliques/01-1.mp3",
+            "cover_url": null,
+            "cover_authority": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/hablado/Audiolibro/El Perfume (Patrick Suskind)/El Perfume-01.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "e9898083-7426-46aa-aef6-ce5d5b45b688",
+            "album_id": "31c59076-cf93-4fa8-8209-38088fe6dd81",
+            "asset_id": "b04deea0-1b41-4baf-b7eb-e8b6e1ce2d0c",
+            "tracks_promoted": 17,
+            "object_key": "aby/aud/hablado/audiolibro/el-perfume-patrick-suskind/El Perfume-01.mp3",
+            "cover_url": "https://i.discogs.com/_FsLmSbFkRb3HWCte7wW4kGxo44skbaC2x-wssDKhQg/rs:fit/g:sm/q:90/h:590/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTg5OTM0/Ny0xMTcwODczNjM0/LmpwZWc.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/899347-Patrick-Süskind-Read-By-Sean-Barrett-Perfume",
+            "credits_count": 1
+          }
+        },
+        {
+          "source": "ref/hablado/Audiolibro/Nicolas Maquiavelo. El Principe/el principe 01.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "80ccb565-752b-464f-acd5-be0cc64d7cd6",
+            "album_id": "0b7ae38c-fe4e-4a2e-a397-9d7eed32d80c",
+            "asset_id": "6bae6dff-9f27-4f2c-83e8-b24a978f3c92",
+            "tracks_promoted": 6,
+            "object_key": "aby/aud/hablado/audiolibro/created-21-09-2006-15-44-11/el principe 01.mp3",
+            "cover_url": null,
+            "cover_authority": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/hablado/Eduardo Galeano/Álbum desconocido/El Mundo.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "14d22976-1ce7-488e-bbec-19ffd6c93343",
+            "album_id": "d06db572-ca69-4d14-bc54-d3c41024997d",
+            "asset_id": "3d80ce4d-696d-484e-a74e-c0acaa9cdbee",
+            "tracks_promoted": 1,
+            "object_key": "aby/aud/hablado/galeano/album-desconocido/El Mundo.mp3",
+            "cover_url": "https://i.discogs.com/r-NlK8TPsC0mxlFdeEAhMnIeMOSSkJMw2NIy8IEpNu4/rs:fit/g:sm/q:90/h:591/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTEzMDk2/NjI0LTE1NDc5OTY2/NTQtMTg5My5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/13096624-Lavanda-Fulton-Álbum-Desconocido",
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/hablado/Eduardo Galeano/Galeano I - Hora 25/01 Ventana sobre la palabra (II).mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "035c518f-f939-4bf5-9c4c-f87ab12fd985",
+            "album_id": "f7b96d68-f4c7-4754-891d-8a37721aa9f1",
+            "asset_id": "6cea73a6-837a-4dfb-9bac-705aa0f77a29",
+            "tracks_promoted": 15,
+            "object_key": "aby/aud/hablado/galeano/galeano-i-hora-25/01-Ventana sobre la palabra (II).mp3",
+            "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/23/04/ad/2304adad-a54b-6134-a607-3748d5e245c9/0.jpg/600x600bb.jpg",
+            "cover_authority": "itunes",
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/hablado/Eduardo Galeano/Galeano II - Hora 25/25 Ventana sobre la palabra (III).mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "e5ce48e8-be51-4763-a604-34bb51a5f48d",
+            "album_id": "12b2e3c4-fffc-42a7-acda-5dec85cb9951",
+            "asset_id": "1dec129f-38e9-4814-b0d1-0e53f4697648",
+            "tracks_promoted": 7,
+            "object_key": "aby/aud/hablado/galeano/galeano-ii-hora-25/25-Ventana sobre la palabra (III).mp3",
+            "cover_url": "https://aby.zztt.org/aby/aud/hablado/galeano/galeano-ii-hora-25/cover.jpg",
+            "cover_authority": "manual-upload",
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/hablado/Eduardo Galeano/Gelman y Galeano/32 Para la Cátedra de Historia.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "c00cfeb0-ace7-4271-b93e-50fdf80c8736",
+            "album_id": "6ebbe2d8-68aa-475b-bbfb-10d7e41d189e",
+            "asset_id": "4c767462-4e79-48f1-aff4-bf67ca9eb422",
+            "tracks_promoted": 14,
+            "object_key": "aby/aud/hablado/galeano/gelman-y-galeano/32-Para la Cátedra de Historia.mp3",
+            "cover_url": "https://aby.zztt.org/aby/aud/hablado/galeano/gelman-y-galeano/cover.jpg",
+            "cover_authority": "manual-upload",
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/hablado/Filosofos/Schellin.wav",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "6c5646ed-5980-4e30-9bcb-7bab33180841",
+            "album_id": "eb13b658-8c57-4e9a-ad67-87b44e39df07",
+            "asset_id": "6f6513b1-1420-481d-8f63-1a97435d0c96",
+            "tracks_promoted": 327,
+            "object_key": "aby/aud/hablado/filosofos/filosofos/Schellin.wav",
+            "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/08/c7/fe/08c7fe86-5e76-ecaf-a432-21479f0fca39/23UMGIM87479.rgb.jpg/600x600bb.jpg",
+            "cover_authority": "itunes",
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/hablado/Jorge Luis Borges/Borges por el mismo/02 Poema conjetural.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "91548f68-7232-4a0e-8ebf-05038fe86bb6",
+            "album_id": "3460b286-d693-4ffa-b20f-b405eeae054e",
+            "asset_id": "b06f9b28-3d12-492b-8868-e6128b6197e0",
+            "tracks_promoted": 26,
+            "object_key": "aby/aud/hablado/borges/borges-por-el-mismo/02-Poema conjetural.mp3",
+            "cover_url": "https://aby.zztt.org/aby/aud/hablado/borges/borges-por-el-mismo/cover.jpg",
+            "cover_authority": "manual-upload",
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/hablado/Salvador Dali/L'apôtre du dollar.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "0e6b573a-846a-499f-95f6-8e1a3059e2ae",
+            "album_id": null,
+            "asset_id": "81dbbef9-ab9b-43bb-9254-a9bd3e23b921",
+            "tracks_promoted": 1,
+            "object_key": "aby/aud/hablado/dali/salvador-dali/L'apôtre du dollar.mp3",
+            "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/fa/dd/f0/faddf06a-a721-2ef8-8035-b85989a71d7e/artwork.jpg/600x600bb.jpg",
+            "cover_authority": "itunes",
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/hablado/Salvador Dali/Radioscopie de Jacques Chancel (4 janvier 1971)/PisteAudio 01.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "eef12cfb-c72e-45eb-9998-527bdc49d007",
+            "album_id": "a6fca9f7-fd72-4d70-afd9-2f125cb476ef",
+            "asset_id": "035ca71a-f650-4c42-a313-2bd23e702881",
+            "tracks_promoted": 18,
+            "object_key": "aby/aud/hablado/dali/radioscopie-de-jacques-chancel-4-janvier-1971/PisteAudio 01.mp3",
+            "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music5/v4/af/d5/63/afd5631c-a484-99a7-8c49-b4eea1fee71c/9782904965296_cover.jpg/600x600bb.jpg",
+            "cover_authority": "itunes",
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/hablado/Audiolibro/El Perfume (Patrick Suskind)/Texto/Suskind, Patrick - El Perfume.pdf",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "libros_zotero_seshat_count": 1
+        }
+      ],
       "notes": ""
     },
     "21 refvid": {
@@ -1803,14 +2002,901 @@
       "notes": ""
     },
     "17": {
-      "status": "pending",
+      "status": "migrated_verified",
       "files": 976,
       "bytes": 7318069919,
       "audio_files": 764,
       "pdf_files": 59,
       "video_files": 0,
       "util_patch_files": 0,
-      "migrated_items": [],
+      "migrated_items": [
+        {
+          "source": "ref/17/André Campra/Cantates françaises/1. Arion.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "03a0d89f-1ec8-44e4-9060-c3f185973eb6",
+            "album_id": "4c0db753-bc3b-4c2a-975c-0b446ded7434",
+            "asset_id": "0d522c50-c5f0-4632-9da0-78455543225a",
+            "tracks_promoted": 4,
+            "object_key": "aby/aud/17/campra/cantates-francaises/01-Arion.mp3",
+            "cover_url": "https://i.discogs.com/_X7UjMUY-MZtTvOGOFf3tBqo4O_MnbOuklvHNDwoWW8/rs:fit/g:sm/q:90/h:520/w:522/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTE1MDM3/NTQ1LTE1ODU4NDMy/NjYtMjI3NS5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/15037545-André-Campra-Cantates-Françaises",
+            "credits_count": 6
+          }
+        },
+        {
+          "source": "ref/17/Anthony Holborn/The teares of the Muses, 1599 (Hespèrion XXI)/PisteAudio 01.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "25fe7564-ab8b-460a-9b49-532ab830e53d",
+            "album_id": "ba08a1b6-d9ea-4b98-8bcb-c2f16089e5c9",
+            "asset_id": "a6a7eaed-bdc3-49f2-99fb-096f493630ec",
+            "tracks_promoted": 25,
+            "object_key": "aby/aud/17/holborn/the-teares-of-the-muses-1599-hesperion-xxi/PisteAudio 01.mp3",
+            "cover_url": "https://i.discogs.com/jSlupbrt4IG2ZkdSvl08sjHIoI9Hvm1O9zKCcvqqcOs/rs:fit/g:sm/q:90/h:536/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTI4MDI3/NzgtMTUyNDI2MTky/Ni0yODU5LmpwZWc.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/2802778-Anthony-Holborne-Hespèrion-XXI-Jordi-Savall-The-Teares-Of-The-Muses-1599-Elizabethan-Consort-Music-",
+            "credits_count": 25
+          }
+        },
+        {
+          "source": "ref/17/Claudio Monteverdi/Claudio Monteverdi Lamento de la Ninfa/01 Leonhardt, Christie, Harnoncourt, Stubs, Jungh‰nel, Curtis, Alessandrini, Gin... - Lamento della Ninfa - Non havea Febo ancora - Gustav Leonhardt. 1979 - RCA -V....mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "7b44340b-37c2-447e-8f24-919205851fec",
+            "album_id": "ed1ccb43-c920-486f-901d-27ae10e4099e",
+            "asset_id": "73229b25-10a2-494d-973a-eb3a3b23b233",
+            "tracks_promoted": 20,
+            "object_key": "aby/aud/17/monteverdi/nueve-versiones-del-lamento-de-la-ninfa-monteverdi-l-viii-seguidas-de-cuat/01-Leonhardt, Christie, Harnoncourt, Stubs, Jungh‰nel, Curtis, Alessandrini, Gin... - Lamento della Ninfa - Non havea Febo ancora - Gustav Leonhardt. 1979 - RCA -V....mp3",
+            "cover_url": "https://i.discogs.com/nxfvOIcRYBblXyRaRCG3x5R_xbDhSlI8WhZkIOwln4k/rs:fit/g:sm/q:90/h:599/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTU5NzY5/NTItMTUyMDUwNjEw/NC03NTI1LmpwZWc.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/5976952-Claudio-Monteverdi-Murray-Schmidt-Palmer-Perry-Hollweg-Langridge-Equiluz-Concentus-Musicus-Wien-Niko",
+            "credits_count": 45
+          }
+        },
+        {
+          "source": "ref/17/Claudio Monteverdi/Lagrime d'Amante - 6 Madrigale/01 Lagrime d'Amante -  Incinierit.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "1071a0ab-6674-47ff-b096-1f032cb0a531",
+            "album_id": "b5a0c429-4b5f-48ac-af7a-695229ddc6b0",
+            "asset_id": "b9348811-37ef-4ae8-8a95-ff29aa47ff63",
+            "tracks_promoted": 12,
+            "object_key": "aby/aud/17/monteverdi/6-madrigales-lagrime-d-amante/01-Lagrime d'Amante - Incinierit.mp3",
+            "cover_url": "https://i.discogs.com/9IEz18Svo4nS03Dt-KxJ6QHC3MsTOxJAE9xQmqEpidg/rs:fit/g:sm/q:90/h:405/w:444/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTEyODE0/MjIzLTE1NDI0ODY0/NDEtNzM1My5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/12814223-Monteverdi-Roger-Norrington-Coro-H-Schütz-Schütz-Consort-6-Madrigales-Lagrime-DAmante",
+            "credits_count": 4
+          }
+        },
+        {
+          "source": "ref/17/Claudio Monteverdi/Madrigaux/1. ALCUN NON MI CONSIGLI.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "6082601d-71a0-48f1-a6bc-3b85335dc73f",
+            "album_id": "d8873953-de0e-42f5-b953-e8ae4bcfb106",
+            "asset_id": "0e105533-a848-4dcc-8d84-cf063a0a3038",
+            "tracks_promoted": 8,
+            "object_key": "aby/aud/17/monteverdi/madrigaux/01-ALCUN NON MI CONSIGLI.mp3",
+            "cover_url": "https://i.discogs.com/CkCowuc31U-Ar-y_Wqq4T8VMT74LsbK3RMqyRt2ZizI/rs:fit/g:sm/q:90/h:550/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTI0NjQy/NTYwLTE2NjQyNDQ5/MzYtODk3Ni5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/24642560-Claudio-Monteverdi-Choeur-Denfants-Bodra-Smyana-Orchestre-de-Chambre-de-Sofia-Лиляна-Боче",
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/17/Claudio Monteverdi/Madrigaux/Lamento d'Arianna/1. LASCIATEMI MORIRE.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "5a956ba8-39d8-4db6-b57e-2f40e53369de",
+            "album_id": "a2504156-7a11-4022-98f0-f26988a2bf06",
+            "asset_id": "79e4a019-86e6-4f22-99f7-16283df9f0c6",
+            "tracks_promoted": 4,
+            "object_key": "aby/aud/17/monteverdi/madrigaux/01-LASCIATEMI MORIRE.mp3",
+            "cover_url": "https://i.discogs.com/KdgYqmuLOjuoIVcVw5qgWnqUue1Z1yzYg4US7mncZ7M/rs:fit/g:sm/q:90/h:580/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTEzNTcy/NDE3LTE1ODQxNzYy/NDEtNTI0Ni5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/13572417-Claudio-Monteverdi-Elisabeth-Höngen-Lamento-DArianna",
+            "credits_count": 4
+          }
+        },
+        {
+          "source": "ref/17/Claudio Monteverdi/Madrigaux/Lamento della Ninfa/1. NON HAVEA.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "cdad18db-575c-4865-997a-d6fe2ae6ee2e",
+            "album_id": "bc0bc4cf-b80a-458c-bcd8-1a5f9e15f389",
+            "asset_id": "233145dc-0615-4ae3-b78e-98fba461cd8c",
+            "tracks_promoted": 3,
+            "object_key": "aby/aud/17/monteverdi/madrigaux/01-NON HAVEA.mp3",
+            "cover_url": "https://i.discogs.com/rlSUISaaF5A97bWuUWDQHNC70BuKC00l-ZfEbZE6AUQ/rs:fit/g:sm/q:90/h:523/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTEzMDQ0/NTkyLTE1NDcwNTQ4/NjAtNTE5Ny5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/13044592-Monteverdi-Concerto-Italiano-Rinaldo-Alessandrini-Lamento-Della-Ninfa",
+            "credits_count": 10
+          }
+        },
+        {
+          "source": "ref/17/Claudio Monteverdi/Monteverdi & Marazzoli_ Combattimenti!/01 Hor che'l Ciel e la Terra_ Hor che'l Ciel e la Terra.m4a",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "2c6a1af9-304a-4446-bc3e-3ec15f2fbeae",
+            "album_id": "d9d1c4ea-6588-4769-9f1f-9849b1567cef",
+            "asset_id": "fd9f8131-df42-4816-9ea6-884dafec9155",
+            "tracks_promoted": 7,
+            "object_key": "aby/aud/17/monteverdi/monteverdi-marazzoli-combattimenti/01-Hor che'l Ciel e la Terra_ Hor che'l Ciel e la Terra.m4a",
+            "cover_url": "https://i.discogs.com/ibThc19zw80H03Ge4fpv9VNmNxnbz0nAgJ1F5kX7zEo/rs:fit/g:sm/q:90/h:538/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTMwMzU1/NTMtMTUwMzMzMDM0/NC04MTU2LmpwZWc.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/3035553-Monteverdi-Marazzoli-Le-Poème-Harmonique-Vincent-Dumestre-Combattimenti",
+            "credits_count": 26
+          }
+        },
+        {
+          "source": "ref/17/Claudio Monteverdi/Monteverdi_ Madrigali Guerrieri Et Amoro/1-01 Altri canti d'Amor_ Sinfonia -.m4a",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "3887cc7a-a4ef-4a42-8a62-14924826a5b4",
+            "album_id": "d27cc619-4de1-4a88-b9ad-5dcfca9508a7",
+            "asset_id": "da3c5528-a3e4-4ce7-906d-a0220fdfae12",
+            "tracks_promoted": 17,
+            "object_key": "aby/aud/17/monteverdi/monteverdi-madrigali-guerrieri-et-amorosi/01-01 Altri canti d'Amor_ Sinfonia -.m4a",
+            "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music/9d/10/5c/mzi.oblsgyls.tif/600x600bb.jpg",
+            "cover_authority": "itunes",
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/17/Claudio Monteverdi/Selva morale e spirituale (1640)/PisteAudio 01.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "b9643e94-3229-4f7f-bf49-a0bc2bb329e7",
+            "album_id": "579a7b06-7d6e-49b5-9f87-11f0da4321b2",
+            "asset_id": "e877d657-2859-47b4-b42e-37b074d2cfcb",
+            "tracks_promoted": 9,
+            "object_key": "aby/aud/17/monteverdi/selva-morale-e-spirituale-1640/PisteAudio 01.mp3",
+            "cover_url": "https://i.discogs.com/P7vdXuLLEu6RX61yYpZ2Iz2Me2Qopr8d337ECY8WN8c/rs:fit/g:sm/q:90/h:600/w:597/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTEwNzIy/Mzg3LTE1MDMwODc1/NzQtOTQ4MC5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/10722387-Monteverdi-Emma-Kirkby-John-Elwes-Kammerchor-Stuttgart-Barockensemble-Stuttgart-Frieder-Bernius-Selv",
+            "credits_count": 8
+          }
+        },
+        {
+          "source": "ref/17/El barroco espanol (Hespèrion XX)/'Tonos humanos' et musique instrumentale, vers 1640-1700/PisteAudio 01.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "b734560e-707e-4034-93df-36fab8610ea0",
+            "album_id": "cd3ee59f-3f16-486f-8f74-a12b2f9903bb",
+            "asset_id": "d0f527e0-625f-43c2-87a3-c56ae828f1fe",
+            "tracks_promoted": 14,
+            "object_key": "aby/aud/17/xx/tonos-humanos-et-musique-instrumentale-vers-1640-1700/PisteAudio 01.mp3",
+            "cover_url": null,
+            "cover_authority": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/17/Elizabethan & Jacobean Lute songs/01. Thomas Campion.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "4a19c764-bb36-48f6-a594-c804d8b333c1",
+            "album_id": "8362d1c9-f77c-41a8-8849-590403c2d886",
+            "asset_id": "18a5b400-ca4c-4fb2-a604-bee27754043a",
+            "tracks_promoted": 21,
+            "object_key": "aby/aud/17/elizabethan/pas-de-titre/01-Thomas Campion.mp3",
+            "cover_url": "https://i.discogs.com/Ou5i7bSbefw_DAZ7stWissadFst59nXc47EGe_2HITg/rs:fit/g:sm/q:90/h:600/w:593/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTI5NjEx/MTA1LTE3MDYzMjc3/NzEtMzk5NS5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/29611105-Michael-Chance-Christopher-Wilson-2-The-Sypres-Curten-Of-The-Night-Elizabethan-Jacobean-Lute-Songs",
+            "credits_count": 14
+          }
+        },
+        {
+          "source": "ref/17/François Couperin/Trois Leçons de Ténèbres du Mercredy/1. Antienne.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "0dc577e0-13ed-4e6d-9117-4973a89e1727",
+            "album_id": "f893d512-6b66-4d83-bb02-5a9bce8c390a",
+            "asset_id": "7621327d-39d5-4965-85be-91e08753d06b",
+            "tracks_promoted": 8,
+            "object_key": "aby/aud/17/couperin/trois-lecons-de-tenebres-du-mercredy/01-Antienne.mp3",
+            "cover_url": "https://i.discogs.com/ZfJzlqEHgCnWS-NlE0sgf7_oqaSaXAGBhjwx0yXbKKU/rs:fit/g:sm/q:90/h:600/w:599/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTEwNzE5/Njc0LTE1MDMwNDM4/MTYtODY2MC5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/10719674-François-Couperin-Colette-Comoy-Danielle-Herlido-Antoine-Ladrette-Jean-Francois-Frémont-Domenico-S",
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/17/Giovanni Pierluigi da Palestrina/Hodie beata Virgo Maria.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "f0505e64-b2e9-4085-b912-ff15fa752017",
+            "album_id": "15c87c2c-39c8-400d-a38a-2c7e47aee620",
+            "asset_id": "ec4d8fa6-1908-4768-8c45-7a5484cf6704",
+            "tracks_promoted": 5,
+            "object_key": "aby/aud/17/palestrina/allegri-miserere-palestrina-stabat-mater-litaniae-de-beata-virgine-maria/Hodie beata Virgo Maria.mp3",
+            "cover_url": "https://i.discogs.com/VkTnna6TkKhMAHXt4WlA3xPmRz0um1tt6kbXpMWe0Zk/rs:fit/g:sm/q:90/h:600/w:594/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTE1MjQ4/MzE0LTE1ODg2NTI4/OTEtMTY0MC5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/15248314-Giovanni-Pierluigi-da-Palestrina-Gloriæ-Dei-Cantores-Elizabeth-C-Patterson-Giovanni-Pierluigi-Da-Pa",
+            "credits_count": 5
+          }
+        },
+        {
+          "source": "ref/17/Giovanni Pierluigi da Palestrina/Missa Brevis/1. Kyrie.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "c750c8dd-c6e0-4397-a3a7-eefe7b8b5c00",
+            "album_id": "97435981-f923-49e8-8a67-50cef88bfa11",
+            "asset_id": "2b7d8aaf-538d-4f76-9d78-7b073e62ebaf",
+            "tracks_promoted": 5,
+            "object_key": "aby/aud/17/palestrina/palestrina-masses-missa-brevis/01-Kyrie.mp3",
+            "cover_url": "https://i.discogs.com/p75I09h9Su_hzMdsSCwg12lN9MTNe6SClZFIZcaXvts/rs:fit/g:sm/q:90/h:539/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTEzMzMx/NDAwLTE1NTIyMjU1/MjEtNzY4My5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/13331400-Candomino-Tauno-Satomaa-Giovanni-Pierluigi-da-Palestrina-Missa-Brevis-In-Dir-Ist-Freude-Piae-Cantion",
+            "credits_count": 6
+          }
+        },
+        {
+          "source": "ref/17/Giovanni Pierluigi da Palestrina/Missa Papae Marcelli/1.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "034a8444-3c68-488f-b239-017200fea1da",
+            "album_id": "9fcf3792-2320-40bc-b6c9-28a60aac63f6",
+            "asset_id": "4f84c22c-1a53-4f2c-8cf7-8c6ad28f8e63",
+            "tracks_promoted": 7,
+            "object_key": "aby/aud/17/palestrina/missa-papae-marcelli/1.mp3",
+            "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music/y2004/m07/d29/h19/s05.ycvuicea.jpg/600x600bb.jpg",
+            "cover_authority": "itunes",
+            "discogs_url": "https://www.discogs.com/release/7136892-Giovanni-Pierluigi-da-Palestrina-Missa-Papae-Marcelli",
+            "credits_count": 5
+          }
+        },
+        {
+          "source": "ref/17/Gregorio Allegri/Miserere.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "c1bce303-f0cd-42a6-b50a-7d21e5a1d28d",
+            "album_id": "75c72200-4995-40f0-849a-b9d8256de7cb",
+            "asset_id": "d3e04226-aa9b-4caf-9237-bd57dc0d3086",
+            "tracks_promoted": 1,
+            "object_key": "aby/aud/17/allegri/pas-de-titre/Miserere.mp3",
+            "cover_url": "https://i.discogs.com/1SvrZHo9rP7x6cNpiBO6vxR7s8RUNcH0pstQBdUqR9A/rs:fit/g:sm/q:90/h:593/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTQ4MTQw/NDMtMTc4Njk1NDk1/My03ODI5LmpwZWc.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/4814043-Gregorio-Allegri-A-Sei-Voci-Miserere-Messe-Motets",
+            "credits_count": 11
+          }
+        },
+        {
+          "source": "ref/17/Heinrich Ignaz Biber/Biber (Battalia), Locke (The Tempest), Zelenka (Fanfare) - Il Giardino Armonico (1999 Teldec) [APE]/CDImage.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "43a93842-0970-4aab-b903-614547668b2b",
+            "album_id": null,
+            "asset_id": "8eed0185-420b-410d-8337-adf6026166be",
+            "tracks_promoted": 1,
+            "object_key": "aby/aud/17/biber/biber-battalia-locke-the-tempest-zelenka-fanfare-il-giardino-armonico-1999-teldec-ape/CDImage.mp3",
+            "cover_url": "https://aby.zztt.org/aby/aud/17/biber/biber-battalia-locke-the-tempest-zelenka-fanfare-il-giardino-armonico-1999-teldec-ape/cover.jpg",
+            "cover_authority": "manual-upload",
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/17/Heinrich Ignaz Biber/Biber - Mensa Sonora. Musica Antiqua Koln. Goebel. By Subyu/Biber - Mensa Sonora 1.1. Musica Antiqua Koln. Goebel..mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "693198e9-1451-46d9-8e1b-f36d4f084865",
+            "album_id": "981573e8-e79b-44ba-9edb-e297d2e5f62a",
+            "asset_id": "e0744d02-f4b0-48d7-99cb-4d0acae1e62f",
+            "tracks_promoted": 47,
+            "object_key": "aby/aud/17/biber/biber-mensa-sonora-musica-antiqua-koln-goebel-by-subyu/Biber - Mensa Sonora 1.1. Musica Antiqua Koln. Goebel..mp3",
+            "cover_url": "https://aby.zztt.org/aby/aud/17/biber/biber-mensa-sonora-musica-antiqua-koln-goebel-by-subyu/cover.jpg",
+            "cover_authority": "manual-upload",
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/17/Heinrich Ignaz Biber/Biber - Scherzi Musicali. Musica Antiqua Koln. Goebel. By Subyu/Biber - Battalia a 10.1. Musica Antiqua Koln. Goebel..mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "64b09b28-01ba-4500-bfdb-c3dbd1aefc4b",
+            "album_id": "69ebffe5-c64e-4ba3-95e1-d18e2795797d",
+            "asset_id": "950577de-2c79-4f82-861b-775a5817ddcd",
+            "tracks_promoted": 29,
+            "object_key": "aby/aud/17/biber/biber-scherzi-musicali-musica-antiqua-koln-goebel-by-subyu/Biber - Battalia a 10.1. Musica Antiqua Koln. Goebel..mp3",
+            "cover_url": "https://aby.zztt.org/aby/aud/17/biber/biber-scherzi-musicali-musica-antiqua-koln-goebel-by-subyu/cover.jpg",
+            "cover_authority": "manual-upload",
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/17/Heinrich Ignaz Biber/Biber - Twelve Sonatas/CDImage.ape.cue",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "c35ad42e-6885-4030-9c20-d148b357413a",
+            "album_id": "96e61e89-d539-4ceb-9cfe-9039d0269e61",
+            "asset_id": "4c4e4c41-fe34-4eb5-90b0-155886423508",
+            "tracks_promoted": 12,
+            "object_key": "aby/aud/17/biber/sonatas-for-trumpets-strings-timpani-continuo-parley-of-instruments/01-sonata-no-01-in-c-major.flac",
+            "cover_url": "https://i.discogs.com/ctiz2PUFWB7IazZ6BiFQrGX4KVf9LOUi5S_lpB7mFAw/rs:fit/g:sm/q:90/h:600/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTExODYz/MjExLTE2MjYxNzcy/MzItNzA2OC5wbmc.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/11863211-Heinrich-BiberParley-Of-Instruments-Twelve-Sonatas-For-Trumpets-Strings-Timpani-And-Continuo",
+            "credits_count": 22
+          }
+        },
+        {
+          "source": "ref/17/Heinrich Ignaz Biber/Biber_Missa_Alleluija_Schmelzer/Track No01.ape",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "80dd8d07-3dfb-4bee-8ee9-7977981e390b",
+            "album_id": "6537adc7-5358-4283-8bfc-9418a21178ad",
+            "asset_id": "36f6cdac-077c-43cc-a607-55f54e7e3296",
+            "tracks_promoted": 26,
+            "object_key": "aby/aud/17/biber/biber-missa-alleluija-schmelzer/Track No01.ape",
+            "cover_url": "https://aby.zztt.org/aby/aud/17/biber/biber-missa-alleluija-schmelzer/cover.jpg",
+            "cover_authority": "manual-upload",
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/17/Heinrich Ignaz Biber/H.I.F..von.Biber-Harmonia.Artificiosa.Ariosa(Rare.Fruits.Council)(.ape)(+covers)(by.Haendel.for.Eliteclasica.com)/01-Sonata - Partia I.ape",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "cff5ed01-e45c-457f-bd56-ad6ecbfcca46",
+            "album_id": "3bc0caa4-d9b2-4526-89e0-9f66e112013c",
+            "asset_id": "64284fac-a850-411f-a158-4237c75d9300",
+            "tracks_promoted": 39,
+            "object_key": "aby/aud/17/biber/harmonia-artificioso-ariosa-rare-fruits-counci/01-Sonata - Partia I.ape",
+            "cover_url": "https://aby.zztt.org/aby/aud/17/biber/harmonia-artificioso-ariosa-rare-fruits-counci/cover.jpg",
+            "cover_authority": "manual-upload",
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/17/Heinrich Ignaz Biber/Heinrich Ignaz Franz von Biber (1644-1704) - Rosenkranz-Sonaten [ Musica Antiqua Koln - Reinhard Goebel] Archiv ape/CD1.ape.cue",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "882365b3-c5fb-4e22-b4dc-792083ed114d",
+            "album_id": "4d57597a-3d62-44c8-b918-bc77a1d132f7",
+            "asset_id": "7273496e-1060-49fe-aa8b-c32335965038",
+            "tracks_promoted": 8,
+            "object_key": "aby/aud/17/biber/die-rosenkranz-sonaten-goebel/01-i-the-annunciation.flac",
+            "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/fe/8e/27/fe8e27a3-45e3-6a69-8141-14680ac34bdb/00028943165624.rgb.jpg/600x600bb.jpg",
+            "cover_authority": "itunes",
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/17/Heinrich Ignaz Biber/Heinrich Ignaz Franz von Biber_Missa Christi Resurgentis/Biber - Missa Christi resurgentis - English Concert, Manze/01 - Fanfare No.4 a due (1676).ape",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "9b75f4e3-315f-4869-80b2-4721934fc4bb",
+            "album_id": "b303794e-cc11-44dc-8f12-cc647b9c7157",
+            "asset_id": "fd18db91-463b-44a9-bc6e-4e411fb5a64f",
+            "tracks_promoted": 15,
+            "object_key": "aby/aud/17/biber/missa-christi-resurgentis/01-Fanfare No.4 a due (1676).ape",
+            "cover_url": "https://i.discogs.com/aVuTxhcB_WO5Ko72mMOaDr4s6h5wAPoc3gZQN4H3iOI/rs:fit/g:sm/q:90/h:538/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTcxMDI0/MjMtMTQzMzc4Mjg4/Ni0zODc3LmpwZWc.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/7102423-BiberEnglish-Concert-Andrew-Manze-Missa-Christi-Resurgentis",
+            "credits_count": 35
+          }
+        },
+        {
+          "source": "ref/17/Heinrich Schütz/Madrigaux italiens/PisteAudio 01.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "6e8a7c73-987e-460b-aaa2-7fa4e3e4e890",
+            "album_id": "b62a5681-3c16-4556-be40-52ea23d9e6f9",
+            "asset_id": "771acd7c-5c10-4c7d-b6ed-0220bc2928d5",
+            "tracks_promoted": 18,
+            "object_key": "aby/aud/17/schutz/madrigaux-italiens/PisteAudio 01.mp3",
+            "cover_url": "https://i.discogs.com/D_j4fYrVgjg3DSlo3vJPAvscI6Tk5kp1STstnxfar6g/rs:fit/g:sm/q:90/h:600/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTE1ODc1/MTk3LTE3NzQ1Njg4/NzQtOTkxOS5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/15875197-Heinrich-Schütz-Madrigaux-Italiens",
+            "credits_count": 2
+          }
+        },
+        {
+          "source": "ref/17/Jean-Baptiste Lully/Les Arts Florissant, Christie/Lully - Atys (1)/01 Prologue - Ouverture.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "c3578fb3-9e2c-4424-9cc6-41aa0f00a9bf",
+            "album_id": "c463a0a2-f030-4721-b588-fce3ec10d082",
+            "asset_id": "5fa7370d-fa1f-4e8a-8765-234b8651eaed",
+            "tracks_promoted": 33,
+            "object_key": "aby/aud/17/lully/lully-atys-1/01-Prologue - Ouverture.mp3",
+            "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/b7/a4/32/b7a432da-f3c1-a1f9-4885-a7adc1d7630e/dj.fuxnzzwf.jpg/600x600bb.jpg",
+            "cover_authority": "itunes",
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/17/Jean-Baptiste Lully/Les Arts Florissant, Christie/Lully - Atys (2)/01 Acte III - Scene 1. Ritournell.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "e5587fef-029a-4554-b91a-c74242b7edeb",
+            "album_id": "f53116f1-f04f-4e47-bd36-7c2a86d85cdd",
+            "asset_id": "7c2abe9d-8863-4e7e-95e2-0a9aad12852d",
+            "tracks_promoted": 26,
+            "object_key": "aby/aud/17/lully/atys/01-Acte III - Scene 1. Ritournell.mp3",
+            "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/b7/a4/32/b7a432da-f3c1-a1f9-4885-a7adc1d7630e/dj.fuxnzzwf.jpg/600x600bb.jpg",
+            "cover_authority": "itunes",
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/17/Jean-Baptiste Lully/Les Arts Florissant, Christie/Lully - Atys (3)/01 Acte V - Scene 1. Ritournelle.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "c9f20e5b-e05b-4f34-9bdb-fd33a87a35c5",
+            "album_id": "7ad0c063-c951-4d25-8a93-a9f89cc77f23",
+            "asset_id": "6aaf2910-e8be-452f-ac88-f50933809bea",
+            "tracks_promoted": 16,
+            "object_key": "aby/aud/17/lully/lully-atys-3/01-Acte V - Scene 1. Ritournelle.mp3",
+            "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/b7/a4/32/b7a432da-f3c1-a1f9-4885-a7adc1d7630e/dj.fuxnzzwf.jpg/600x600bb.jpg",
+            "cover_authority": "itunes",
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/17/Johannes Ockeghem/Complete Secular Music/01 Ma bouche rit ce ma pensee pleure.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "2685f887-68f6-42d8-822d-a49c7413e942",
+            "album_id": "9fe9df5d-e9a1-4a1c-9140-20d81b7fab56",
+            "asset_id": "0d93ec79-0d34-4881-a6f0-e08f33e4c89c",
+            "tracks_promoted": 12,
+            "object_key": "aby/aud/17/ockeghem/complete-secular-music/01-Ma bouche rit ce ma pensee pleure.mp3",
+            "cover_url": "https://i.discogs.com/1u9bXWAqm3zU4YVjZgy7EGYDFTr-ereAZWujuV7QPu0/rs:fit/g:sm/q:90/h:530/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTE2Mzcz/MjUzLTE2MDczNTMx/MzgtNzk0MC5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/16373253-Johannes-OckeghemMedieval-Ensemble-of-London-Complete-Secular-Music",
+            "credits_count": 17
+          }
+        },
+        {
+          "source": "ref/17/Johannes Ockeghem/Johannes Ockeghem (1425 - 1495) - Complete Secular Music [The Medieval Ensemble of London]/Complete Secular Music.ape.cue",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "a5c01aa0-4d7f-477b-8422-be5c3d0fa2cf",
+            "album_id": "a4282ba1-286b-4e3f-aa61-a48c7237740b",
+            "asset_id": "62c9b3c2-b50e-4afc-bd38-d3639a020430",
+            "tracks_promoted": 12,
+            "object_key": "aby/aud/17/ockeghem/complete-secular-music-1-2/01-ma-bouche-rit.flac",
+            "cover_url": null,
+            "cover_authority": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/17/John Dowland/Come away, come sweet love/01. Flow my tears.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "afbaeae9-2aa4-4bea-a2db-108a55973db1",
+            "album_id": "87ead54d-27b0-4d3f-aaa2-c60243c77cf1",
+            "asset_id": "a0783f48-c266-4c48-b4e5-e7df6de7159a",
+            "tracks_promoted": 18,
+            "object_key": "aby/aud/17/dowland/come-away-come-sweet-love/01-Flow my tears.mp3",
+            "cover_url": "https://i.discogs.com/DQ35bspfRPnmqysgBGnAEAJPc8Wu81Pdhe69w8s55Fs/rs:fit/g:sm/q:90/h:525/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTg4NDU2/MTEtMTczMTMyODAz/MC0zMTE1LmpwZWc.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/8845611-John-Dowland-Accademia-Strumentale-Italiana-Alberto-Rasi-Come-Away-Come-Sweet-Love",
+            "credits_count": 9
+          }
+        },
+        {
+          "source": "ref/17/John Dowland/Lachrimae or seaven teares (Hespèrion XX)/PisteAudio 01.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "dc624e44-289f-4e68-8934-ff5fd8aba557",
+            "album_id": "47b18f93-8fe1-4042-b3f4-ccd5dc9533db",
+            "asset_id": "7e95debf-b786-42a0-8739-01b64a3889de",
+            "tracks_promoted": 21,
+            "object_key": "aby/aud/17/dowland/lachrimae-or-seaven-teares-hesperion-xx/PisteAudio 01.mp3",
+            "cover_url": "https://i.discogs.com/TxixTqh6fOyCVEk2DcbfbPk-1D4tCMNPugX01fVgG3M/rs:fit/g:sm/q:90/h:538/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTc5MTE3/NjUtMTQ1MTQ5Nzgw/OS0zMTM2LmpwZWc.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/7911765-John-Dowland-Hespèrion-XX-Jordi-Savall-Lachrimae-Or-Seaven-Teares",
+            "credits_count": 4
+          }
+        },
+        {
+          "source": "ref/17/Josquin Desprez/Agnus.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "08b94d12-f7dd-468f-8230-d6b8425189ba",
+            "album_id": "c6fe01b8-fb45-4db8-b478-041ca03826f8",
+            "asset_id": "4301a5cc-821d-4731-a707-516cb37f2381",
+            "tracks_promoted": 3,
+            "object_key": "aby/aud/17/desprez/messe-l-homme-arme-sexti-toni/Agnus.mp3",
+            "cover_url": "https://i.discogs.com/l5aocyq-CYnTruADD_77mB7GEXhHNpxxAknXOFQjjbE/rs:fit/g:sm/q:90/h:600/w:568/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTExODc0/MjQ5LTE1MjM5NTQy/MTUtNTc2MS5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/11874249-Josquin-Desprez-Josquin-Desprez",
+            "credits_count": 4
+          }
+        },
+        {
+          "source": "ref/17/Josquin Desprez/Desprez_Misa Pange Lingua_ LaSolFaMiRe [eac ape cue ] covers/CDImage_ape.cue",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "72391f16-2936-493a-b731-f4c8190b280e",
+            "album_id": "a93184f1-8315-4e9b-aed4-e4eb5e5663b1",
+            "asset_id": "ac7d6e8e-fb3c-40f4-a894-b59700a78fd6",
+            "tracks_promoted": 11,
+            "object_key": "aby/aud/17/artist/unknown-title/01-track01.flac",
+            "cover_url": "https://aby.zztt.org/aby/aud/17/artist/unknown-title/cover.jpg",
+            "cover_authority": "manual-upload",
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/17/Josquin Desprez/Josquin Desprez , L'homme arme Masses - Tallis Scholars/01_Anonymous Chanson-  L'homme Arme.ape",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "31f2f06e-9095-47af-9208-41e263caf4ed",
+            "album_id": "6cfafa9c-507b-446b-9a62-10c5c5a3e666",
+            "asset_id": "2f67f702-f972-42ef-85d0-68e270931b51",
+            "tracks_promoted": 11,
+            "object_key": "aby/aud/17/desprez/josquin-desprez-l-homme-arme-masses-tallis-scholars/01-Anonymous Chanson- L'homme Arme.ape",
+            "cover_url": "https://i.discogs.com/VY8sxXikEblLS3YbuN29JQl0VvDe1ZRUEzwW-85M72s/rs:fit/g:sm/q:90/h:530/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTk2NDA5/MTAtMTQ4NDA2NDc1/NS02NzA3LmpwZWc.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/9640910-Thomas-Tallis-The-Tallis-Scholars-The-Tallis-Scholars-Sing-Thomas-Tallis",
+            "credits_count": 6
+          }
+        },
+        {
+          "source": "ref/17/Josquin Desprez/Josquin Desprez - Motets et Chansons (The Hilliard Ensemble)/01 Ave Maria, gratia plena.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "2d1fc4a6-d5ff-46ac-a1a4-745191f63acc",
+            "album_id": "6fca10d4-489e-44b9-80ae-32484b5e5b3a",
+            "asset_id": "677556dc-5140-42e7-8fdb-0d41f597e29a",
+            "tracks_promoted": 13,
+            "object_key": "aby/aud/17/desprez/motets-et-chansons-the-hilliard-ensemble/01-Ave Maria, gratia plena.mp3",
+            "cover_url": "https://i.discogs.com/EBJPvtGI-PuvBcrz8M394KG0mZM6betxLzpfeJyd4UU/rs:fit/g:sm/q:90/h:593/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTYwOTk3/NTAtMTY5MTU3NDk2/MC01MjIzLmpwZWc.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/6099750-Josquin-DesprezHilliard-Ensemble-Motets-Et-Chansons",
+            "credits_count": 21
+          }
+        },
+        {
+          "source": "ref/17/Josquin Desprez/Josquin Desprez_ Missa de Beata Virgine, Mouton_ Motets/01 Nesciens Mater.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "b38c8eab-4291-431c-9785-86d1d0d1509a",
+            "album_id": "d9c301d9-8686-4416-8a3c-0b71536137de",
+            "asset_id": "47903f14-3bc8-4139-9bbe-71d69c08b9bf",
+            "tracks_promoted": 10,
+            "object_key": "aby/aud/17/desprez/josquin-desprez-missa-de-beata-virgine-jean-mouton-motets/01-Nesciens Mater.mp3",
+            "cover_url": "https://i.discogs.com/JcxIdjvCev4W70oeTEqyqidM-iFozAHlw3K_IWvkEkc/rs:fit/g:sm/q:90/h:588/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTEzODg5/MDctMTU3NTkxMTUy/OS05NTA2LmpwZWc.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/1388907-Josquin-Desprez-Jean-Mouton-Theatre-Of-Voices-Paul-Hillier-Missa-De-Beata-Virgine-Motets",
+            "credits_count": 27
+          }
+        },
+        {
+          "source": "ref/17/Josquin Desprez/Josquin des Prez, Jean Mouton; Theatre of Voices, Paul Hillier/Missa de Beata Virgine _ Motets/01 Jean Mouton - Nesciens Mater.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "0f53f119-0e91-4ab6-a2a3-60ccdb22d707",
+            "album_id": "d8b3ec94-448c-4b7c-b002-9a15793dd689",
+            "asset_id": "63cfd57a-98fd-4d66-bd1b-2f22b93fb944",
+            "tracks_promoted": 10,
+            "object_key": "aby/aud/17/desprez/josquin-desprez-missa-de-beata-virgine-jean-mouton-motets/01-Jean Mouton - Nesciens Mater.mp3",
+            "cover_url": "https://i.discogs.com/JcxIdjvCev4W70oeTEqyqidM-iFozAHlw3K_IWvkEkc/rs:fit/g:sm/q:90/h:588/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTEzODg5/MDctMTU3NTkxMTUy/OS05NTA2LmpwZWc.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/1388907-Josquin-Desprez-Jean-Mouton-Theatre-Of-Voices-Paul-Hillier-Missa-De-Beata-Virgine-Motets",
+            "credits_count": 27
+          }
+        },
+        {
+          "source": "ref/17/Josquin Desprez/Messe Ave Maris Stella/PisteAudio 01.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "44a95740-7d98-4897-9307-e8a732a32bfc",
+            "album_id": "425beecf-5b9a-44ce-a2ee-0e217be22d9e",
+            "asset_id": "234860ee-f083-4ef7-9845-5fbf68d1d807",
+            "tracks_promoted": 6,
+            "object_key": "aby/aud/17/desprez/messe-ave-maris-stella-motets-a-la-vierge/PisteAudio 01.mp3",
+            "cover_url": "https://i.discogs.com/zM6YZVfAdxx75HqgmV4Ml04YRuX2VTYZttoplO_pPTE/rs:fit/g:sm/q:90/h:600/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTEzODg1/ODItMTMzMzM2MzU0/MS5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/1388582-Josquin-Desprez-A-Sei-Voci-Messe-Ave-Maris-Stella-Motets-À-La-Vierge",
+            "credits_count": 21
+          }
+        },
+        {
+          "source": "ref/17/Josquin Desprez/Messe _l'homme armé sexti toni_/PisteAudio 02.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "084f4eaa-cf9e-411c-9925-f796a2b96539",
+            "album_id": "635cc08e-d2ee-4913-b322-273fd5be5928",
+            "asset_id": "870eb2ea-1dce-4527-9a12-c57fb7cd2353",
+            "tracks_promoted": 2,
+            "object_key": "aby/aud/17/desprez/messe-l-homme-arme-sexti-toni/PisteAudio 02.mp3",
+            "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/06/96/24/0696243c-9ae6-c18b-7f79-19f02d8c5333/SqBig519-3000px.jpg/600x600bb.jpg",
+            "cover_authority": "itunes",
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/17/Josquin Desprez/Missa Pange Lingua/01 Missa Pange Lingua_ Kyrie.m4a",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "d6568a07-c31b-495d-9c13-3785c0f62004",
+            "album_id": "019c9a88-77ad-4814-bc65-3abb68bf4fdb",
+            "asset_id": "36050633-b707-4702-acc3-9d9879246c49",
+            "tracks_promoted": 19,
+            "object_key": "aby/aud/17/desprez/missa-pange-lingua/01-Missa Pange Lingua_ Kyrie.m4a",
+            "cover_url": "https://i.discogs.com/wfQVfEUVkmYXC3fnbmpAQ46xBN3wwPT9ap33i4GEFqU/rs:fit/g:sm/q:90/h:600/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTEzMDgz/ODE5LTE1NDc3NTcz/MjktMjM4NS5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/13083819-Josquin-Des-Préz-Kammerchor-Josquin-des-Préz-Ludwig-Böhme-2-Missa-Pange-Lingua",
+            "credits_count": 3
+          }
+        },
+        {
+          "source": "ref/17/Josquin Desprez/Motets à la Vierge/PisteAudio 07.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "60f0e1f6-1040-4e4b-a339-a29f56fab647",
+            "album_id": "04880ceb-8ec4-4cc5-92b4-b9fb85b6ccca",
+            "asset_id": "8ce4ff48-7d00-44ac-bbe6-4a1212b108d9",
+            "tracks_promoted": 11,
+            "object_key": "aby/aud/17/desprez/messe-ave-maris-stella/PisteAudio 07.mp3",
+            "cover_url": "https://i.discogs.com/zM6YZVfAdxx75HqgmV4Ml04YRuX2VTYZttoplO_pPTE/rs:fit/g:sm/q:90/h:600/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTEzODg1/ODItMTMzMzM2MzU0/MS5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/1388582-Josquin-Desprez-A-Sei-Voci-Messe-Ave-Maris-Stella-Motets-À-La-Vierge",
+            "credits_count": 21
+          }
+        },
+        {
+          "source": "ref/17/Kapsberger- Libro Quarto D'Inta Volatura Di Chitarone/01 Sonata for piano & 3 instrumental groups- Toccata Prima.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "2c54d4f5-b61e-49b3-8832-58c6b8b4eb7c",
+            "album_id": "99cf2930-4632-4e70-b05e-8661e468699f",
+            "asset_id": "ba61e995-7c7e-4843-80b2-625bb2391262",
+            "tracks_promoted": 18,
+            "object_key": "aby/aud/17/chitarone/kapsberger-libro-quarto-d-inta-volatura-di-chitarone/01-Sonata for piano & 3 instrumental groups- Toccata Prima.mp3",
+            "cover_url": null,
+            "cover_authority": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/17/Lettera Amorosa/Guillemette Laurens (mezzo soprano) et Luca Pianca (théorbe, archiluth)/01. Se i languidi miei sguardi (Monteverdi).mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "27e60a14-7f22-42bb-8a45-a5a5179de4d9",
+            "album_id": "e9614f6c-c172-4ab6-af87-bf8459163c4d",
+            "asset_id": "d63d626e-dbca-4705-acb8-6c630a1468f0",
+            "tracks_promoted": 14,
+            "object_key": "aby/aud/17/amorosa/guillemette-laurens-mezzo-soprano-et-luca-pianca-theorbe-archiluth/01-Se i languidi miei sguardi (Monteverdi).mp3",
+            "cover_url": null,
+            "cover_authority": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/17/Lucas Ruiz de Ribayaz (The Harp Consort)/John Paul Jones - Amores pasados/pas de titre/PisteAudio 01.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "7fa852dd-7024-486d-8347-20308303dc8c",
+            "album_id": "b1f15329-b953-424c-babc-8c71342718a4",
+            "asset_id": "05221a96-f0ab-454b-ae87-72dfafa3221f",
+            "tracks_promoted": 3,
+            "object_key": "aby/aud/17/consort/pas-de-titre/PisteAudio 01.mp3",
+            "cover_url": "https://i.discogs.com/33M_KkYXrptXkk3Dcw1-fD3YN0sj8vpI4hNO6P6UhTM/rs:fit/g:sm/q:90/h:595/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTIwNzg5/MjYtMTUxOTQ2MzMw/My05MjgxLmpwZWc.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/2078926-Patricia-Kaas-3-Titres-Du-Nouvel-Album-Le-Mot-De-Passe",
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/17/Lucas Ruiz de Ribayaz (The Harp Consort)/Luz y Norte (Madrid, 1677)/PisteAudio 01.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "95266daa-3323-4fd8-a5b7-90402dc14088",
+            "album_id": "d9809d32-3626-4393-8b16-99bbb74ad719",
+            "asset_id": "9f240134-ef6d-4592-a0a5-14140c1e62fb",
+            "tracks_promoted": 25,
+            "object_key": "aby/aud/17/consort/luz-y-norte-madrid-1677/PisteAudio 01.mp3",
+            "cover_url": "https://i.discogs.com/o7LEdnOb2aUsJTAEdsSaAARQuMK5g8JOZl0Hjq5h78k/rs:fit/g:sm/q:90/h:591/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTE0Mjg3/MjE4LTE1NzE0OTYx/NDQtNzczNy5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/14287218-Andrew-Lawrence-KingHarp-Consort-Luz-Y-Norte-Lucar-Ruiz-de-Ribayaz-Madrid-1677",
+            "credits_count": 16
+          }
+        },
+        {
+          "source": "ref/17/Marc-Antoine Charpentier/Leçons de Ténèbres, Office du Mercredi Saint/PisteAudio 01.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "071d31ba-0921-4718-b6d5-1c4af657014c",
+            "album_id": "f86867b2-a570-47ec-8279-bd5430e9581c",
+            "asset_id": "7f6cf364-4c16-4169-a8b0-fdf16b64f7bd",
+            "tracks_promoted": 8,
+            "object_key": "aby/aud/17/charpentier/lecons-de-tenebres-office-du-mercredi-saint/PisteAudio 01.mp3",
+            "cover_url": "https://i.discogs.com/2uvhpUgEqr8lsiwYDxB5l9PLXV0K5gvLlNgitjO1VVo/rs:fit/g:sm/q:90/h:600/w:596/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTE3MDU5/MzMtMTIzODIyODk1/MC5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/1705933-Charpentier-Il-Seminario-Musicale-Gérard-Lesne-Catherine-Greuillet-Caroline-Pelon-Christopher-Purve",
+            "credits_count": 32
+          }
+        },
+        {
+          "source": "ref/17/Marin Marais/Pièces à deux et trois violes/Forqueray, Pièces à trois violes/PisteAudio 12.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "f6d71d83-efe8-4e0f-9571-ee8452444fc6",
+            "album_id": "e39c1967-cbe6-44ca-a4d4-360aaf1a5c64",
+            "asset_id": "dd693385-616b-4d7c-97b1-04489f54e0ab",
+            "tracks_promoted": 2,
+            "object_key": "aby/aud/17/marais/forqueray-pieces-a-trois-violes/PisteAudio 12.mp3",
+            "cover_url": null,
+            "cover_authority": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/17/Marin Marais/Pièces à deux et trois violes/Suite à deux violes en sol majeur/PisteAudio 11.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "2ff7c857-7b07-4b3a-b7eb-634707c1d2c8",
+            "album_id": "e0d4bbcb-2383-41b5-ae9c-e910e7b949ff",
+            "asset_id": "662af93a-3403-4732-85e1-f189e5113c73",
+            "tracks_promoted": 7,
+            "object_key": "aby/aud/17/marais/pieces-a-deux-et-trois-violes/PisteAudio 11.mp3",
+            "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/11/aa/4d/11aa4de9-7b63-f3cb-38b2-e26ec858fc3f/mzi.yekuvtmg.tif/600x600bb.jpg",
+            "cover_authority": "itunes",
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/17/Marin Marais/Pièces à deux et trois violes/Suite à trois violes en ré majeur/PisteAudio 01.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "4536b3af-28c3-482c-b0b2-22ad312b99f2",
+            "album_id": "c578e47a-b8f9-448c-b103-078e1581f154",
+            "asset_id": "8b6fc2ff-b0a1-418e-a449-162fef5dd21a",
+            "tracks_promoted": 9,
+            "object_key": "aby/aud/17/marais/pieces-a-deux-et-trois-violes/PisteAudio 01.mp3",
+            "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/11/aa/4d/11aa4de9-7b63-f3cb-38b2-e26ec858fc3f/mzi.yekuvtmg.tif/600x600bb.jpg",
+            "cover_authority": "itunes",
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/17/Robert de Visée/Suites de guitare/PisteAudio 01.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "ae74ddae-4db4-43cd-b967-294457f2cb42",
+            "album_id": "728d4dbf-2219-44f1-aadf-04bd3963dc58",
+            "asset_id": "e8063a63-fe4e-498b-b8ea-c384d76d880b",
+            "tracks_promoted": 9,
+            "object_key": "aby/aud/17/visee/suites-de-guitare/PisteAudio 01.mp3",
+            "cover_url": "https://i.discogs.com/nMk2UgqhQFkYHd8SWawvG47MVznrRPe-5WZrNh8gO0U/rs:fit/g:sm/q:90/h:446/w:500/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTEzMTMw/OTUyLTE1NDg2MDA3/MDYtNDkzMy5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/13130952-Robert-de-Visée-Rafael-Andia-Suites-de-Guitare",
+            "credits_count": 2
+          }
+        },
+        {
+          "source": "ref/17/The best of the Renaissance 1/1-01 The Best of the Renaissance 1 -.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "57a5052f-726c-499b-ac88-46e12aecb299",
+            "album_id": "2b9b34e6-e5f4-4174-a894-248f0e0c1afc",
+            "asset_id": "52e71e7c-c8ea-4482-8d35-f4bc518b657f",
+            "tracks_promoted": 13,
+            "object_key": "aby/aud/17/1/the-best-of-the-renaissance-1/01-01 The Best of the Renaissance 1 -.mp3",
+            "cover_url": "https://i.discogs.com/S0aL3pG12ukXw5lLZEMNsAjA8_CJPil2rj2aqfVkvOU/rs:fit/g:sm/q:90/h:500/w:500/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTcwMjgw/MDktMTQzNjMyODk2/MS0xNDM3LmpwZWc.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/7028009-The-Tallis-Scholars-Peter-Phillips-2-The-Best-Of-The-Renaissance",
+            "credits_count": 2
+          }
+        },
+        {
+          "source": "ref/17/The best of the Renaissance 2/2-01 The Best of the Renaissance 2 -.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "5c97efe7-81f4-413a-929a-efd1c700a166",
+            "album_id": "d102cdd2-02cb-4ff5-9365-6c9d6cd2d81c",
+            "asset_id": "cdd392fc-27e9-48d0-ba2f-906ef0e3b4ab",
+            "tracks_promoted": 13,
+            "object_key": "aby/aud/17/2/tenebrae-responsories-for-holy-saturday/02-01 The Best of the Renaissance 2 -.mp3",
+            "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music118/v4/bb/90/5e/bb905e53-ca7d-9b16-9f5c-cc41dc049aea/515SqBig3000px.jpg/600x600bb.jpg",
+            "cover_authority": "itunes",
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/17/William Byrd Early Music/01 - Kyrie1.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "574523b1-281c-470f-91dd-4f0fca7845b5",
+            "album_id": "5c9cf974-d1eb-43d0-9fe0-387a301c8ed9",
+            "asset_id": "25ce277c-662d-4862-a1a1-23a1ae0f1571",
+            "tracks_promoted": 11,
+            "object_key": "aby/aud/17/music/early-music-mass-for-four-voices-infelix-ego-mass-for-five-voices/01-Kyrie1.mp3",
+            "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/45/55/fb/4555fbbd-3120-4b41-545c-573e62392695/196006334413.jpg/600x600bb.jpg",
+            "cover_authority": "itunes",
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/17 PDFs (53 scores + 6 composer writings)",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "libros_zotero_seshat_count": 59
+        }
+      ],
       "notes": ""
     },
     "francia": {
