@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { SvelteMap } from 'svelte/reactivity';
   import type { CatalogItem } from '@zztt/aby-domain';
+  import { coverFinish, COVER_FINISH_OPTIONS, type CoverFinish } from '$lib/cover-finish';
 
   export type GalleryTileSize = 'small' | 'medium' | 'large';
   export type GalleryGroupBy = 'none' | 'tags' | 'artist' | 'year' | 'composer' | 'collection' | 'set';
@@ -251,6 +252,7 @@
   });
 
   onMount(() => {
+    coverFinish.hydrate();
     const stored = localStorage.getItem('aby.gallery-settings');
     if (!stored) return;
     try {
@@ -280,7 +282,7 @@
   const displayPopoverId = $derived(embedded ? 'gallery-display-pop-embedded' : 'gallery-display-pop-standalone');
 </script>
 
-<div class="gallery-view" class:embedded role="region" aria-label="Album gallery">
+<div class="gallery-view" class:embedded data-cover-finish={$coverFinish} role="region" aria-label="Album gallery">
   <div class="gallery-content">
     {#if openSetTitle}
       <div class="set-breadcrumb">
@@ -426,6 +428,20 @@
     <label><input type="checkbox" bind:checked={showArtist} onchange={persist} /> Artist</label>
     <label><input type="checkbox" bind:checked={showYear} onchange={persist} /> Year</label>
     <label><input type="checkbox" bind:checked={showTags} onchange={persist} /> Tags</label>
+    <div class="popover-sep" aria-hidden="true"></div>
+    <div class="popover-finish">
+      <span>Cover finish</span>
+      <div class="finish-pills" role="group" aria-label="Cover finish preset">
+        {#each COVER_FINISH_OPTIONS as opt (opt.id)}
+          <button
+            type="button"
+            class:active={$coverFinish === opt.id}
+            onclick={() => coverFinish.set(opt.id as CoverFinish)}
+            title={opt.hint}
+          >{opt.label}</button>
+        {/each}
+      </div>
+    </div>
   </div>
 </div>
 
@@ -591,6 +607,43 @@
     height: 100%;
     object-fit: cover;
     display: block;
+    transition: filter 240ms ease, transform 280ms cubic-bezier(.2, .8, .2, 1);
+  }
+
+  .gallery-view:not([data-cover-finish="raw"]) .gallery-cover::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, transparent 48%);
+    mix-blend-mode: soft-light;
+  }
+
+  .gallery-view[data-cover-finish="editorial"] .gallery-cover img {
+    filter: contrast(1.06) saturate(1.08) brightness(1.02);
+  }
+
+  .gallery-view[data-cover-finish="vivid"] .gallery-cover img {
+    filter: contrast(1.13) saturate(1.22) brightness(1.04);
+  }
+
+  .gallery-view[data-cover-finish="archive"] .gallery-cover img {
+    filter: contrast(1.05) saturate(0.94) sepia(0.08) brightness(1.01);
+  }
+
+  .gallery-view[data-cover-finish="raw"] .gallery-cover img {
+    filter: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .gallery-view:not([data-cover-finish="raw"]) .gallery-album:hover .gallery-cover img {
+      transform: scale(1.03);
+    }
+  }
+
+  .gallery-view:not([data-cover-finish="raw"]) .gallery-album:hover .gallery-cover::after {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 0 0 1px rgba(198, 255, 82, 0.24);
   }
 
   .gallery-meta {
@@ -727,6 +780,53 @@
 
   .display-popover input {
     accent-color: var(--signal);
+  }
+
+  .popover-sep {
+    height: 1px;
+    background: rgba(255, 255, 255, 0.1);
+    margin: 2px 0;
+  }
+
+  .popover-finish {
+    display: grid;
+    gap: 6px;
+  }
+
+  .popover-finish > span {
+    color: var(--muted);
+    font: 9px ui-monospace, monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .finish-pills {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 4px;
+  }
+
+  .finish-pills button {
+    padding: 5px 7px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--muted);
+    font: 10px ui-monospace, monospace;
+    cursor: pointer;
+    text-align: center;
+  }
+
+  .finish-pills button:hover {
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.26);
+  }
+
+  .finish-pills button.active {
+    background: var(--signal);
+    border-color: var(--signal);
+    color: #10110f;
+    font-weight: 600;
   }
 
   @media (max-width: 640px) {

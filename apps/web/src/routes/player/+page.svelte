@@ -21,6 +21,7 @@
   import TrackEditor from '$lib/components/TrackEditor.svelte';
   import AlbumEditor from '$lib/components/AlbumEditor.svelte';
   import GalleryView, { type GalleryGroupBy, type GallerySortBy } from '$lib/components/GalleryView.svelte';
+  import { coverFinish, COVER_FINISH_OPTIONS } from '$lib/cover-finish';
 
   const views = ['Cover', 'Waveform', 'Analysis'] as const;
   type CatalogView = 'list' | 'gallery';
@@ -467,7 +468,9 @@
     localStorage.setItem('aby.catalog-sort-desc', String(catalogSortDesc));
   }
 
-  onMount(() => currentPlayback.subscribe((playback) => {
+  onMount(() => {
+    coverFinish.hydrate();
+    return currentPlayback.subscribe((playback) => {
     if (!playback) return;
     const next = items.find((item) => item.asset.id === playback.assetId);
     if (next && next.asset.id !== selected?.asset.id) {
@@ -477,7 +480,8 @@
       lyricsDocument = null;
       if (next.hasLyrics) void loadLyricsDocument(true);
     }
-  }));
+  });
+  });
 
   function selectView(direction: number) {
     viewIndex = (viewIndex + direction + views.length) % views.length;
@@ -751,8 +755,19 @@
   <meta name="description" content="A touch-first catalog and temporal media instrument." />
 </svelte:head>
 
-<main class:transport-active={Boolean($currentPlayback)} class:signal-active={viewIndex === 1 || viewIndex === 2} class:lyrics-active={viewIndex === 0 && lyricsOpen && Boolean(lyricsDocument)} class="instrument-shell">
+<main
+  class:transport-active={Boolean($currentPlayback)}
+  class:signal-active={viewIndex === 1 || viewIndex === 2}
+  class:lyrics-active={viewIndex === 0 && lyricsOpen && Boolean(lyricsDocument)}
+  data-cover-finish={$coverFinish}
+  class="instrument-shell"
+>
   <section class="instrument-stage" ontouchstart={startViewGesture} ontouchend={endViewGesture} aria-label={`${views[viewIndex]} visualization`}>
+    {#if viewIndex === 0 && selected?.coverUrl && $coverFinish !== 'raw'}
+      <div class="stage-ambient-glow" aria-hidden="true">
+        <img src={selected.coverUrl} alt="" draggable="false" />
+      </div>
+    {/if}
     {#if message}<div class="instrument-status">{message}</div>{/if}
 
     {#if selected}
@@ -862,6 +877,19 @@
                   <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
                 </svg>
                 <small>{permalinkByAssetId.get(selected.asset.id) ?? 'link'}</small>
+              </button>
+              <button
+                type="button"
+                class="stage-tracklist-btn stage-finish-btn"
+                class:active={$coverFinish !== 'raw'}
+                onclick={() => coverFinish.cycle()}
+                title={`Cover finish: ${COVER_FINISH_OPTIONS.find((o) => o.id === $coverFinish)?.hint ?? $coverFinish} (click to cycle)`}
+                aria-label={`Cover finish: ${$coverFinish}. Click to change preset`}
+              >
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                </svg>
+                <small>{COVER_FINISH_OPTIONS.find((o) => o.id === $coverFinish)?.label ?? $coverFinish}</small>
               </button>
             </div>
           </div>
