@@ -531,6 +531,14 @@
         } else if (lower === 'l') {
           event.preventDefault();
           window.dispatchEvent(new CustomEvent('aby:gallery-tile-size', { detail: { size: 'large' } }));
+        } else if (lower === 'h') {
+          event.preventDefault();
+          setCatalogView('gallery');
+          drawerOpen = true;
+          drawerExpanded = true;
+          requestAnimationFrame(() => {
+            window.dispatchEvent(new CustomEvent('aby:gallery-tile-size', { detail: { size: 'huge' } }));
+          });
         } else if (lower === 'r') {
           event.preventDefault();
           toggleCatalogSortDir();

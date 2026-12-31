@@ -42,7 +42,7 @@
         ['0 / 1 / 2 / 3 / 4', 'Group by All / Year / Composer / Folder / Tag'],
         ['Shift + 1..7', 'Sort by Recent / Title / Artist / Year / Composer / Collection / Set'],
         ['Shift + R', 'Reverse sort direction (Asc / Desc)'],
-        ['Shift + S / M / L', 'Gallery tile size Small / Medium / Large'],
+        ['Shift + S / M / L / H', 'Gallery tile size Small / Medium / Large / Huge (batea)'],
         ['[ / ]', 'Step Gallery tile size down / up']
       ]
     },

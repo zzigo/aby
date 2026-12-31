@@ -4,7 +4,7 @@
   import type { CatalogItem } from '@zztt/aby-domain';
   import { coverFinish, COVER_FINISH_OPTIONS, type CoverFinish } from '$lib/cover-finish';
 
-  export type GalleryTileSize = 'small' | 'medium' | 'large';
+  export type GalleryTileSize = 'small' | 'medium' | 'large' | 'huge';
   export type GalleryGroupBy = 'none' | 'tags' | 'artist' | 'year' | 'composer' | 'collection' | 'set';
   export type GallerySortBy = 'recent' | 'title' | 'artist' | 'year' | 'composer' | 'collection' | 'set';
 
@@ -261,13 +261,13 @@
         showYear = value.showYear !== false;
         showTags = value.showTags === true;
         showArtist = value.showArtist !== false;
-        if (value.tileSize === 'small' || value.tileSize === 'medium' || value.tileSize === 'large') tileSize = value.tileSize;
+        if (value.tileSize === 'small' || value.tileSize === 'medium' || value.tileSize === 'large' || value.tileSize === 'huge') tileSize = value.tileSize;
         if (['none', 'tags', 'artist', 'year', 'composer', 'collection', 'set'].includes(value.groupBy)) groupBy = value.groupBy;
         if (['recent', 'title', 'artist', 'year', 'composer', 'collection', 'set'].includes(value.sortBy)) sortBy = value.sortBy;
         if (typeof value.sortDescending === 'boolean') sortDescending = value.sortDescending;
       } catch { /* keep gallery defaults */ }
     }
-    const sizes: GalleryTileSize[] = ['small', 'medium', 'large'];
+    const sizes: GalleryTileSize[] = ['small', 'medium', 'large', 'huge'];
     const onTileSize = (event: Event) => {
       const detail = (event as CustomEvent<{ size?: GalleryTileSize; step?: -1 | 1 }>).detail;
       if (!detail) return;
@@ -298,10 +298,19 @@
     persist();
   }
 
+  function handleCrateWheel(event: WheelEvent) {
+    if (tileSize !== 'huge') return;
+    const el = event.currentTarget as HTMLElement;
+    if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+      el.scrollLeft += event.deltaY;
+      event.preventDefault();
+    }
+  }
+
   const displayPopoverId = $derived(embedded ? 'gallery-display-pop-embedded' : 'gallery-display-pop-standalone');
 </script>
 
-<div class="gallery-view" class:embedded data-cover-finish={$coverFinish} role="region" aria-label="Album gallery">
+<div class="gallery-view" class:embedded class:is-huge={tileSize === 'huge'} data-cover-finish={$coverFinish} role="region" aria-label="Album gallery">
   <div class="gallery-content">
     {#if openSetTitle}
       <div class="set-breadcrumb">
@@ -317,7 +326,7 @@
     {#each albumGroups as group (group.label)}
       <section class="gallery-group">
         {#if activeGroupBy !== 'none' && !openSetTitle}<h2>{group.label}<small>{group.cards.length}</small></h2>{/if}
-        <div class="gallery-grid" class:small={tileSize === 'small'} class:large={tileSize === 'large'}>
+        <div class="gallery-grid" class:small={tileSize === 'small'} class:large={tileSize === 'large'} class:huge={tileSize === 'huge'} onwheel={handleCrateWheel}>
           {#each group.cards as card (card.key)}
             {@const item = card.item}
             <div class="swipe-container" class:is-set={Boolean(card.setTitle)}>
@@ -416,12 +425,12 @@
     {/if}
 
     <div class="dock-sizes" role="group" aria-label="Tile size">
-      {#each (['small', 'medium', 'large'] as const) as size (size)}
+      {#each (['small', 'medium', 'large', 'huge'] as const) as size (size)}
         <button
           type="button"
           class:active={tileSize === size}
           onclick={() => { tileSize = size; persist(); }}
-          title={`Tile size: ${size}`}
+          title={size === 'huge' ? 'Huge · Batea shelf (Shift+H)' : `Tile size: ${size} (Shift+${size.slice(0, 1).toUpperCase()})`}
           aria-label={`Tile size ${size}`}
         >{size.slice(0, 1).toUpperCase()}</button>
       {/each}
@@ -526,6 +535,65 @@
 
   .gallery-grid.large {
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  }
+
+  /* Huge (H) — iTunes batea / full-height horizontal record-crate shelf */
+  .gallery-view.is-huge .gallery-content {
+    display: flex;
+    flex-direction: column;
+    padding: 12px 18px 68px;
+  }
+
+  .gallery-view.is-huge .gallery-group {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: calc(100% - 8px);
+  }
+
+  .gallery-grid.huge {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 20px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x proximity;
+    padding: 10px 12px 16px;
+    scrollbar-width: thin;
+  }
+
+  .gallery-grid.huge .swipe-container {
+    flex: 0 0 min(62svh, 540px, 80vw);
+    width: min(62svh, 540px, 80vw);
+    scroll-snap-align: center;
+    background: transparent;
+  }
+
+  .gallery-grid.huge .gallery-album {
+    background: transparent;
+  }
+
+  .gallery-grid.huge .gallery-cover {
+    border-radius: 3px;
+    box-shadow: 0 22px 54px rgba(0, 0, 0, 0.65), 0 4px 14px rgba(0, 0, 0, 0.45);
+  }
+
+  .gallery-grid.huge .gallery-meta {
+    min-height: 62px;
+    padding: 12px 4px 4px;
+    text-align: center;
+    gap: 4px;
+  }
+
+  .gallery-grid.huge .gallery-meta strong {
+    font-size: 14px;
+    letter-spacing: -0.01em;
+  }
+
+  .gallery-grid.huge .gallery-meta small {
+    font-size: 10.5px;
   }
 
   .swipe-container {
