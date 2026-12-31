@@ -1,17 +1,60 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { goto } from '$app/navigation';
+  import { resolve } from '$app/paths';
+  import { page } from '$app/state';
   import { ANALYSIS_LAYERS } from '$lib/analysis/layers';
 
   let dialog: HTMLDialogElement;
   let message = $state('');
   const groups = [
-    { title: 'Everywhere', shortcuts: [['F', 'Toggle fullscreen'], ['Shift + / (?)', 'Toggle keyboard help'], ['Esc', 'Close help / exit fullscreen']] },
-    { title: 'Listen', shortcuts: [['Space', 'Play / stop'], ['C', 'Capture the previous 5 seconds'], ['E', 'Edit the selected album']] },
-    { title: 'Analysis', shortcuts: [['Space', 'Play / pause the selected capture'], ['R', 'Start / stop recording']] },
-    { title: 'Analysis layers · Analysis', shortcuts: [...ANALYSIS_LAYERS.map((layer) => [layer.hotkey, layer.title]), ['0', 'Toggle all layers']] },
-    { title: 'Gallery', shortcuts: [['⌘ + /', 'Toggle gallery settings']] },
-    { title: 'View', shortcuts: [['⌘ / Ctrl + Shift + \\', 'Toggle sidebar']] },
-    { title: 'Focused controls', shortcuts: [['Esc', 'Clear a waveform region / cancel a new collection lane'], ['Enter', 'Confirm a new collection lane'], ['Enter / Space', 'Toggle the Storage console']] }
+    {
+      title: 'Navigation (everywhere)',
+      shortcuts: [
+        ['G', 'Listen · Full-window Gallery'],
+        ['L', 'Listen · Catalog List'],
+        ['V', 'View · Cinema Gallery'],
+        ['W', 'Workspace'],
+        ['A', 'Analysis'],
+        ['F', 'Focus Filter / Search'],
+        ['⌘ + P', 'Global Smart Find'],
+        ['Shift + F', 'Toggle fullscreen'],
+        ['?', 'Toggle keyboard help']
+      ]
+    },
+    {
+      title: 'Listen · Playback & Stage',
+      shortcuts: [
+        ['Space', 'Play / pause'],
+        ['← / →', 'Previous / next track'],
+        ['Shift + ← / →', 'Previous / next album'],
+        ['T', 'Toggle Tracklist sidebar'],
+        ['I', 'Flip cover ↔ Info / Booklet'],
+        ['Shift + C', 'Cycle cover finish (Editorial / Vivid / Archive / Raw)'],
+        ['C', 'Capture the previous 5 seconds'],
+        ['E', 'Edit the selected album'],
+        ['Esc', 'Close tracklist / catalog / info']
+      ]
+    },
+    {
+      title: 'Catalog & Gallery · Group / Sort / Size',
+      shortcuts: [
+        ['0 / 1 / 2 / 3 / 4', 'Group by All / Year / Composer / Folder / Tag'],
+        ['Shift + 1..7', 'Sort by Recent / Title / Artist / Year / Composer / Collection / Set'],
+        ['Shift + R', 'Reverse sort direction (Asc / Desc)'],
+        ['Shift + S / M / L', 'Gallery tile size Small / Medium / Large'],
+        ['[ / ]', 'Step Gallery tile size down / up']
+      ]
+    },
+    {
+      title: 'Analysis',
+      shortcuts: [
+        ['Space', 'Play / pause the selected capture'],
+        ['R', 'Start / stop recording'],
+        ...ANALYSIS_LAYERS.map((layer) => [layer.hotkey, layer.title]),
+        ['0', 'Toggle all layers']
+      ]
+    }
   ];
 
   function toggleHelp() {
@@ -29,6 +72,20 @@
     }
   }
 
+  function focusPageFilter() {
+    if (page.url.pathname.startsWith('/player')) {
+      window.dispatchEvent(new CustomEvent('aby:player-action', { detail: { type: 'filter' } }));
+      return;
+    }
+    const input = document.querySelector<HTMLInputElement>(
+      'input[type="search"]:not([disabled]), input[placeholder*="Filter" i]:not([disabled]), input[placeholder*="Search" i]:not([disabled])'
+    );
+    if (input) {
+      input.focus();
+      input.select();
+    }
+  }
+
   onMount(() => {
     const onKeydown = (event: KeyboardEvent) => {
       if (dialog.open) {
@@ -43,14 +100,54 @@
       const target = event.target;
       if (event.defaultPrevented || event.repeat || event.isComposing || event.metaKey || event.ctrlKey || event.altKey
         || (target instanceof HTMLElement && (target.isContentEditable || target.closest('input, textarea, select, [role="textbox"], dialog[open]')))) return;
+
+      const lower = event.key.toLowerCase();
       if (event.key === '?' || (event.shiftKey && event.code === 'Slash')) {
         event.preventDefault();
         event.stopImmediatePropagation();
         toggleHelp();
-      } else if (event.key.toLowerCase() === 'f') {
+        return;
+      }
+      if (event.shiftKey && lower === 'f') {
         event.preventDefault();
         event.stopImmediatePropagation();
         void toggleFullscreen();
+        return;
+      }
+      if (event.shiftKey) return;
+
+      if (lower === 'g') {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (page.url.pathname.startsWith('/player')) {
+          window.dispatchEvent(new CustomEvent('aby:player-action', { detail: { type: 'gallery-full' } }));
+        } else {
+          void goto(`${resolve('/player')}?catalog=gallery&expand=1`);
+        }
+      } else if (lower === 'l') {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (page.url.pathname.startsWith('/player')) {
+          window.dispatchEvent(new CustomEvent('aby:player-action', { detail: { type: 'list' } }));
+        } else {
+          void goto(`${resolve('/player')}?catalog=list`);
+        }
+      } else if (lower === 'v') {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (!page.url.pathname.startsWith('/view')) void goto(resolve('/view'));
+      } else if (lower === 'w') {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (!page.url.pathname.startsWith('/workspace')) void goto(resolve('/workspace'));
+      } else if (lower === 'a') {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (!page.url.pathname.startsWith('/analysis')) void goto(resolve('/analysis'));
+      } else if (lower === 'f') {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        focusPageFilter();
       }
     };
     window.addEventListener('keydown', onKeydown, true);

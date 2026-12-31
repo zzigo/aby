@@ -254,18 +254,37 @@
   onMount(() => {
     coverFinish.hydrate();
     const stored = localStorage.getItem('aby.gallery-settings');
-    if (!stored) return;
-    try {
-      const value = JSON.parse(stored);
-      showTitle = value.showTitle !== false;
-      showYear = value.showYear !== false;
-      showTags = value.showTags === true;
-      showArtist = value.showArtist !== false;
-      if (value.tileSize === 'small' || value.tileSize === 'medium' || value.tileSize === 'large') tileSize = value.tileSize;
-      if (['none', 'tags', 'artist', 'year', 'composer', 'collection', 'set'].includes(value.groupBy)) groupBy = value.groupBy;
-      if (['recent', 'title', 'artist', 'year', 'composer', 'collection', 'set'].includes(value.sortBy)) sortBy = value.sortBy;
-      if (typeof value.sortDescending === 'boolean') sortDescending = value.sortDescending;
-    } catch { /* keep gallery defaults */ }
+    if (stored) {
+      try {
+        const value = JSON.parse(stored);
+        showTitle = value.showTitle !== false;
+        showYear = value.showYear !== false;
+        showTags = value.showTags === true;
+        showArtist = value.showArtist !== false;
+        if (value.tileSize === 'small' || value.tileSize === 'medium' || value.tileSize === 'large') tileSize = value.tileSize;
+        if (['none', 'tags', 'artist', 'year', 'composer', 'collection', 'set'].includes(value.groupBy)) groupBy = value.groupBy;
+        if (['recent', 'title', 'artist', 'year', 'composer', 'collection', 'set'].includes(value.sortBy)) sortBy = value.sortBy;
+        if (typeof value.sortDescending === 'boolean') sortDescending = value.sortDescending;
+      } catch { /* keep gallery defaults */ }
+    }
+    const sizes: GalleryTileSize[] = ['small', 'medium', 'large'];
+    const onTileSize = (event: Event) => {
+      const detail = (event as CustomEvent<{ size?: GalleryTileSize; step?: -1 | 1 }>).detail;
+      if (!detail) return;
+      if (detail.size && sizes.includes(detail.size)) {
+        tileSize = detail.size;
+        persist();
+      } else if (detail.step) {
+        const idx = sizes.indexOf(tileSize);
+        const next = sizes[Math.max(0, Math.min(sizes.length - 1, idx + detail.step))];
+        if (next && next !== tileSize) {
+          tileSize = next;
+          persist();
+        }
+      }
+    };
+    window.addEventListener('aby:gallery-tile-size', onTileSize);
+    return () => window.removeEventListener('aby:gallery-tile-size', onTileSize);
   });
 
   function persist() {

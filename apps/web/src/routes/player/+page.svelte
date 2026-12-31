@@ -398,7 +398,15 @@
         const workFolder = parts.slice(0, Math.min(5, parts.length - 1)).join('/');
         if (workFolder.startsWith('aby/')) recentFolders = [workFolder];
       }
-      drawerOpen = items.length === 0;
+      const urlCatalog = page.url.searchParams.get('catalog');
+      const urlExpand = page.url.searchParams.get('expand');
+      if (urlCatalog === 'gallery' || urlCatalog === 'list') {
+        setCatalogView(urlCatalog);
+        drawerOpen = true;
+        drawerExpanded = urlExpand === '1' || urlCatalog === 'gallery';
+      } else {
+        drawerOpen = items.length === 0;
+      }
       message = '';
       if (selected?.hasLyrics) await loadLyricsDocument(true);
     } catch (error) {
@@ -410,12 +418,71 @@
   });
 
   onMount(() => {
+    const sortByDigit: Record<string, GallerySortBy> = {
+      Digit1: 'recent',
+      Digit2: 'title',
+      Digit3: 'artist',
+      Digit4: 'year',
+      Digit5: 'composer',
+      Digit6: 'collection',
+      Digit7: 'set'
+    };
+    const groupByDigit: Record<string, CatalogMode> = {
+      Digit0: 'album',
+      Digit1: 'work',
+      Digit2: 'creator',
+      Digit3: 'folder',
+      Digit4: 'tag'
+    };
+
+    const focusCatalogSearch = () => {
+      drawerOpen = true;
+      requestAnimationFrame(() => {
+        const input = document.querySelector<HTMLInputElement>('.catalog-search input');
+        input?.focus();
+        input?.select();
+      });
+    };
+
+    const handlePlayerAction = (event: Event) => {
+      const type = (event as CustomEvent<{ type?: string }>).detail?.type;
+      if (type === 'gallery-full') {
+        if (drawerOpen && catalogView === 'gallery' && drawerExpanded) {
+          drawerOpen = false;
+        } else {
+          setCatalogView('gallery');
+          drawerOpen = true;
+          drawerExpanded = true;
+        }
+      } else if (type === 'list') {
+        if (drawerOpen && catalogView === 'list') {
+          drawerOpen = false;
+        } else {
+          setCatalogView('list');
+          drawerOpen = true;
+          drawerExpanded = false;
+        }
+      } else if (type === 'filter') {
+        focusCatalogSearch();
+      }
+    };
+
     const handleShortcut = async (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
       if (target?.closest('input, textarea, select, [contenteditable="true"], dialog[open], [popover]:popover-open')
-        || (target?.closest('button') && event.code !== 'Space')
         || event.defaultPrevented || event.isComposing || event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
+
+      const lower = event.key.toLowerCase();
+
+      if (event.key === 'Escape') {
+        if (tracklistOpen) { tracklistOpen = false; event.preventDefault(); return; }
+        if (drawerOpen) { drawerOpen = false; event.preventDefault(); return; }
+        if (coverFlipped) { coverFlipped = false; event.preventDefault(); return; }
+        return;
+      }
+
       if (event.code === 'Space') {
+        if (target?.closest('button, a')) return;
         event.preventDefault();
         const audio = document.querySelector<HTMLAudioElement>('.persistent-player audio');
         if (audio) {
@@ -423,19 +490,90 @@
         } else if (selected) {
           await playItem(selected);
         }
-      } else if (event.key.toLowerCase() === 'c' && $currentPlayback) {
+        return;
+      }
+
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        if (event.shiftKey) await navigateAlbum(-1);
+        else await navigateTrack(-1);
+        return;
+      }
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        if (event.shiftKey) await navigateAlbum(1);
+        else await navigateTrack(1);
+        return;
+      }
+
+      if (event.shiftKey && sortByDigit[event.code]) {
+        event.preventDefault();
+        catalogSortBy = sortByDigit[event.code]!;
+        handleCatalogSortChange();
+        if (!drawerOpen) drawerOpen = true;
+        return;
+      }
+
+      if (!event.shiftKey && groupByDigit[event.code]) {
+        event.preventDefault();
+        catalogMode = groupByDigit[event.code]!;
+        if (!drawerOpen) drawerOpen = true;
+        return;
+      }
+
+      if (event.shiftKey) {
+        if (lower === 's') {
+          event.preventDefault();
+          window.dispatchEvent(new CustomEvent('aby:gallery-tile-size', { detail: { size: 'small' } }));
+        } else if (lower === 'm') {
+          event.preventDefault();
+          window.dispatchEvent(new CustomEvent('aby:gallery-tile-size', { detail: { size: 'medium' } }));
+        } else if (lower === 'l') {
+          event.preventDefault();
+          window.dispatchEvent(new CustomEvent('aby:gallery-tile-size', { detail: { size: 'large' } }));
+        } else if (lower === 'r') {
+          event.preventDefault();
+          toggleCatalogSortDir();
+        } else if (lower === 'c') {
+          event.preventDefault();
+          coverFinish.cycle();
+        }
+        return;
+      }
+
+      if (event.key === '[') {
+        event.preventDefault();
+        window.dispatchEvent(new CustomEvent('aby:gallery-tile-size', { detail: { step: -1 } }));
+      } else if (event.key === ']') {
+        event.preventDefault();
+        window.dispatchEvent(new CustomEvent('aby:gallery-tile-size', { detail: { step: 1 } }));
+      } else if (lower === 't') {
+        if (selected && selectedAlbumItems.length > 0) {
+          event.preventDefault();
+          tracklistOpen = !tracklistOpen;
+        }
+      } else if (lower === 'i') {
+        if (selected) {
+          event.preventDefault();
+          viewIndex = 0;
+          if (coverFlipped) coverFlipped = false;
+          else showCoverMetadata();
+        }
+      } else if (lower === 'c' && $currentPlayback) {
         event.preventDefault();
         const endMs = $currentPlaybackTimeMs;
         const startMs = Math.max(0, endMs - 5000);
         if (endMs > startMs) await saveAudioCapture(startMs, endMs);
-      } else if (event.key.toLowerCase() === 'e') {
+      } else if (lower === 'e') {
         event.preventDefault();
         const playingItem = items.find((item) => item.asset.id === $currentPlayback?.assetId);
         const targetItem = selected ?? playingItem;
         if (targetItem) editAlbumForItem(targetItem);
       }
     };
+
     window.addEventListener('keydown', handleShortcut);
+    window.addEventListener('aby:player-action', handlePlayerAction);
     const handleSmartFind = (event: Event) => {
       const assetId = (event as CustomEvent<{ assetId?: string }>).detail?.assetId;
       if (!assetId) return;
@@ -448,6 +586,7 @@
     window.addEventListener('aby:smart-find-select', handleSmartFind);
     return () => {
       window.removeEventListener('keydown', handleShortcut);
+      window.removeEventListener('aby:player-action', handlePlayerAction);
       window.removeEventListener('aby:smart-find-select', handleSmartFind);
     };
   });
