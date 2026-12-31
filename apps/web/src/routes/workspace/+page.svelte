@@ -13,13 +13,14 @@
     tags?: string[];
   };
 
-  type FilterKey = 'media' | 'creator' | 'audioLangs' | 'subtitles' | 'analysis' | 'tags';
+  type FilterKey = 'media' | 'creator' | 'quality' | 'audioLangs' | 'subtitles' | 'analysis' | 'tags';
 
   const LABELS: Record<string, string> = {
     media: 'Media',
     title: 'Title',
     creator: 'Creator',
     year: 'Year',
+    quality: 'Quality',
     audioLangs: 'Audio',
     subtitles: 'Subs',
     analysis: 'Analysis',
@@ -36,6 +37,7 @@
     'title',
     'creator',
     'year',
+    'quality',
     'audioLangs',
     'subtitles',
     'analysis',
@@ -47,6 +49,7 @@
   const FILTER_FIELDS: Array<{ key: FilterKey; label: string }> = [
     { key: 'media', label: 'Media' },
     { key: 'creator', label: 'Creator' },
+    { key: 'quality', label: 'Quality' },
     { key: 'audioLangs', label: 'Audio' },
     { key: 'subtitles', label: 'Subs' },
     { key: 'analysis', label: 'Analysis' },
@@ -71,6 +74,7 @@
   let filters = $state<Record<FilterKey, string>>({
     media: '',
     creator: '',
+    quality: '',
     audioLangs: '',
     subtitles: '',
     analysis: '',
@@ -81,6 +85,12 @@
   function rowTokens(row: WorkspaceRow, key: FilterKey): string[] {
     if (key === 'media') return row.media ? [String(row.media)] : [];
     if (key === 'creator') return row.creator ? [String(row.creator)] : [];
+    if (key === 'quality') {
+      const out: string[] = [];
+      if (row.qualityTier) out.push(String(row.qualityTier));
+      if (row.quality) out.push(String(row.quality));
+      return out;
+    }
     if (key === 'audioLangs') {
       const list = Array.isArray(row.audioLangs) ? row.audioLangs : [];
       return list.length ? list : ['none'];
@@ -180,7 +190,7 @@
   );
 
   function clearAllFilters() {
-    filters = { media: '', creator: '', audioLangs: '', subtitles: '', analysis: '', tags: '' };
+    filters = { media: '', creator: '', quality: '', audioLangs: '', subtitles: '', analysis: '', tags: '' };
     openDropdown = null;
   }
 
@@ -461,9 +471,11 @@
                 <input type="checkbox" checked={selectedIds.includes(row.id)} onchange={() => toggleRow(row.id)} aria-label={`Select ${row.title}`} />
               </td>
               {#each visibleColumns as column (column)}
-                <td class:title-col={column === 'title'} class:mono={['year', 'durationMs', 'sizeBytes', 'source'].includes(column)} title={display(row, column)}>
+                <td class:title-col={column === 'title'} class:mono={['year', 'quality', 'durationMs', 'sizeBytes', 'source'].includes(column)} title={display(row, column)}>
                   {#if column === 'media'}
                     <span class={`badge media-${row.media}`}>{row.media}</span>
+                  {:else if column === 'quality' && row.quality}
+                    <span class={`badge qual-${row.qualityTier || 'lossy'}`}>{row.quality}</span>
                   {:else if column === 'audioLangs' && Array.isArray(row.audioLangs) && row.audioLangs.length}
                     <span class="chips">{#each row.audioLangs as l}<span>{l}</span>{/each}</span>
                   {:else if column === 'subtitles' && Array.isArray(row.subtitles) && row.subtitles.length}
@@ -507,9 +519,11 @@
                     <input type="checkbox" checked={selectedIds.includes(row.id)} onchange={() => toggleRow(row.id)} aria-label={`Select ${row.title}`} />
                   </td>
                   {#each visibleColumns as column (column)}
-                    <td class:title-col={column === 'title'} class:mono={['year', 'durationMs', 'sizeBytes', 'source'].includes(column)} title={display(row, column)}>
+                    <td class:title-col={column === 'title'} class:mono={['year', 'quality', 'durationMs', 'sizeBytes', 'source'].includes(column)} title={display(row, column)}>
                       {#if column === 'media'}
                         <span class={`badge media-${row.media}`}>{row.media}</span>
+                      {:else if column === 'quality' && row.quality}
+                        <span class={`badge qual-${row.qualityTier || 'lossy'}`}>{row.quality}</span>
                       {:else if column === 'audioLangs' && Array.isArray(row.audioLangs) && row.audioLangs.length}
                         <span class="chips">{#each row.audioLangs as l}<span>{l}</span>{/each}</span>
                       {:else if column === 'subtitles' && Array.isArray(row.subtitles) && row.subtitles.length}
@@ -885,6 +899,28 @@
   .badge.media-capture {
     background: rgba(198, 255, 82, 0.12);
     color: #c6ff52;
+  }
+
+  .badge.qual-lossless {
+    text-transform: uppercase;
+    background: rgba(198, 255, 82, 0.14);
+    border: 1px solid rgba(198, 255, 82, 0.35);
+    color: #c6ff52;
+    font-size: 10px;
+  }
+
+  .badge.qual-lossy {
+    text-transform: uppercase;
+    background: rgba(255, 255, 255, 0.06);
+    color: #a9ada4;
+    font-size: 10px;
+  }
+
+  .badge.qual-video {
+    text-transform: uppercase;
+    background: rgba(255, 214, 102, 0.1);
+    color: #e6c66d;
+    font-size: 10px;
   }
 
   .chips {

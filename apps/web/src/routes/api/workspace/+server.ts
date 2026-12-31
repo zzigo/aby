@@ -178,6 +178,8 @@ async function listCanonicalMovieRows() {
         year: m.year,
         audioLangs: meta.audioLangs,
         subtitles: m.subtitles,
+        qualityTier: 'video',
+        quality: 'MP4 · H.264',
         analysis: [] as string[],
         state: 'ready',
         source: m.mp4Key,
@@ -197,6 +199,31 @@ async function listCanonicalMovieRows() {
   return probed;
 }
 
+function formatAudioQuality(tech: any, objectKey: string): { qualityTier: 'lossless' | 'lossy'; quality: string } {
+  const codecRaw = String(tech?.audioCodec || tech?.codec || tech?.formatName || '').toLowerCase();
+  const ext = (objectKey.split('.').pop() || '').toLowerCase();
+  const losslessCodecs = ['flac', 'alac', 'ape', 'wavpack', 'wv', 'pcm', 'aiff', 'wav'];
+  const isLossless = losslessCodecs.some((c) => codecRaw.includes(c)) || ['flac', 'wav', 'aif', 'aiff', 'ape', 'wv'].includes(ext);
+  const label = isLossless
+    ? (codecRaw.includes('flac') || ext === 'flac' ? 'FLAC'
+      : codecRaw.includes('alac') ? 'ALAC'
+      : codecRaw.includes('ape') || ext === 'ape' ? 'APE'
+      : ext === 'aif' || ext === 'aiff' ? 'AIFF'
+      : 'WAV')
+    : (codecRaw.includes('mp3') || ext === 'mp3' ? 'MP3'
+      : codecRaw.includes('aac') || ext === 'm4a' || ext === 'aac' ? 'AAC'
+      : codecRaw.includes('opus') || ext === 'opus' ? 'OPUS'
+      : codecRaw.includes('vorbis') || ext === 'ogg' ? 'OGG'
+      : codecRaw.includes('wma') || ext === 'wma' ? 'WMA'
+      : (ext || codecRaw || 'AUDIO').toUpperCase());
+  const kbps = tech?.bitRate ? Math.round(Number(tech.bitRate) / 1000) : 0;
+  const khz = tech?.sampleRate ? +(Number(tech.sampleRate) / 1000).toFixed(1) : 0;
+  const parts = [isLossless ? 'LOSSLESS' : 'LOSSY', label];
+  if (!isLossless && kbps > 0) parts.push(`${kbps}k`);
+  if (khz > 0) parts.push(`${khz}kHz`);
+  return { qualityTier: isLossless ? 'lossless' : 'lossy', quality: parts.join(' · ') };
+}
+
 export const GET: RequestHandler = (event) => api('workspace.list', async () => {
   const ownerId = ownerFor(event);
   const repo = getRepository();
@@ -213,6 +240,7 @@ export const GET: RequestHandler = (event) => api('workspace.list', async () => 
     ...movieRows,
     ...catalog.map((item) => {
       const tools = analyzedByAsset.get(item.asset.id) ?? [];
+      const q = formatAudioQuality(item.asset.technicalMetadata, item.asset.objectKey);
       return {
         id: item.asset.id,
         type: 'track',
@@ -221,6 +249,8 @@ export const GET: RequestHandler = (event) => api('workspace.list', async () => 
         work: item.workTitle,
         creator: item.creator ?? item.albumArtist ?? '',
         year: item.releaseDate?.slice(0, 4) ?? '',
+        qualityTier: q.qualityTier,
+        quality: q.quality,
         audioLangs: [] as string[],
         subtitles: [] as string[],
         analysis: tools,
@@ -290,6 +320,7 @@ export const GET: RequestHandler = (event) => api('workspace.list', async () => 
       'title',
       'creator',
       'year',
+      'quality',
       'audioLangs',
       'subtitles',
       'analysis',
