@@ -559,14 +559,255 @@
       "notes": ""
     },
     "escuela": {
-      "status": "pending",
+      "status": "migrated_verified",
       "files": 223,
       "bytes": 489980733,
       "audio_files": 223,
       "pdf_files": 0,
       "video_files": 0,
       "util_patch_files": 0,
-      "migrated_items": [],
+      "migrated_items": [
+        {
+          "source": "ref/escuela/Cancionero Latinoamericano/1-01 Veinte Ratones.m4a",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "1c1d9ee3-3cfa-461a-a396-4682422eff49",
+            "album_id": "8aea2f64-3a20-4de8-a456-885ffcbfd962",
+            "asset_id": "6d814ec8-9807-4f14-84d5-6707054ab7b8",
+            "tracks_promoted": 18,
+            "object_key": "aby/aud/escuela/artists/cancionero-latinoamericano/01-01 Veinte Ratones.m4a",
+            "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/2f/d9/ff/2fd9fff8-ebe7-8f35-2a05-ff927ccad5d0/7316476474645.jpg/600x600bb.jpg",
+            "cover_authority": "itunes",
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/escuela/Cancionero Latinoamericano/Cancionero Latinoamericano/2-01 Track 01.m4a",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "ea9bc296-f718-4598-aa11-c16844d0e4fe",
+            "album_id": "bc5d9730-666f-462a-8b8d-e6ab82e325a8",
+            "asset_id": "3ef4dc41-666a-46e7-98bb-5bc24e5cee56",
+            "tracks_promoted": 10,
+            "object_key": "aby/aud/escuela/artists/cancionero-latinoamericano/02-01 Track 01.m4a",
+            "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/2f/d9/ff/2fd9fff8-ebe7-8f35-2a05-ff927ccad5d0/7316476474645.jpg/600x600bb.jpg",
+            "cover_authority": "itunes",
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/escuela/Canções de Brincar/01 Ciranda.m4a",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "afa2d54c-ddfc-4b03-bd62-1589f21e2282",
+            "album_id": "6fbab826-9fad-4b8b-b427-36928068669f",
+            "asset_id": "aedd7dd1-14ad-48a1-b024-326f47350f64",
+            "tracks_promoted": 15,
+            "object_key": "aby/aud/escuela/cantada/cancoes-de-brincar/01-Ciranda.m4a",
+            "cover_url": "https://i.discogs.com/ZqDPaH1DQV43gQbRZd4Syo8wYsKC-v_V8EEFSfFVlRc/rs:fit/g:sm/q:90/h:600/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTE1MjYx/NzEzLTE1ODg4NTIw/MzAtOTk4Ny5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/15261713-Palavra-Cantada-Canções-De-Brincar",
+            "credits_count": 6
+          }
+        },
+        {
+          "source": "ref/escuela/Con Arte Y Con Parte/01 Cancion Para Despertar A Un Marin.m4a",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "057cc3ec-17aa-4035-be0b-673e1785d500",
+            "album_id": "081bba61-d46b-4c93-8b9d-d21cacc3a8fb",
+            "asset_id": "aba835a9-709d-4e5e-8773-4ccbaa820871",
+            "tracks_promoted": 27,
+            "object_key": "aby/aud/escuela/artists/con-arte-y-con-parte/01-Cancion Para Despertar A Un Marin.m4a",
+            "cover_url": null,
+            "cover_authority": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/escuela/El Grito Sagrado/01 Himno Nacional Argentino.m4a",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "ce3bfcf5-8b85-4788-a654-65a689f81860",
+            "album_id": "7ee06045-f300-47ca-a0d5-56fdd2f16b9c",
+            "asset_id": "f11cae0e-a3c8-4a32-a733-b44298667fa7",
+            "tracks_promoted": 10,
+            "object_key": "aby/aud/escuela/artists/el-grito-sagrado/01-Himno Nacional Argentino.m4a",
+            "cover_url": "https://i.discogs.com/j9-6ruO4fdttD62hSB9Fg9R8tTxsRG0xIxFv2ihcs8Y/rs:fit/g:sm/q:90/h:574/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTEyODk4/NzYxLTE1NDQxMTAw/MTMtNTU0Ni5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/12898761-Various-El-Grito-Sagrado-Himnos-Y-Canciones-De-La-Escuela",
+            "credits_count": 1
+          }
+        },
+        {
+          "source": "ref/escuela/Las Marchas de Siempre/01 Aurora.m4a",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "7ef10234-aea0-4eab-95e1-d75d37f3bf8a",
+            "album_id": "908536e0-0df4-4127-9f3b-64a81ce739fb",
+            "asset_id": "cf92624f-3a77-4816-b161-77821a70c65f",
+            "tracks_promoted": 10,
+            "object_key": "aby/aud/escuela/artists/las-marchas-de-siempre/01-Aurora.m4a",
+            "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/3c/2f/47/3c2f47ae-56cf-d45b-8a59-71c28f83aac0/196292168068.jpg/600x600bb.jpg",
+            "cover_authority": "itunes",
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/escuela/Mariana Ingold & Osvaldo Fatoruso/Cancionero Latinoamericano/2-12 Sur.m4a",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "44fbf20c-d92d-4fe0-adc4-5a5c669cab9a",
+            "album_id": "b82969ae-f1e0-4b00-afcf-313272cc2ad2",
+            "asset_id": "b2a4242a-7742-453b-9771-4e1a9f36c7df",
+            "tracks_promoted": 1,
+            "object_key": "aby/aud/escuela/ingold/cancionero-latinoamericano/02-12 Sur.m4a",
+            "cover_url": null,
+            "cover_authority": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/escuela/Mariana y los Pandiya/Hoy es mañana/01 Casi lo digo.m4a",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "92461f89-4852-4648-80f8-e898418b9fd7",
+            "album_id": "adcab650-3a4f-4491-843e-ea25a13f83a9",
+            "asset_id": "7c1b99e0-b851-4e8f-b17e-bc0fbd496f6c",
+            "tracks_promoted": 3,
+            "object_key": "aby/aud/escuela/mariana/hoy-es-manana/01-Casi lo digo.m4a",
+            "cover_url": "https://i.discogs.com/2-UvkMl848JaKncSPlgb2USfvMA-9UbaAzcncpNhjNg/rs:fit/g:sm/q:90/h:591/w:375/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTU4Mzk2/MTYtMTcwNTQ5NDE1/OS01NjAyLmpwZWc.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/5839616-Anahí-Hoy-Es-Mañana",
+            "credits_count": 1
+          }
+        },
+        {
+          "source": "ref/escuela/Mariana y los Pandiya/Mariana y los Pandiya/01 Track 01.m4a",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "8e52626d-f3d2-4650-bec9-6094c3161c31",
+            "album_id": "16d7f155-a536-4f7c-9ad2-2f2ca5ff101b",
+            "asset_id": "75ed9f83-16b7-40ac-b1aa-7fa61fe57cb8",
+            "tracks_promoted": 13,
+            "object_key": "aby/aud/escuela/mariana/mariana-y-los-pandiya/01-1.m4a",
+            "cover_url": "https://i.discogs.com/IxJOmOR1K72TL4CGq57_9zelCDG_Usck_f8ORPckxDw/rs:fit/g:sm/q:90/h:594/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTM0MjEz/NDgzLTE3NDk0MTM2/MjQtNjEwMi5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/34213483-Mariana-Cincunegui-Mariana-Y-Los-Pandiya",
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/escuela/Piojos y Piojitos/Aequalis 2004/01 Negrito Jose.m4a",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "169a1eed-1012-428e-9197-a30e5a5edad4",
+            "album_id": "43233635-e9b7-4fa6-ba19-69edc75b62de",
+            "asset_id": "1d41fe64-0c08-4e9c-989a-d9bcaa5149e5",
+            "tracks_promoted": 10,
+            "object_key": "aby/aud/escuela/piojos/aequalis-2004/01-Negrito Jose.m4a",
+            "cover_url": null,
+            "cover_authority": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/escuela/Piojos y Piojitos/Del Jardín De La Esquina/01 Piojos Y Piojitos.m4a",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "a39155a2-283f-4de1-b305-c0019ea41c59",
+            "album_id": "d8af5b24-8d47-4c88-b4c1-5889718f7e99",
+            "asset_id": "30d8b9cf-3288-4edf-a6c5-cbfd22498a42",
+            "tracks_promoted": 15,
+            "object_key": "aby/aud/escuela/piojos/del-jardin-de-la-esquina/01-Piojos Y Piojitos.m4a",
+            "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/98/cc/3d/98cc3d00-e563-7591-970d-2f86c81b8a96/743216501021.jpg/600x600bb.jpg",
+            "cover_authority": "itunes",
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/escuela/Piojos y Piojitos/Piojos Y Piojitos 2/01 Abrete Candado pista.m4a",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "f578fe91-2020-4fab-8084-43868f32f8bf",
+            "album_id": "9d1305d1-b86c-4f40-9e35-9f424a56658f",
+            "asset_id": "760594fa-919b-468b-bbf8-186451721c4f",
+            "tracks_promoted": 19,
+            "object_key": "aby/aud/escuela/piojos/piojos-y-piojitos-2/01-Abrete Candado pista.m4a",
+            "cover_url": "https://st.discogs.com/8adbea2f8785227531e2e6a9f3bc56bbb356fb61/images/spacer.gif",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/24057353-El-Jardín-De-La-Esquina-Aequalis-2-Piojos-Y-Piojitos-2",
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/escuela/Rita Del Prado/Reunión De Magos/01 Reunión De Magos.m4a",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "11bf136a-3696-4c55-a3c9-019c2f258f53",
+            "album_id": "bdbb7c64-aaf0-4a64-9725-4dfa61ed0c54",
+            "asset_id": "402632db-725b-4a0e-add5-d8b947129812",
+            "tracks_promoted": 15,
+            "object_key": "aby/aud/escuela/prado/reunion-de-magos/01-Reunión De Magos.m4a",
+            "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/d9/70/56/d97056e7-14c2-4cc5-bf01-6f8547c577ee/799285203212.jpg/600x600bb.jpg",
+            "cover_authority": "itunes",
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/escuela/Susana Bosch/Saliendo Del Pentagrama/01 El Ratoncito.m4a",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "89112453-a593-43a7-88c3-e320da329689",
+            "album_id": "a618ad2b-31de-4b79-95e5-5cf5f5a9333c",
+            "asset_id": "c146ee51-9aec-43dd-ad07-9831554bef0f",
+            "tracks_promoted": 18,
+            "object_key": "aby/aud/escuela/bosch/saliendo-del-pentagrama/01-El Ratoncito.m4a",
+            "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music127/v4/f5/03/ed/f503ed96-6189-21c5-0f1a-7041512e6c1f/7729366002437.jpg/600x600bb.jpg",
+            "cover_authority": "itunes",
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/escuela/Teresa Usandivras/Jugamos a cantar/01 Introduccion.m4a",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "bc71f1f4-d437-4fc9-b352-1eb992cc73bd",
+            "album_id": "4e2ff86f-0b67-4919-b939-d458e6ebef05",
+            "asset_id": "5df23e39-ba8c-452b-b32d-62151533fc00",
+            "tracks_promoted": 39,
+            "object_key": "aby/aud/escuela/usandivaras/jugamos-a-cantar/01-Introduccion.m4a",
+            "cover_url": "https://i.discogs.com/CFSZ9yscemghspO13k8vmDCQDlsIDl5XpJDT6JZktUY/rs:fit/g:sm/q:90/h:531/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTI5NzI1/NDc0LTE3MDczMTkw/NDYtNDA4NS5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/29725474-Teresa-Usandivaras-Jugamos-A-Cantar",
+            "credits_count": 0
+          }
+        }
+      ],
       "notes": ""
     },
     "16": {
@@ -752,18 +993,227 @@
       "notes": ""
     },
     "antropología": {
-      "status": "pending",
+      "status": "migrated_verified",
       "files": 362,
       "bytes": 1216568630,
       "audio_files": 362,
       "pdf_files": 0,
       "video_files": 0,
       "util_patch_files": 0,
-      "migrated_items": [],
+      "migrated_items": [
+        {
+          "source": "ref/antropología/Dead and gone 1/Trauermärsche/PisteAudio 01.mp3",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "916e2158-d714-4feb-9e5f-c405ad434a54",
+            "album_id": "9e780f24-8c8e-4c19-bda3-5ff46e35df20",
+            "asset_id": "12274799-2e93-4d6e-a608-973f5c3fa45a",
+            "tracks_promoted": 19,
+            "object_key": "aby/aud/antropologia/artists/trauermarsche/PisteAudio 01.mp3",
+            "cover_url": "https://i.discogs.com/nTFbwW-jb2dMV9Ec3vDhk4FENnlfxrEtk1ATgup_HsQ/rs:fit/g:sm/q:90/h:533/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTgxNjQ0/MDItMTQ3MTg4NzE3/NC01NDE1LmpwZWc.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/8164402-Various-Dead-Gone-1-Trauermärsche-Funeral-Marches",
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/antropología/Musica de las tierras Altas de Bolivia A/01 Track 01.m4a",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "4a79eb16-b186-42ca-bb88-262ae395da73",
+            "album_id": "9f060ad9-06d6-4349-a494-bad30f75a3b4",
+            "asset_id": "662073b1-0aa6-4301-bf01-844d5d3394ac",
+            "tracks_promoted": 17,
+            "object_key": "aby/aud/antropologia/artists/musica-de-las-tierras-altas-de-bolivia-altiplano-y-cordillera/01-1.m4a",
+            "cover_url": null,
+            "cover_authority": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/antropología/Musica de las tierras altas de Bolivia V/01 Track 01.m4a",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "7f142b90-63ce-46ea-a3f3-eb5d1e213325",
+            "album_id": "adf9d182-f12d-483d-ac36-7beea4e0fe8c",
+            "asset_id": "10235815-0a24-4b11-b1e4-41ce837f8c19",
+            "tracks_promoted": 19,
+            "object_key": "aby/aud/antropologia/artists/musica-de-las-tierras-altas-de-bolivia-valles-y-yungas/01-1.m4a",
+            "cover_url": null,
+            "cover_authority": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/antropología/Musica de las tierras bajas de Bolivia/01 Track 01 1.m4a",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "f40373f4-e748-42a8-b2a6-8d7ae48fa37d",
+            "album_id": "58824730-f9ee-4662-991b-92813ce1fa8a",
+            "asset_id": "a4b3f5c6-5ef0-4a3a-8bef-24fc20f0a1f2",
+            "tracks_promoted": 23,
+            "object_key": "aby/aud/antropologia/artists/musica-de-las-tierras-bajas-de-bolivia/01-Track 01 1.m4a",
+            "cover_url": null,
+            "cover_authority": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/antropología/Musique du Monde Candombe/01 Cuareim...armando la llamada.m4a",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "2f78a017-70c4-49da-bbc4-8ea72220c730",
+            "album_id": "99ad7014-ff4a-409a-93d8-1c60596e8974",
+            "asset_id": "40ad271f-aaa0-4690-9b80-7209a796cf3f",
+            "tracks_promoted": 14,
+            "object_key": "aby/aud/antropologia/artists/musique-du-monde-candombe/01-Cuareim...armando la llamada.m4a",
+            "cover_url": null,
+            "cover_authority": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/antropología/Tehuelches y Mapuches/01 Pista 01.m4a",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "fd7a0655-7c53-40ea-80ca-29be6058485d",
+            "album_id": "346357de-ca52-477e-b100-93f8b1e92c19",
+            "asset_id": "3a0ca857-e398-4456-ae05-3cce780573cf",
+            "tracks_promoted": 52,
+            "object_key": "aby/aud/antropologia/artists/tehuelches-y-mapuches/01-Pista 01.m4a",
+            "cover_url": null,
+            "cover_authority": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/antropología/The Berlin Phonogramm Archiv/N1 67- 2000/01-PisteAudio 01.mp3",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "47e016b6-a8e9-4150-93ef-f158b4dce96e",
+            "album_id": "ad0b9442-d4f4-4b17-914b-bc605ba88927",
+            "asset_id": "0ec60867-0a3d-4035-a0b9-086f023e92da",
+            "tracks_promoted": 18,
+            "object_key": "aby/aud/antropologia/phonogrammarchiv/67-2000/01-PisteAudio 01.mp3",
+            "cover_url": null,
+            "cover_authority": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/antropología/The Berlin Phonogramm Archiv/N2 73 - 2000/01-PisteAudio 01.mp3",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "7f49f5c1-25ce-4fa0-9b4d-223dda0a71ef",
+            "album_id": "8d894045-152b-473b-bc74-75ab9371a7b2",
+            "asset_id": "4ac9bfce-3338-45be-a7d0-e946f08d8f7f",
+            "tracks_promoted": 12,
+            "object_key": "aby/aud/antropologia/phonogrammarchiv/73-2000/01-PisteAudio 01.mp3",
+            "cover_url": null,
+            "cover_authority": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/antropología/The Berlin Phonogramm Archiv/N3/01-PisteAudio 01.mp3",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "f3394d15-2052-4c05-97dc-eb09f083efcf",
+            "album_id": "607ba948-35fd-428b-b799-78d118c23844",
+            "asset_id": "1f047e22-3999-4805-8122-d07486dc5dee",
+            "tracks_promoted": 28,
+            "object_key": "aby/aud/antropologia/phonogrammarchiv/south-america-europe/01-PisteAudio 01.mp3",
+            "cover_url": null,
+            "cover_authority": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/antropología/The Berlin Phonogramm Archiv/N4/01-PisteAudio 01.mp3",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "0cd0750b-acdd-473e-a57e-2e91c722a637",
+            "album_id": "f54349d5-efa0-4bf2-8452-e4f077b4b588",
+            "asset_id": "e0bf9066-252c-4929-963a-077941fc55e6",
+            "tracks_promoted": 42,
+            "object_key": "aby/aud/antropologia/phonogrammarchiv/pas-de-titre/01-PisteAudio 01.mp3",
+            "cover_url": null,
+            "cover_authority": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/antropología/Voix de femmes/pas de titre/01-PisteAudio 01.mp3",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "e32cd296-01a0-443c-95ad-74b261112ac3",
+            "album_id": "9252780b-0747-4cc8-adc0-76b12cf80785",
+            "asset_id": "b8b2b8b9-ef10-45c6-81a7-1ca7e2376ec2",
+            "tracks_promoted": 11,
+            "object_key": "aby/aud/antropologia/artists/pas-de-titre/01-PisteAudio 01.mp3",
+            "cover_url": "https://i.discogs.com/LZ-5i6oGYo2IU3jkLBF01ZVG39W2h8eDysLPMlwYhmE/rs:fit/g:sm/q:90/h:600/w:599/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTEzNDA1/Njk2LTE2NTQ4MzA3/MTctODIxOC5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/13405696-Troubadour-Ô-Feminin-Voix-De-Femmes",
+            "credits_count": 10
+          }
+        },
+        {
+          "source": "ref/antropología/Voix du Monde/1-01 Rituel des Origines du Monde - Paraguay (Tomaraho).m4a",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "801621bb-2980-4e85-8d18-eb82981c9b59",
+            "album_id": "01e7cf50-c570-47bb-9105-41e7895d62ed",
+            "asset_id": "10c87771-1994-411b-9438-d0a88411053b",
+            "tracks_promoted": 83,
+            "object_key": "aby/aud/antropologia/artists/les-voix-du-monde-une-anthologie-des-expressions-vocales/01-01 Rituel des Origines du Monde - Paraguay (Tomaraho).m4a",
+            "cover_url": "https://i.discogs.com/F3LHoLZl63pkyscnZHoWb7U92yXOUZuEQacu4mxE2Kg/rs:fit/g:sm/q:90/h:536/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTEyMjA2/NTE3LTE1MzA0NzM2/MDAtOTM5NC5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/12206517-Various-Les-Voix-Du-Monde",
+            "credits_count": 1
+          }
+        },
+        {
+          "source": "ref/antropología/chants de résistance/03-PisteAudio 03.mp3",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "3e1e23ff-d65f-4fc1-9523-13f9bef6d387",
+            "album_id": "e7178456-9565-4127-badf-2c5e17578824",
+            "asset_id": "d97bf4c7-56a1-4046-94af-75ae31f325cc",
+            "tracks_promoted": 24,
+            "object_key": "aby/aud/antropologia/artists/chants-de-resistance/03-PisteAudio 03.mp3",
+            "cover_url": "https://i.discogs.com/_GEoSby6RXK0zbBvOyLTOZPgiL-MPreIbtabMd3AElA/rs:fit/g:sm/q:90/h:585/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTk0NzM4/MzEtMTQ4MTIwNzUy/OC0xMTIyLmpwZWc.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/9473831-Hélène-Martin-Chants-De-Résistance",
+            "credits_count": 3
+          }
+        }
+      ],
       "notes": ""
     },
     "14": {
-      "status": "in_progress",
+      "status": "migrated_verified",
       "files": 98,
       "bytes": 1672517961,
       "audio_files": 73,
@@ -801,6 +1251,54 @@
             "cover_authority": "discogs",
             "discogs_url": "https://www.discogs.com/release/18926752-Juanito-El-Cantor-12-Canciones-de-Amor-y-1-Botella-de-Vino",
             "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/14/Ensemble Organum - Codex Chantilly Folder/Ensemble Organum - Codex Chantilly.cue",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "18011d87-d3bc-4a7f-80af-775adc1c25b5",
+            "album_id": "800b70a3-ff27-4e70-8bfe-430ea4ce244c",
+            "asset_id": "ab783147-7aef-4348-b306-79a22f750315",
+            "tracks_promoted": 12,
+            "object_key": "aby/aud/14/organum/codex-chantilly-codex-chantilly/01-cunelier-se-galaas-et-le-puissant-artus-haute-contre-t-nor-baryton.flac",
+            "cover_url": "https://i.discogs.com/yH23MIwUr89LyjI-nBMq4GRnyw7BC2l1JU9GFC75Zuw/rs:fit/g:sm/q:90/h:532/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTE3MzI5/MDItMTI1NDU4Njgy/My5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/1732902-Various-Ensemble-Organum-Marcel-Pérès-Codex-Chantilly-Ballades-Rondeaux",
+            "credits_count": 9
+          }
+        },
+        {
+          "source": "ref/14/Guillaume de Machaut/Guillaume de Machaut- Motets - The Hilliard Ensemble,ECM,2004/CDImage.cue",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "746384cc-4768-44d7-88e8-abbf7358a8a9",
+            "album_id": "1eaba859-72e6-4ce5-8715-24cae913576b",
+            "asset_id": "034d8cdb-d951-4347-bfbf-3d582d30f379",
+            "tracks_promoted": 18,
+            "object_key": "aby/aud/14/ensemble/motets-guillaume-de-machaut/01-de-souspiratnt-cuer.flac",
+            "cover_url": "https://i.discogs.com/pgd0jjeao434knElWKP5OjvIcZe2XQgdYrfBCDkEZ28/rs:fit/g:sm/q:90/h:534/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTI1NTM1/NjEtMTM3Nzk2NjUw/Mi00MzQzLmpwZWc.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/2553561-Guillaume-de-Machaut-The-Hilliard-Ensemble-Motets",
+            "credits_count": 18
+          }
+        },
+        {
+          "source": "ref/14/Guillaume de Machaut/mirror narcissus machaut gothic voices/CDImage.cue",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "a9029e91-8520-4f99-9ac6-092f4749f975",
+            "album_id": "26b68cc0-81d0-4dbb-952b-5baea97488d8",
+            "asset_id": "19c64266-3b07-48ec-97d5-e69f79738e94",
+            "tracks_promoted": 13,
+            "object_key": "aby/aud/14/voices/the-mirror-of-narcissus-songs-by-guilliaume-de-machaut/01-dame-de-qui-toute-ma-joie-vient.flac",
+            "cover_url": "https://i.discogs.com/wnRy_GiEfqu7KbRouukEvqY7f4VLe59lzOlO8kH058w/rs:fit/g:sm/q:90/h:600/w:593/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTUwNjc2/OTYtMTcwNjM2OTQ0/Ni01ODk5LmpwZWc.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/5067696-Guillaume-de-Machaut-Emma-Kirkby-Margaret-Philpot-Rogers-Covey-Crump-Gothic-Voices-2-Christopher-Pag",
+            "credits_count": 14
           }
         }
       ],
@@ -884,7 +1382,7 @@
       "notes": "Movida a wasabi:untref-licmusica/zzttuntref/back/21 works with patches and samples (ya existe copia en Google Drive)."
     },
     "15": {
-      "status": "in_progress",
+      "status": "migrated_verified",
       "files": 547,
       "bytes": 3543680262,
       "audio_files": 361,
@@ -926,6 +1424,358 @@
               "extra": "type: musical_score"
             }
           ]
+        },
+        {
+          "source": "ref/15/Alla Francesca - Le Roman de la Rose (La Halle, Lescurel, Machaut, duFay)/01-LE SONGE Ci commence li romanz.mp3",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "b8c86627-8922-473d-9c70-65dd3eaac7ec",
+            "album_id": "cccf68f2-0633-49b4-8bef-f090393878bc",
+            "asset_id": "9f677514-f755-4c4f-91e6-3afe21c260cb",
+            "tracks_promoted": 18,
+            "object_key": "aby/aud/15/francesca/le-roman-de-la-rose/01-LE SONGE Ci commence li romanz.mp3",
+            "cover_url": "https://i.discogs.com/cCQ4ooCOAHtJ0tCpgXJpU18tk1Tfw2Ofn0zZVjFFZZ8/rs:fit/g:sm/q:90/h:596/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTEwNDU3/MjE4LTE1MzgwNzg4/OTYtMjc0Mi5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/10457218-Alla-Francesca-Le-Roman-De-La-Rose",
+            "credits_count": 5
+          }
+        },
+        {
+          "source": "ref/15/Carlo Gesualdo/Complete Sacred Music for 5 voices/01 Illumina faciem tuam.mp3",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "9de6097d-d4f1-4e79-903e-deca5a3daf93",
+            "album_id": "260ea76f-de07-466c-ad67-e68b82d20ef8",
+            "asset_id": "e7057289-4bd3-4c4a-8f3d-eaa107462eb1",
+            "tracks_promoted": 19,
+            "object_key": "aby/aud/16/gesualdo/complete-sacred-music-for-five-voices/01-Illumina faciem tuam.mp3",
+            "cover_url": "https://i.discogs.com/4WZf1k50dkv5JxaY8um8GXZjmKDcQ3Ao4gN-vCcU2N4/rs:fit/g:sm/q:90/h:600/w:598/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTE3NDA0/NDgwLTE2MTMyNjE0/NTMtOTUzMi5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/17404480-Gesualdo-Oxford-Camerata-Jeremy-Summerly-Complete-Sacred-Music-For-Five-Voices",
+            "credits_count": 18
+          }
+        },
+        {
+          "source": "ref/15/Dufay.Desprez.Ockeghem.Dunstable,etc.Libro de horas musical.Pomerium.ArchivProduktion/Pomerium/Pomerium.cue",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "848db31e-12c0-4542-bbd6-4be6b353bb8e",
+            "album_id": "d0758df6-68fb-4f08-a70a-bcc91dec5bf9",
+            "asset_id": "3f55ef13-ade1-45b9-882c-85982f488cd4",
+            "tracks_promoted": 12,
+            "object_key": "aby/aud/15/blachly/musical-book-of-hours/01-guillaume-du-fay-bon-jour-bon-mois-bon-an.flac",
+            "cover_url": "https://i.discogs.com/9OgXEpYmVM8XLAVylknK0xeCTQmxhbEMcllQFjgxrd4/rs:fit/g:sm/q:90/h:600/w:595/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTEyMTYw/NzUzLTE1Mjk1MTky/MDAtNTYzNC5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/12160753-Pomerium-Musical-Book-Of-Hours",
+            "credits_count": 7
+          }
+        },
+        {
+          "source": "ref/15/Guillaume Dufay/Dufay-Flos Florum(Motets,hymmnes,antiennes)Ensemble Musica Nova(ape)/01 - Salve Flos.ape",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "d8bdbdf7-9f17-47f8-b4b3-20aa105b5a41",
+            "album_id": "382ee384-310e-4b6e-b2e7-2be494334c3e",
+            "asset_id": "8ffffbe4-9639-49fc-85b1-98ed35955b74",
+            "tracks_promoted": 13,
+            "object_key": "aby/aud/15/dufay/flos-florum/01-Salve Flos.ape",
+            "cover_url": "https://i.discogs.com/c7b2MdNYGrjuktpu_-bt65lLw9rIXgkSktE4swXR0Mc/rs:fit/g:sm/q:90/h:525/w:599/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTEzNDk4/NjE1LTE1NTUzNjg3/NTYtMjQ0OS5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/13498615-Dufay-Ensemble-Musica-Nova-Flos-Florum-Motets-Hymns-Antiphons",
+            "credits_count": 10
+          }
+        },
+        {
+          "source": "ref/15/Hildegard von Bingen/01. Track 01.mp3",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "59b3e2d2-821b-4c64-9d99-c06619452d2b",
+            "album_id": "b685fedc-a829-404b-8846-571d86f6d244",
+            "asset_id": "125b4718-e006-47a1-b64a-ab292a46912c",
+            "tracks_promoted": 16,
+            "object_key": "aby/aud/12/bingen/900-years-hildegard-von-bingen/01-1.mp3",
+            "cover_url": "https://i.discogs.com/Uro5G3FWsuWvvVBWGmkdsn_9YxqTL8VDF3L3YANPa6k/rs:fit/g:sm/q:90/h:600/w:592/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTE2NzM5/OTEtMTM4NDM4NjAx/MS00OTg3LmpwZWc.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/1673991-Hildegard-von-Bingen-And-Meredith-Monk-Musica-Sacra-Richard-Westenburg-Monk-And-The-Abbess-Music-Of-",
+            "credits_count": 37
+          }
+        },
+        {
+          "source": "ref/15/Hildegard von Bingen/Sinfonye (1988-2001)/1988 Bella Domna/01. Ondas do mar de vigo.mp3",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "c8ad3820-4bf5-49cd-bcad-9126026db9ae",
+            "album_id": "e0823361-6192-4616-a096-a941b0d0bd32",
+            "asset_id": "4b03717d-2520-418d-8069-1dd3a9280f67",
+            "tracks_promoted": 16,
+            "object_key": "aby/aud/15/sinfonye/bella-domna/01-Ondas do mar de vigo.mp3",
+            "cover_url": "https://i.discogs.com/VB7x2YccR113VluOHzrMZcL0uN5hWkrHBzERqlxkcrU/rs:fit/g:sm/q:90/h:597/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTQ1OTA1/NzItMTUzNTM1OTkw/My0yOTI3LmpwZWc.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/4590572-Sinfonye-Bella-Domna-The-Medieval-Woman-Lover-Poet-Patroness-And-Saint",
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/15/Hildegard von Bingen/Sinfonye (1988-2001)/1990 The Courts of Love/01. Gui d'Ussel - Se be-m partetz, mala dompna, de vos (Though you part me from you, cruel lady).mp3",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "280b9ff6-e1b5-4c66-b43e-3a5cea5e5647",
+            "album_id": "6ef771b2-b9e0-4a3d-afb0-9e1f3b4a55a1",
+            "asset_id": "59b64d09-8a30-417c-b896-bfca07a70c6e",
+            "tracks_promoted": 14,
+            "object_key": "aby/aud/15/sinfonye/the-courts-of-love/01-Gui d'Ussel - Se be-m partetz, mala dompna, de vos (Though you part me from you, cruel lady).mp3",
+            "cover_url": "https://i.discogs.com/wwha2O7XNy04jMqln_IPWsOWjQUyavn8R0dYkLR2q3I/rs:fit/g:sm/q:90/h:500/w:500/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTUzMDY5/MzQtMTQxNDEwODUw/MS01ODUwLmpwZWc.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/5306934-Sinfonye-The-Courts-Of-Love-Music-From-The-Time-Of-Eleanor-Of-Aquitane",
+            "credits_count": 12
+          }
+        },
+        {
+          "source": "ref/15/Hildegard von Bingen/Sinfonye (1988-2001)/1992 The Sweet Look And The Loving Manner/01. CARENZA, ALAIS, ISELDA. Na carenza  (cf. Aimeric de PEGUILLAN. Atress·im prem com fai al jugador).mp3",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "1e785d20-458e-4dca-a46d-5917273e6c35",
+            "album_id": "eab3c61c-998c-4c37-9dab-a64c17abbe6a",
+            "asset_id": "fabf33ad-5aec-458a-8071-bfd136d04d9d",
+            "tracks_promoted": 21,
+            "object_key": "aby/aud/15/sinfonye/the-sweet-look-and-loving-manner/01-CARENZA, ALAIS, ISELDA. Na carenza (cf. Aimeric de PEGUILLAN. Atress·im prem com fai al jugador).mp3",
+            "cover_url": "https://aby.zztt.org/aby/aud/15/sinfonye/the-sweet-look-and-loving-manner/cover.jpg",
+            "cover_authority": "manual-upload",
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/15/Hildegard von Bingen/Sinfonye (1988-2001)/1993 Gabriel's Greeting. Medieval English Christmas Music (L)/01. Gabriel from evene king.mp3",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "632cb9ff-b6e4-4401-89d9-3f5223e80664",
+            "album_id": "bdbe9ad5-6dae-4a60-ab2b-5e2fceeabe88",
+            "asset_id": "e904a34d-fbcc-4118-addd-48cf92a89db2",
+            "tracks_promoted": 16,
+            "object_key": "aby/aud/15/sinfonye/gabriel-s-greeting-medieval-english-christmas-music/01-Gabriel from evene king.mp3",
+            "cover_url": "https://i.discogs.com/tjFJuG86NqraICO2d-6YUTPaQymKI9iBtYEGvLl1lT0/rs:fit/g:sm/q:90/h:600/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTIwMjE5/ODQ1LTE2MzE1NTAy/MzUtNTcwNy5wbmc.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/20219845-Sinfonye-Gabriels-Greeting",
+            "credits_count": 12
+          }
+        },
+        {
+          "source": "ref/15/Hildegard von Bingen/Sinfonye (1988-2001)/2000 Poder a Santa Maria/01. CSM 257. Ben guarda Santa Maria.mp3",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "e1ad8ee3-1aba-4548-a899-a63b2e0334b4",
+            "album_id": "7059116c-073e-4c35-b52d-a497e250c353",
+            "asset_id": "9cbc82cb-f9b3-4121-9c60-619ca65debab",
+            "tracks_promoted": 12,
+            "object_key": "aby/aud/15/sinfonye/poder-a-santa-maria/01-CSM 257. Ben guarda Santa Maria.mp3",
+            "cover_url": "https://aby.zztt.org/aby/aud/15/sinfonye/poder-a-santa-maria/cover.jpg",
+            "cover_authority": "manual-upload",
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/15/Hildegard von Bingen/Sinfonye (1988-2001)/2001 Trois Soeurs (Three Sisters) - Songs from 13th-century France/01. Azeruz.mp3",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "5c09c66f-d84b-49b4-818c-9fc00600d4dc",
+            "album_id": "50719817-ef89-45df-b406-23c881bec11f",
+            "asset_id": "3433e377-657d-49e6-a195-33542be0392c",
+            "tracks_promoted": 33,
+            "object_key": "aby/aud/15/sinfonye/three-sisters/01-Azeruz.mp3",
+            "cover_url": "https://coverartarchive.org/release/aeeab364-8561-4fcd-b6b9-db79f7b7feb9/9226403230-500.jpg",
+            "cover_authority": "cover-art-archive",
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/15/Hildegard von Bingen/Vision (mixtion débile)/The Music of Hildegard von Bingen/PisteAudio 01.mp3",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "e126a977-ab29-48f3-9cd1-528651fa666b",
+            "album_id": "67ffda1d-caf1-4c06-a5f1-3516d3af4132",
+            "asset_id": "b916350d-38e5-417f-892b-b49bcc7ae145",
+            "tracks_promoted": 18,
+            "object_key": "aby/aud/12/bingen/the-music-of-hildegard-von-bingen/PisteAudio 01.mp3",
+            "cover_url": "https://i.discogs.com/U5MDJtw6updPdYk9o9UcMEO2fnCvaudaaNofG8PyPaY/rs:fit/g:sm/q:90/h:149/w:150/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTczMDQx/NTktMTQzODQzNTAz/Ni05Mjk2LmpwZWc.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/7304159-Hildegard-Von-Bingen-Vision-The-Music-Of-Hildegard-Von-Bingen",
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/15/La Reverdie/Insula Feminarum (La Reverdie)/Résonances médiévales de la Féminité Celte/PisteAudio 01.mp3",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "5df44870-25c6-47f2-aec2-0e691233db01",
+            "album_id": "9e0b82af-4ac2-4dbe-9a2c-b6123b1ba39a",
+            "asset_id": "3ce2c1db-ce4b-4598-b201-fe613a5766b4",
+            "tracks_promoted": 18,
+            "object_key": "aby/aud/15/reverdie/insula-feminarum-resonances-medievales-de-la-feminite-celte/PisteAudio 01.mp3",
+            "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/df/91/3d/df913dc6-1484-13f9-098c-14e7f9fd93cf/8033891690083.png/600x600bb.jpg",
+            "cover_authority": "itunes",
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/15/La Reverdie/O Tu Chara Sciença (La Reverdie)/Musique de la Pensée Médiévale/PisteAudio 01.mp3",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "030bf14c-129e-4ddd-9141-e997c4d56e7b",
+            "album_id": "92cce0b6-2773-4149-912d-040aa53d7e88",
+            "asset_id": "6c8dbf44-f422-43ef-8787-6229902b8b36",
+            "tracks_promoted": 20,
+            "object_key": "aby/aud/15/reverdie/o-tu-chara-scienca-musique-de-la-pensee-medievale-la-reverdie/PisteAudio 01.mp3",
+            "cover_url": "https://i.discogs.com/DriClGslgxqZm4uHAnme9VxH81qP4DedIpwTco96s3g/rs:fit/g:sm/q:90/h:492/w:550/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTE3OTkz/NzA0LTE2MTY2MTU2/MjktNDM3My5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/17993704-La-Reverdie-O-Tu-Chara-Sciença-Musique-De-La-Pensée-Médiévale",
+            "credits_count": 5
+          }
+        },
+        {
+          "source": "ref/15/La Reverdie/Speculum Amoris (La Reverdie)/Lyrique de l'amour médiéval, du mysticisme à l'érotisme/PisteAudio 01.mp3",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "386a298e-3d6a-4804-958d-6517d84b82aa",
+            "album_id": "33f2ca5b-f25e-4bb7-a22c-b303d355b03d",
+            "asset_id": "1ecd75d6-7626-4208-a37b-61265dc4e61d",
+            "tracks_promoted": 18,
+            "object_key": "aby/aud/15/reverdie/lyrique-de-l-amour-medieval-du-mysticisme-a-l-erotisme/PisteAudio 01.mp3",
+            "cover_url": "https://i.discogs.com/cFsnrhESf_vRQCYwEJVLcW5qOIICTESuAgqrb5TmDk0/rs:fit/g:sm/q:90/h:600/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTEzNjgz/MjI5LTE1NTg5NTY3/MDEtMzIwNy5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/13683229-La-Reverdie-Speculum-Amoris-Lyrique-De-LAmour-Médiéval-Du-Mysticisme-À-LÉrotisme",
+            "credits_count": 10
+          }
+        },
+        {
+          "source": "ref/15/La Reverdie/Sponsa Regis (La Reverdie)/La Victoire de la Vierge dans l'oeuvre d'Hildegarde von Bingen/PisteAudio 01.mp3",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "9795740b-698f-44dd-bdb8-60078557eb43",
+            "album_id": "94ac1e2e-6fc1-4b81-b740-a831cadba827",
+            "asset_id": "18166be3-a1c7-47c8-bbd0-79b468b59387",
+            "tracks_promoted": 13,
+            "object_key": "aby/aud/15/reverdie/la-victoire-de-la-vierge-dans-l-oeuvre-d-hildegarde-von-bingen/PisteAudio 01.mp3",
+            "cover_url": "https://i.discogs.com/wVbi7r16ZNZHAsiD8BEnAcso9sJCvqwx949RmknozRw/rs:fit/g:sm/q:90/h:539/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTY0MDI3/MjgtMTU2MjY4OTMx/MC03MTYyLmpwZWc.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/6402728-Hildegard-Von-Bingen-La-Reverdie-Sponsa-Regis-La-Victoire-De-La-Vierge-Dans-Lœuvre-DHildegard",
+            "credits_count": 14
+          }
+        },
+        {
+          "source": "ref/15/La Vierge Noire, chants de pélerins du monastère de Montserrat (1400-1420)/PisteAudio 02.mp3",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "452f68c7-53b0-49b2-8c5d-bf31e216d515",
+            "album_id": "c517b607-7abc-4d2c-afbc-0e6678a1e622",
+            "asset_id": "b8eef17e-9246-4be3-93a9-8872263a5ecb",
+            "tracks_promoted": 11,
+            "object_key": "aby/aud/15/francesca/the-black-madonna-pilgrim-songs-from-the-monastery-of-montserrat-1400-1420/PisteAudio 02.mp3",
+            "cover_url": "https://aby.zztt.org/aby/aud/15/francesca/the-black-madonna-pilgrim-songs-from-the-monastery-of-montserrat-1400-1420/cover.jpg",
+            "cover_authority": "manual-upload",
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/15/Paul McCreesh_ Gabrieli Consort & Player/Requiem_ Officium defunctorum/01 Lectio II ad Matutinum, Taedet an.m4a",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "a9139530-ee0b-4090-a370-7dc24c0ffdf8",
+            "album_id": "e3ae5e55-c6ed-4d4d-8977-0d39f2ad66e0",
+            "asset_id": "8ffb357d-268d-4c11-908a-626b38e777fe",
+            "tracks_promoted": 19,
+            "object_key": "aby/aud/15/mccreesh/requiem-officium-defunctorum-1605/01-Lectio II ad Matutinum, Taedet an.m4a",
+            "cover_url": "https://i.discogs.com/prCPyG1Bi-Onh69qWxE9TN-xtp4u5_B6YGo07hejjYA/rs:fit/g:sm/q:90/h:591/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTcxMDY5/NjctMTQzMzg3ODcz/NC0zMzY4LmpwZWc.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/7106967-Victoria-Gabrieli-Consort-Paul-McCreesh-Requiem-Officium-Defunctorum-1605",
+            "credits_count": 29
+          }
+        },
+        {
+          "source": "ref/15/The Earliest Songbook in England/pas de titre/PisteAudio 01.mp3",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "ba2771a2-fac9-4ae3-9262-c9672609b4a5",
+            "album_id": "8803aefe-69ad-4278-9747-b2edeaf1ec42",
+            "asset_id": "9208fd49-f549-477f-99fc-733120e8a744",
+            "tracks_promoted": 22,
+            "object_key": "aby/aud/15/voices/pas-de-titre/PisteAudio 01.mp3",
+            "cover_url": "https://i.discogs.com/y0vEQ7XRoIuLgDH8vxyLvpcXzug3dziz6tJ0OEmAPEw/rs:fit/g:sm/q:90/h:600/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTMzMTE5/MzQtMTMyNTI1MDIy/NS5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/3311934-Gothic-Voices-2-Christopher-Page-The-Earliest-Songbook-In-England",
+            "credits_count": 16
+          }
+        },
+        {
+          "source": "ref/15/Troubadours, trouvères, minstrels/Minstrels/PisteAudio 06.mp3",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "8827438d-cb9d-4a22-889d-77ec00e74d07",
+            "album_id": "f38b4840-c480-4ef8-b932-d6b604ebb10b",
+            "asset_id": "fd93cea2-246e-46ac-bf2d-ed57fd791714",
+            "tracks_promoted": 13,
+            "object_key": "aby/aud/15/musik/troubadours-trouveres-minstrels/PisteAudio 06.mp3",
+            "cover_url": "https://i.discogs.com/viOO9rn6yq97Ti6ForzAL0hutoJ5CfFN_Ie-crG2wh4/rs:fit/g:sm/q:90/h:249/w:300/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTMwODE0/MTAtMTMxNDgyMTgw/OC5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/3081410-Studio-Der-Frühen-Musik-Thomas-Binkley-Troubadours-Trouvères-Minstrels",
+            "credits_count": 2
+          }
+        },
+        {
+          "source": "ref/15/Troubadours, trouvères, minstrels/Troubadours/PisteAudio 01.mp3",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "711f768f-0050-4ed8-b60f-ae95ed6f1885",
+            "album_id": "16b40c3a-9b89-47d5-9c08-8a33fef6ac65",
+            "asset_id": "49831193-ab07-44c4-9942-222851f06b2f",
+            "tracks_promoted": 7,
+            "object_key": "aby/aud/15/musik/pas-de-titre/PisteAudio 01.mp3",
+            "cover_url": "https://i.discogs.com/r90bXCzy8RE2gCkxO2EAqP5BWinT_mgwgUaqBk47_fw/rs:fit/g:sm/q:90/h:449/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTEzNDg4/MzQ5LTE1NTUxNjIy/NzYtNTg3NS5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/13488349-Studio-Der-Frühen-Musik-Thomas-Binkley-Troubadours-Trouvères-Minstrels",
+            "credits_count": 2
+          }
+        },
+        {
+          "source": "ref/15/Troubadours, trouvères, minstrels/Trouvères/PisteAudio 01.mp3",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "8d161915-676e-46b0-8897-669888fba91f",
+            "album_id": "db770e6a-acd8-4fdb-8b12-068002842c04",
+            "asset_id": "88ada98e-fc67-4556-8e04-82359df8e57f",
+            "tracks_promoted": 9,
+            "object_key": "aby/aud/15/musik/minstrels/PisteAudio 01.mp3",
+            "cover_url": "https://i.discogs.com/r90bXCzy8RE2gCkxO2EAqP5BWinT_mgwgUaqBk47_fw/rs:fit/g:sm/q:90/h:449/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTEzNDg4/MzQ5LTE1NTUxNjIy/NzYtNTg3NS5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/13488349-Studio-Der-Frühen-Musik-Thomas-Binkley-Troubadours-Trouvères-Minstrels",
+            "credits_count": 2
+          }
         }
       ],
       "notes": ""
