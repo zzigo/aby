@@ -146,6 +146,9 @@ try {
     });
   }
   if (discogsCandidate) {
+    if (discogsCandidate.coverUrl && /spacer\.gif/i.test(discogsCandidate.coverUrl)) {
+      delete discogsCandidate.coverUrl;
+    }
     preview = applyDiscogsToIngestPreview(preview, discogsCandidate);
     await repo.updatePreviewMetadata(ownerId, preview.id, preview.candidateMetadata);
   }
