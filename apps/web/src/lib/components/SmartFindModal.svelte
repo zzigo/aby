@@ -6,18 +6,20 @@
   import type { CatalogItem } from '@zztt/aby-domain';
   import { displayTrackTitle } from '$lib/presentation';
 
-  type AvItemSummary = {
+  type WorkspaceMovieSummary = {
     id: string;
     title: string;
-    director?: string | null;
-    year?: number | null;
-    collectionCode?: string | null;
+    creator: string;
+    year: string;
+    source: string;
+    tags: string[];
   };
 
   type SearchResult =
+    | { kind: 'set'; id: string; title: string; subtitle: string; meta?: string; coverUrl?: string; item: CatalogItem; score: number }
     | { kind: 'album'; id: string; title: string; subtitle: string; meta?: string; coverUrl?: string; item: CatalogItem; score: number }
     | { kind: 'track'; id: string; title: string; subtitle: string; meta?: string; coverUrl?: string; item: CatalogItem; score: number }
-    | { kind: 'av'; id: string; title: string; subtitle: string; meta?: string; avId: string; score: number }
+    | { kind: 'film'; id: string; title: string; subtitle: string; meta?: string; source: string; score: number }
     | { kind: 'nav'; id: string; title: string; subtitle: string; href: string; score: number };
 
   let dialogEl = $state<HTMLDialogElement | null>(null);
@@ -27,41 +29,46 @@
   let activeIndex = $state(0);
   let loading = $state(false);
   let catalogItems = $state<CatalogItem[]>([]);
-  let avItems = $state<AvItemSummary[]>([]);
-  let fetchedOnce = $state(false);
+  let movieItems = $state<WorkspaceMovieSummary[]>([]);
+  let lastFetchedAt = $state(0);
 
   const navRoutes = [
     { id: 'nav-listen', title: 'Listen', subtitle: 'Audio player & unified Catalog', href: '/player', keywords: 'listen player audio catalog gallery' },
-    { id: 'nav-view', title: 'View', subtitle: 'Cinema & audiovisual archive', href: '/view', keywords: 'view cinema video movies film' },
+    { id: 'nav-view', title: 'View', subtitle: 'Cinema & audiovisual archive', href: '/view', keywords: 'view cinema video movies film series' },
     { id: 'nav-analysis', title: 'Analysis', subtitle: 'Spectral & temporal audio analysis', href: '/analysis', keywords: 'analysis spectral mir waveform' },
-    { id: 'nav-workspace', title: 'Workspace', subtitle: 'Captures, segments & shares', href: '/workspace', keywords: 'workspace captures segments' },
+    { id: 'nav-workspace', title: 'Workspace', subtitle: 'Table, lossless/lossy quality, captures & bulk edit', href: '/workspace', keywords: 'workspace captures segments lossless lossy quality' },
     { id: 'nav-inspect', title: 'Inspect', subtitle: 'Ingest & source retirement', href: '/inspect', keywords: 'inspect ingest ref migration' }
   ];
 
-  async function ensureData() {
-    if (fetchedOnce || loading) return;
+  async function ensureData(force = false) {
+    const now = Date.now();
+    if (!force && lastFetchedAt > 0 && now - lastFetchedAt < 15_000) return;
+    if (loading) return;
     loading = true;
     try {
-      const [catRes, avRes] = await Promise.all([
+      const [catRes, wsRes] = await Promise.all([
         fetch('/api/catalog').catch(() => null),
-        fetch('/api/av/items').catch(() => null)
+        fetch('/api/workspace').catch(() => null)
       ]);
       if (catRes?.ok) {
         const body = await catRes.json();
-        catalogItems = Array.isArray(body.items) ? body.items : [];
+        if (Array.isArray(body.items)) catalogItems = body.items;
       }
-      if (avRes?.ok) {
-        const body = await avRes.json();
-        const raw = Array.isArray(body.items) ? body.items : [];
-        avItems = raw.map((entry: any) => ({
-          id: entry.id,
-          title: entry.title || entry.originalFilename || 'Untitled',
-          director: entry.director ?? entry.metadata?.director ?? null,
-          year: entry.year ?? entry.metadata?.year ?? null,
-          collectionCode: entry.collectionCode ?? null
-        }));
+      if (wsRes?.ok) {
+        const body = await wsRes.json();
+        const rows = Array.isArray(body.rows) ? body.rows : [];
+        movieItems = rows
+          .filter((r: any) => r.media === 'movie' || r.type === 'movie')
+          .map((r: any) => ({
+            id: String(r.id),
+            title: String(r.title || 'Untitled'),
+            creator: String(r.creator || ''),
+            year: String(r.year || ''),
+            source: String(r.source || ''),
+            tags: Array.isArray(r.tags) ? r.tags : []
+          }));
       }
-      fetchedOnce = true;
+      lastFetchedAt = Date.now();
     } finally {
       loading = false;
     }
@@ -99,11 +106,11 @@
     const combined = `${p} ${s} ${e}`;
     let score = 0;
     for (const token of tokens) {
-      if (p === token) score += 120;
-      else if (p.startsWith(token)) score += 80;
-      else if (p.includes(token)) score += 50;
-      else if (s.startsWith(token)) score += 40;
-      else if (s.includes(token)) score += 28;
+      if (p === token) score += 140;
+      else if (p.startsWith(token)) score += 90;
+      else if (p.includes(token)) score += 55;
+      else if (s.startsWith(token)) score += 44;
+      else if (s.includes(token)) score += 30;
       else if (e.includes(token)) score += 14;
       else if (!combined.includes(token)) return 0;
     }
@@ -113,18 +120,32 @@
   const results = $derived.by<SearchResult[]>(() => {
     const trimmed = query.trim();
     const tokens = trimmed ? normalizeText(trimmed).split(/\s+/).filter(Boolean) : [];
-    const out: SearchResult[] = [];
 
-    // Deduplicated albums
+    // Deduplicated albums & album sets
     const albumsMap = new Map<string, CatalogItem>();
+    const setsMap = new Map<string, { title: string; count: number; rep: CatalogItem }>();
     for (const item of catalogItems) {
       const key = item.albumId ?? `work:${item.asset.workId}`;
       const existing = albumsMap.get(key);
       if (!existing || (!existing.coverUrl && item.coverUrl)) albumsMap.set(key, item);
+      const setTitle = item.asset.canonicalMetadata.albumSet?.title;
+      if (setTitle) {
+        const cur = setsMap.get(setTitle);
+        if (!cur) setsMap.set(setTitle, { title: setTitle, count: 1, rep: item });
+        else if (!cur.rep.coverUrl && item.coverUrl) cur.rep = item;
+      }
+    }
+    // Count distinct albums per set
+    for (const [st, info] of setsMap.entries()) {
+      let c = 0;
+      for (const item of albumsMap.values()) {
+        if (item.asset.canonicalMetadata.albumSet?.title === st) c += 1;
+      }
+      info.count = c;
     }
 
     if (!tokens.length) {
-      // Show recently added albums + quick nav when query is empty
+      const out: SearchResult[] = [];
       const recentAlbums = [...albumsMap.values()]
         .sort((a, b) => b.asset.createdAt.localeCompare(a.asset.createdAt))
         .slice(0, 8);
@@ -146,6 +167,24 @@
       return out;
     }
 
+    const setHits: SearchResult[] = [];
+    for (const info of setsMap.values()) {
+      const score = scoreFields(tokens, info.title, info.rep.albumArtist ?? info.rep.creator ?? '', 'collection box set');
+      if (score > 0) {
+        setHits.push({
+          kind: 'set',
+          id: `set:${info.title}`,
+          title: info.title,
+          subtitle: `${info.count} volumes · ${info.rep.albumArtist ?? info.rep.creator ?? 'Collection'}`,
+          meta: `${info.count} VOLS`,
+          coverUrl: info.rep.coverUrl,
+          item: info.rep,
+          score: score + 28
+        });
+      }
+    }
+
+    const albumHits: SearchResult[] = [];
     for (const item of albumsMap.values()) {
       const title = item.albumTitle ?? item.workTitle;
       const subtitle = item.albumArtist ?? item.creator ?? 'Unknown artist';
@@ -155,15 +194,17 @@
         item.releaseDate,
         item.asset.canonicalMetadata.collectionCode,
         item.asset.canonicalMetadata.catalogNumber,
+        item.asset.canonicalMetadata.albumSet?.title,
         item.asset.canonicalMetadata.notes,
         item.asset.canonicalMetadata.albumNotes,
+        item.asset.objectKey,
         ...(item.asset.canonicalMetadata.tags ?? []),
         ...(item.asset.canonicalMetadata.albumTags ?? []),
         ...(item.asset.canonicalMetadata.roles?.map((r) => `${r.name} ${r.role}`) ?? [])
       ].filter(Boolean).join(' ');
       const score = scoreFields(tokens, title, subtitle, extra);
       if (score > 0) {
-        out.push({
+        albumHits.push({
           kind: 'album',
           id: `alb:${item.albumId ?? item.asset.workId}`,
           title,
@@ -171,11 +212,29 @@
           meta: [item.asset.canonicalMetadata.collectionCode, item.releaseDate].filter(Boolean).join(' · '),
           coverUrl: item.coverUrl,
           item,
-          score: score + 15
+          score: score + 22
         });
       }
     }
 
+    const filmHits: SearchResult[] = [];
+    for (const m of movieItems) {
+      const subtitle = [m.creator, m.year].filter(Boolean).join(' · ') || 'Cinema';
+      const score = scoreFields(tokens, m.title, subtitle, `${m.source} ${m.tags.join(' ')}`);
+      if (score > 0) {
+        filmHits.push({
+          kind: 'film',
+          id: `film:${m.id}`,
+          title: m.title,
+          subtitle,
+          meta: m.year || 'MOV',
+          source: m.source,
+          score: score + 20
+        });
+      }
+    }
+
+    const trackHits: SearchResult[] = [];
     for (const item of catalogItems) {
       const title = displayTrackTitle(item.recordingTitle, item.trackNumber);
       const subtitle = `${item.albumArtist ?? item.creator ?? 'Unknown'} — ${item.albumTitle ?? item.workTitle}`;
@@ -186,7 +245,7 @@
       ].filter(Boolean).join(' ');
       const score = scoreFields(tokens, title, subtitle, extra);
       if (score > 0) {
-        out.push({
+        trackHits.push({
           kind: 'track',
           id: `trk:${item.asset.id}`,
           title,
@@ -199,30 +258,22 @@
       }
     }
 
-    for (const av of avItems) {
-      const subtitle = [av.director, av.year].filter(Boolean).join(' · ') || 'Audiovisual';
-      const score = scoreFields(tokens, av.title, subtitle, av.collectionCode ?? '');
-      if (score > 0) {
-        out.push({
-          kind: 'av',
-          id: `av:${av.id}`,
-          title: av.title,
-          subtitle,
-          meta: av.collectionCode ?? 'MOV',
-          avId: av.id,
-          score: score + 10
-        });
-      }
-    }
-
+    const navHits: SearchResult[] = [];
     for (const nav of navRoutes) {
       const score = scoreFields(tokens, nav.title, nav.subtitle, nav.keywords);
       if (score > 0) {
-        out.push({ kind: 'nav', id: nav.id, title: nav.title, subtitle: nav.subtitle, href: nav.href, score: score - 5 });
+        navHits.push({ kind: 'nav', id: nav.id, title: nav.title, subtitle: nav.subtitle, href: nav.href, score: score - 5 });
       }
     }
 
-    return out.sort((a, b) => b.score - a.score).slice(0, 24);
+    // Balanced merge so tracks never crowd out matching albums, sets, or films
+    const topSets = setHits.sort((a, b) => b.score - a.score).slice(0, 6);
+    const topAlbums = albumHits.sort((a, b) => b.score - a.score).slice(0, 14);
+    const topFilms = filmHits.sort((a, b) => b.score - a.score).slice(0, 8);
+    const topTracks = trackHits.sort((a, b) => b.score - a.score).slice(0, 16);
+    return [...topSets, ...topAlbums, ...topFilms, ...topTracks, ...navHits]
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 40);
   });
 
   $effect(() => {
@@ -232,14 +283,14 @@
 
   async function selectResult(result: SearchResult) {
     closeModal();
-    if (result.kind === 'album' || result.kind === 'track') {
+    if (result.kind === 'album' || result.kind === 'track' || result.kind === 'set') {
       if (page.url.pathname.startsWith('/player')) {
         window.dispatchEvent(new CustomEvent('aby:smart-find-select', { detail: { assetId: result.item.asset.id } }));
       } else {
         await goto(resolve('/player'), { state: { assetId: result.item.asset.id } });
       }
-    } else if (result.kind === 'av') {
-      await goto(`${resolve('/view')}?item=${encodeURIComponent(result.avId)}`);
+    } else if (result.kind === 'film') {
+      await goto(resolve('/view'));
     } else {
       await goto(resolve(result.href as any));
     }
@@ -309,7 +360,7 @@
         bind:this={inputEl}
         bind:value={query}
         type="search"
-        placeholder="Smart find across Aby — albums, tracks, composers, credits, cinema…"
+        placeholder="Smart find across Aby — albums, collections, tracks, credits, cinema…"
         aria-label="Smart find across Aby"
         onkeydown={handleInputKeydown}
       />
@@ -328,7 +379,7 @@
         <p class="sf-empty">No matches for “{query}”.</p>
       {:else}
         {#if !query.trim()}
-          <div class="sf-section-label">RECENTLY ADDED &amp; QUICK JUMP</div>
+          <div class="sf-section-label">RECENTLY ADDED &amp; QUICK JUMP · {catalogItems.length} tracks · {movieItems.length} films</div>
         {/if}
         {#each results as result, idx (result.id)}
           <button
@@ -341,7 +392,7 @@
             onclick={() => selectResult(result)}
           >
             <span class="sf-thumb">
-              {#if (result.kind === 'album' || result.kind === 'track') && result.coverUrl}
+              {#if (result.kind === 'album' || result.kind === 'track' || result.kind === 'set') && result.coverUrl}
                 <img src={result.coverUrl} alt="" />
               {:else}
                 <span class="sf-badge">{result.kind.toUpperCase()}</span>
