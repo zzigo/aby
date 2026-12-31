@@ -934,33 +934,41 @@
       <FloatingCapture capture={lastCapture} busy={captureBusy} oncapture={captureLastSeconds} onlabel={updateCaptureLabel} oncopy={copyCaptureUrl} />
     {/if}
     {#if tracklistOpen && selected && selectedAlbumItems.length > 0}
-      <section class="album-tracklist-sheet" aria-label="Current album tracklist">
-        <header class="tracklist-sheet-head">
-          <div>
-            <strong>{selected.albumTitle ?? selected.workTitle}</strong>
-            <small>{selected.albumArtist ?? selected.creator ?? ''} · {selectedAlbumItems.length} tracks</small>
-          </div>
-          <button type="button" class="tracklist-close" onclick={() => (tracklistOpen = false)} aria-label="Close tracklist">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-              <path d="M18 6 6 18M6 6l12 12" />
-            </svg>
-          </button>
-        </header>
-        <div class="tracklist-sheet-body">
-          {#each selectedAlbumItems as track, idx (track.asset.id)}
-            <button
-              type="button"
-              class="tracklist-row"
-              class:active={selected.asset.id === track.asset.id}
-              onclick={() => playItem(track)}
-            >
-              <span class="trk-num">{String(track.trackNumber ?? idx + 1).padStart(2, '0')}</span>
-              <span class="trk-title">{displayTrackTitle(track.recordingTitle, track.trackNumber)}</span>
-              <span class="trk-dur">{formatDuration(track.asset.technicalMetadata.durationMs)}</span>
+      <div
+        class="album-tracklist-sheet"
+        role="region"
+        aria-label="Current album tracklist"
+        onclick={(e) => { if (e.target === e.currentTarget) tracklistOpen = false; }}
+        onkeydown={(e) => { if (e.key === 'Escape') tracklistOpen = false; }}
+      >
+        <div class="tracklist-inner">
+          <header class="tracklist-sheet-head">
+            <div>
+              <strong>{selected.albumTitle ?? selected.workTitle}</strong>
+              <small>{selected.albumArtist ?? selected.creator ?? ''} · {selectedAlbumItems.length} tracks</small>
+            </div>
+            <button type="button" class="tracklist-close" onclick={() => (tracklistOpen = false)} aria-label="Close tracklist">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                <path d="M18 6 6 18M6 6l12 12" />
+              </svg>
             </button>
-          {/each}
+          </header>
+          <div class="tracklist-sheet-body">
+            {#each selectedAlbumItems as track, idx (track.asset.id)}
+              <button
+                type="button"
+                class="tracklist-row"
+                class:active={selected.asset.id === track.asset.id}
+                onclick={() => playItem(track)}
+              >
+                <span class="trk-num">{String(track.trackNumber ?? idx + 1).padStart(2, '0')}</span>
+                <span class="trk-title">{displayTrackTitle(track.recordingTitle, track.trackNumber)}</span>
+                <span class="trk-dur">{formatDuration(track.asset.technicalMetadata.durationMs)}</span>
+              </button>
+            {/each}
+          </div>
         </div>
-      </section>
+      </div>
     {/if}
 
     <div class="view-switcher" aria-label="Visualization selector">
@@ -1206,22 +1214,23 @@
   .bar-tracklist-btn{width:auto !important;padding:0 10px !important;display:inline-flex !important;align-items:center;gap:6px;color:var(--muted) !important}
   .bar-tracklist-btn.active,.bar-tracklist-btn:hover{color:var(--signal) !important}
   .bar-trk-count{font:10px ui-monospace,monospace;letter-spacing:.04em}
-  .album-tracklist-sheet{position:absolute;z-index:19;right:18px;bottom:64px;width:min(420px,calc(100vw - 24px));max-height:min(58svh,480px);display:flex;flex-direction:column;border:1px solid rgba(255,255,255,.14);border-radius:10px;background:rgba(16,17,15,.96);backdrop-filter:blur(18px);box-shadow:0 20px 60px rgba(0,0,0,.7);overflow:hidden}
-  .tracklist-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 14px;border-bottom:1px solid var(--line)}
-  .tracklist-sheet-head>div{min-width:0;display:grid;gap:2px}
-  .tracklist-sheet-head strong,.tracklist-sheet-head small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .tracklist-sheet-head strong{font-size:12px;font-weight:500;color:#f2f3ef}
-  .tracklist-sheet-head small{font:9px ui-monospace,monospace;color:var(--muted)}
-  .tracklist-close{width:28px;height:28px;flex:0 0 auto;display:grid;place-items:center;padding:0;border:0;border-radius:6px;background:transparent;color:var(--muted);cursor:pointer}
-  .tracklist-close:hover{background:rgba(255,255,255,.08);color:#fff}
-  .tracklist-sheet-body{overflow-y:auto;padding:4px 0;overscroll-behavior:contain}
-  .tracklist-row{width:100%;display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:10px;padding:9px 14px;border:0;background:transparent;color:#e8e9e4;text-align:left;cursor:pointer;font-size:12px}
-  .tracklist-row:hover{background:rgba(255,255,255,.06)}
-  .tracklist-row.active{background:rgba(198,255,82,.12);color:var(--signal);box-shadow:inset 3px 0 var(--signal)}
-  .trk-num,.trk-dur{font:10px ui-monospace,monospace;color:var(--muted)}
+  .album-tracklist-sheet{position:absolute;inset:0;z-index:19;display:flex;justify-content:center;padding:clamp(24px,5svh,56px) 24px clamp(52px,8svh,76px);border:0;border-radius:0;background:rgba(10,11,10,.38);backdrop-filter:blur(28px) saturate(1.25);-webkit-backdrop-filter:blur(28px) saturate(1.25);box-shadow:none;overflow:hidden}
+  .tracklist-inner{width:min(640px,100%);height:100%;display:flex;flex-direction:column;min-height:0}
+  .tracklist-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 8px 16px;border-bottom:0}
+  .tracklist-sheet-head>div{min-width:0;display:grid;gap:4px}
+  .tracklist-sheet-head strong,.tracklist-sheet-head small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 10px rgba(0,0,0,.7)}
+  .tracklist-sheet-head strong{font-size:17px;font-weight:500;color:#fff;letter-spacing:-.01em}
+  .tracklist-sheet-head small{font:11px ui-monospace,monospace;color:rgba(242,243,239,.72)}
+  .tracklist-close{width:36px;height:36px;flex:0 0 auto;display:grid;place-items:center;padding:0;border:0;border-radius:999px;background:transparent;color:rgba(242,243,239,.75);cursor:pointer;transition:color .15s ease,background .15s ease}
+  .tracklist-close:hover{background:rgba(255,255,255,.1);color:#fff}
+  .tracklist-sheet-body{flex:1 1 auto;min-height:0;overflow-y:auto;padding:8px 0 28px;overscroll-behavior:contain;scrollbar-width:thin;mask-image:linear-gradient(to bottom,transparent 0,#000 4%,#000 92%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 4%,#000 92%,transparent 100%)}
+  .tracklist-row{width:100%;display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:baseline;gap:14px;padding:11px 10px;border:0;background:transparent;color:#f6f7f2;text-align:left;cursor:pointer;font-size:15px;line-height:1.35;text-shadow:0 1px 8px rgba(0,0,0,.68);transition:color .15s ease,opacity .15s ease}
+  .tracklist-row:hover{color:#fff;background:rgba(255,255,255,.05)}
+  .tracklist-row.active{background:transparent;color:var(--signal);box-shadow:inset 2px 0 var(--signal);font-weight:500}
+  .trk-num,.trk-dur{font:12px ui-monospace,monospace;color:rgba(242,243,239,.66);text-shadow:0 1px 8px rgba(0,0,0,.68)}
   .tracklist-row.active .trk-num,.tracklist-row.active .trk-dur{color:var(--signal)}
   .trk-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  @media (max-width:760px){.album-tracklist-sheet{left:12px;right:12px;width:auto;bottom:68px;max-height:54svh}}
+  @media (max-width:760px){.album-tracklist-sheet{padding:18px 16px 56px}.tracklist-row{font-size:14.5px;padding:10px 6px}}
   .ontology-root{border-top:0;border-bottom:1px solid var(--line)}
   .album-group{position:relative;margin:0;border-top:1px solid var(--line)}.album-group summary{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:7px 52px 7px 14px;box-sizing:border-box;cursor:pointer;font-size:12px;background:#121411;list-style-position:inside}.album-group summary small{color:var(--muted);font:9px ui-monospace,monospace}.album-group[open] summary{background:#181b16}.album-meta{display:flex;align-items:center;gap:8px}.album-edit-button{position:absolute;z-index:3;top:6px;right:8px;width:36px;height:32px;border:1px solid transparent;background:#151714;color:var(--muted);font-size:16px}.album-edit-button:hover,.album-edit-button:focus-visible{border-color:var(--signal);color:var(--signal)}
   .catalog-items article{position:relative;overflow:hidden;touch-action:pan-y}.catalog-primary{position:relative;z-index:1;padding-right:68px;transition:transform .16s ease;background:var(--surface)}.actions-open .catalog-primary{transform:translateX(92px)}
