@@ -242,6 +242,70 @@
     })).sort((left, right) => left.title.localeCompare(right.title));
   }
 
+  function asciiSlug(value: string, maxLen: number): string {
+    return value
+      .normalize('NFKD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '')
+      .slice(0, maxLen);
+  }
+
+  function primaryWordSlug(value: string, maxLen = 10): string {
+    const cleaned = value
+      .normalize('NFKD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/^the\s+/i, '')
+      .trim();
+    const parts = cleaned.split(/[^a-zA-Z0-9]+/).filter(Boolean);
+    // Prefer surname for "First Last" when two words, otherwise first word
+    const word = parts.length === 2 ? parts[1]! : (parts[0] ?? 'aby');
+    return word.toLowerCase().slice(0, maxLen) || 'aby';
+  }
+
+  const permalinkByAssetId = $derived.by(() => {
+    const map = new SvelteMap<string, string>();
+    const used = new Map<string, number>();
+    for (const item of items) {
+      const creatorPart = primaryWordSlug(item.albumArtist ?? item.creator ?? item.albumTitle ?? 'aby', 10);
+      const trackPart = String(item.trackNumber ?? 0).padStart(2, '0');
+      const titlePart = asciiSlug(displayTrackTitle(item.recordingTitle, item.trackNumber) || item.workTitle, 10) || 'track';
+      const base = `${creatorPart}-${trackPart}-${titlePart}`;
+      const count = used.get(base) ?? 0;
+      used.set(base, count + 1);
+      map.set(item.asset.id, count === 0 ? base : `${base}-${item.asset.id.slice(0, 4)}`);
+    }
+    return map;
+  });
+
+  $effect(() => {
+    if (!selected || typeof window === 'undefined') return;
+    const slug = permalinkByAssetId.get(selected.asset.id);
+    if (!slug) return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('p') !== slug) {
+      url.searchParams.set('p', slug);
+      url.searchParams.delete('asset');
+      window.history.replaceState(window.history.state, '', `${url.pathname}?${url.searchParams.toString()}`);
+    }
+  });
+
+  async function copyPermalink() {
+    if (!selected || typeof window === 'undefined') return;
+    const slug = permalinkByAssetId.get(selected.asset.id);
+    const url = new URL(window.location.href);
+    if (slug) {
+      url.searchParams.set('p', slug);
+      url.searchParams.delete('asset');
+    }
+    try {
+      await navigator.clipboard.writeText(url.toString());
+      message = `Permalink copied: ?p=${slug}`;
+    } catch {
+      message = url.toString();
+    }
+  }
+
   function folderLabel(path: string) {
     return path.replace(/^aby\//, '');
   }
@@ -287,11 +351,23 @@
       items = body.items;
       syncPlaybackCatalog(items);
       const navigationState = page.state as { assetId?: unknown };
+      const params = new URL(window.location.href).searchParams;
       const requestedAssetId = typeof navigationState.assetId === 'string'
         ? navigationState.assetId
-        : new URL(window.location.href).searchParams.get('asset');
-      const relinkAlbumId = new URL(window.location.href).searchParams.get('relink');
-      selected = items.find((item) => item.asset.id === requestedAssetId)
+        : params.get('asset');
+      const requestedSlug = params.get('p')?.trim().toLowerCase();
+      const relinkAlbumId = params.get('relink');
+      let slugMatch: CatalogItem | undefined;
+      if (requestedSlug) {
+        for (const item of items) {
+          if (permalinkByAssetId.get(item.asset.id) === requestedSlug) {
+            slugMatch = item;
+            break;
+          }
+        }
+      }
+      selected = slugMatch
+        ?? items.find((item) => item.asset.id === requestedAssetId)
         ?? items.find((item) => item.asset.id === $currentPlayback?.assetId)
         ?? items[0]
         ?? null;
@@ -758,21 +834,36 @@
             <span class="eyebrow">{selected.releaseDate ?? 'Undated'}{selected.label ? ` · ${selected.label}` : ''}</span>
             <h1>{selected.albumTitle ?? selected.workTitle}</h1>
             <p>{selected.albumArtist ?? selected.creator ?? displayTrackTitle(selected.recordingTitle, selected.trackNumber)}</p>
-            {#if selectedAlbumItems.length > 1}
+            <div class="stage-actions">
+              {#if selectedAlbumItems.length > 1}
+                <button
+                  type="button"
+                  class="stage-tracklist-btn"
+                  class:active={tracklistOpen}
+                  onclick={() => (tracklistOpen = !tracklistOpen)}
+                  aria-expanded={tracklistOpen}
+                >
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                    <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+                  </svg>
+                  <span>Track {selectedTrackIndex >= 0 ? selectedTrackIndex + 1 : 1} / {selectedAlbumItems.length}</span>
+                  <small>{tracklistOpen ? 'Hide tracks' : 'Tracklist'}</small>
+                </button>
+              {/if}
               <button
                 type="button"
-                class="stage-tracklist-btn"
-                class:active={tracklistOpen}
-                onclick={() => (tracklistOpen = !tracklistOpen)}
-                aria-expanded={tracklistOpen}
+                class="stage-tracklist-btn stage-link-btn"
+                onclick={copyPermalink}
+                title={`Copy permalink (?p=${permalinkByAssetId.get(selected.asset.id) ?? ''})`}
+                aria-label="Copy compact permalink"
               >
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-                  <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
                 </svg>
-                <span>Track {selectedTrackIndex >= 0 ? selectedTrackIndex + 1 : 1} / {selectedAlbumItems.length}</span>
-                <small>{tracklistOpen ? 'Hide tracks' : 'Tracklist'}</small>
+                <small>{permalinkByAssetId.get(selected.asset.id) ?? 'link'}</small>
               </button>
-            {/if}
+            </div>
           </div>
         </div>
       {:else if viewIndex === 1}
@@ -1078,7 +1169,9 @@
   .catalog-cmdp{flex:0 0 auto;padding:2px 5px;border:1px solid rgba(255,255,255,.15);border-radius:4px;background:transparent;color:var(--muted);font:9px ui-monospace,monospace;cursor:pointer}.catalog-cmdp:hover{border-color:var(--signal);color:var(--signal)}
   .catalog-items.gallery-host{overflow:hidden;display:flex;flex-direction:column}
   .expand-toggle{color:var(--muted) !important}.expand-toggle.active,.expand-toggle:hover{color:var(--signal) !important}
-  .stage-tracklist-btn{margin-top:16px;height:34px;padding:0 12px;display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.04);color:#f2f3ef;font:10px ui-monospace,monospace;letter-spacing:.06em;cursor:pointer;transition:border-color .15s ease,background .15s ease}
+  .stage-actions{margin-top:14px;display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
+  .stage-tracklist-btn{height:32px;padding:0 12px;display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.04);color:#f2f3ef;font:10px ui-monospace,monospace;letter-spacing:.05em;cursor:pointer;transition:border-color .15s ease,background .15s ease}
+  .stage-link-btn small{text-transform:none !important;letter-spacing:.02em}
   .stage-tracklist-btn:hover,.stage-tracklist-btn.active{border-color:var(--signal);background:rgba(198,255,82,.12);color:var(--signal)}
   .stage-tracklist-btn small{color:var(--muted);text-transform:uppercase;font-size:9px}
   .stage-tracklist-btn.active small{color:var(--signal)}
