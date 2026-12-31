@@ -37,6 +37,7 @@
   let albumTouchStartX = 0;
   let activeSwipeKey = $state<string | null>(null);
   let activeSwipeOffset = $state(0);
+  let openSetTitle = $state<string | null>(null);
 
   const activeGroupBy = $derived(externalGroupBy ?? groupBy);
   const activeSortBy = $derived(externalSortBy ?? sortBy);
@@ -144,24 +145,108 @@
     return ['All albums'];
   }
 
+  type GalleryCard = {
+    key: string;
+    item: CatalogItem;
+    latestCreatedAt: string;
+    setTitle?: string;
+    setCount?: number;
+  };
+
   const albumGroups = $derived.by(() => {
+    const direction = activeSortDescending ? -1 : 1;
+
+    // If viewing inside a Box Set / Collection, show its member discs ordered by position
+    if (openSetTitle) {
+      const members = albums
+        .filter((e) => e.item.asset.canonicalMetadata.albumSet?.title === openSetTitle)
+        .sort((a, b) => {
+          const pa = a.item.asset.canonicalMetadata.albumSet?.position ?? Number.MAX_SAFE_INTEGER;
+          const pb = b.item.asset.canonicalMetadata.albumSet?.position ?? Number.MAX_SAFE_INTEGER;
+          return pa - pb || albumTitle(a.item).localeCompare(albumTitle(b.item), undefined, { numeric: true });
+        });
+      return [{
+        label: openSetTitle,
+        cards: members.map((e): GalleryCard => ({
+          key: e.item.albumId ?? `work:${e.item.asset.workId}`,
+          item: e.item,
+          latestCreatedAt: e.latestCreatedAt
+        }))
+      }];
+    }
+
+    // Collapse multi-volume albumSets into a single Series-style stacked card when groupBy === 'none'
+    let visibleEntries: GalleryCard[];
+    if (activeGroupBy === 'none') {
+      const bySet = new SvelteMap<string, Array<{ item: CatalogItem; latestCreatedAt: string }>>();
+      const singles: GalleryCard[] = [];
+      for (const entry of albums) {
+        const st = entry.item.asset.canonicalMetadata.albumSet?.title;
+        if (st) {
+          bySet.set(st, [...(bySet.get(st) ?? []), entry]);
+        } else {
+          singles.push({
+            key: entry.item.albumId ?? `work:${entry.item.asset.workId}`,
+            item: entry.item,
+            latestCreatedAt: entry.latestCreatedAt
+          });
+        }
+      }
+      for (const [st, members] of bySet.entries()) {
+        if (members.length === 1) {
+          const only = members[0]!;
+          singles.push({
+            key: only.item.albumId ?? `work:${only.item.asset.workId}`,
+            item: only.item,
+            latestCreatedAt: only.latestCreatedAt
+          });
+        } else {
+          const sorted = [...members].sort((a, b) =>
+            (a.item.asset.canonicalMetadata.albumSet?.position ?? 999) - (b.item.asset.canonicalMetadata.albumSet?.position ?? 999)
+          );
+          const rep = sorted.find((m) => m.item.coverUrl) ?? sorted[0]!;
+          const latestCreatedAt = members.reduce((max, m) => (m.latestCreatedAt > max ? m.latestCreatedAt : max), members[0]!.latestCreatedAt);
+          singles.push({
+            key: `set:${st}`,
+            item: rep.item,
+            latestCreatedAt,
+            setTitle: st,
+            setCount: members.length
+          });
+        }
+      }
+      visibleEntries = singles;
+      return [{
+        label: 'All albums',
+        cards: visibleEntries.sort((left, right) => {
+          const lVal = left.setTitle && activeSortBy === 'title' ? left.setTitle : sortValue(left, activeSortBy);
+          const rVal = right.setTitle && activeSortBy === 'title' ? right.setTitle : sortValue(right, activeSortBy);
+          const primary = lVal.localeCompare(rVal, undefined, { numeric: true });
+          return (primary || (left.setTitle ?? albumTitle(left.item)).localeCompare(right.setTitle ?? albumTitle(right.item))) * direction;
+        })
+      }];
+    }
+
     const groups = new SvelteMap<string, Array<{ item: CatalogItem; latestCreatedAt: string }>>();
     for (const entry of albums) {
       for (const value of groupValues(entry.item)) {
         groups.set(value, [...(groups.get(value) ?? []), entry]);
       }
     }
-    const direction = activeSortDescending ? -1 : 1;
     return [...groups.entries()]
       .sort(([left], [right]) => left.localeCompare(right, undefined, { numeric: true }))
       .map(([label, entries]) => ({
         label,
-        items: entries
+        cards: entries
           .sort((left, right) => {
             const primary = sortValue(left, activeSortBy).localeCompare(sortValue(right, activeSortBy), undefined, { numeric: true });
             return (primary || albumTitle(left.item).localeCompare(albumTitle(right.item))) * direction;
           })
-          .map((e) => e.item)
+          .map((e): GalleryCard => ({
+            key: e.item.albumId ?? `work:${e.item.asset.workId}`,
+            item: e.item,
+            latestCreatedAt: e.latestCreatedAt
+          }))
       }));
   });
 
@@ -197,32 +282,53 @@
 
 <div class="gallery-view" class:embedded role="region" aria-label="Album gallery">
   <div class="gallery-content">
+    {#if openSetTitle}
+      <div class="set-breadcrumb">
+        <button type="button" class="set-back-btn" onclick={() => (openSetTitle = null)}>
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+          All albums
+        </button>
+        <span class="set-crumb-title">{openSetTitle}</span>
+      </div>
+    {/if}
     {#each albumGroups as group (group.label)}
       <section class="gallery-group">
-        {#if activeGroupBy !== 'none'}<h2>{group.label}<small>{group.items.length}</small></h2>{/if}
+        {#if activeGroupBy !== 'none' && !openSetTitle}<h2>{group.label}<small>{group.cards.length}</small></h2>{/if}
         <div class="gallery-grid" class:small={tileSize === 'small'} class:large={tileSize === 'large'}>
-          {#each group.items as item (item.albumId ?? item.asset.workId)}
-            <div class="swipe-container">
-              {#if ondelete}
+          {#each group.cards as card (card.key)}
+            {@const item = card.item}
+            <div class="swipe-container" class:is-set={Boolean(card.setTitle)}>
+              {#if ondelete && !card.setTitle}
                 <div class="swipe-delete-indicator" aria-hidden="true">DELETE</div>
               {/if}
               <button
                 type="button"
                 class="gallery-album"
-                onclick={(e) => handleSelect(item, e)}
-                ontouchstart={(e) => onAlbumTouchStart(e, item.albumId ?? `work:${item.asset.workId}`)}
+                onclick={(e) => {
+                  if (card.setTitle) {
+                    openSetTitle = card.setTitle;
+                  } else {
+                    handleSelect(item, e);
+                  }
+                }}
+                ontouchstart={(e) => { if (!card.setTitle) onAlbumTouchStart(e, card.key); }}
                 ontouchmove={onAlbumTouchMove}
-                ontouchend={(e) => onAlbumTouchEnd(e, item)}
-                style={activeSwipeKey === (item.albumId ?? `work:${item.asset.workId}`) ? `transform: translateX(${activeSwipeOffset}px); transition: none;` : 'transform: translateX(0); transition: transform 0.2s ease;'}
+                ontouchend={(e) => { if (!card.setTitle) onAlbumTouchEnd(e, item); }}
+                style={activeSwipeKey === card.key ? `transform: translateX(${activeSwipeOffset}px); transition: none;` : 'transform: translateX(0); transition: transform 0.2s ease;'}
               >
                 <span class="gallery-cover">
-                  {#if item.coverUrl}<img src={item.coverUrl} alt="" loading="lazy" />{:else}<span>{albumTitle(item).slice(0, 1)}</span>{/if}
+                  {#if item.coverUrl}<img src={item.coverUrl} alt="" loading="lazy" />{:else}<span>{(card.setTitle ?? albumTitle(item)).slice(0, 1)}</span>{/if}
+                  {#if card.setCount}
+                    <span class="set-badge">{card.setCount} VOLS</span>
+                  {/if}
                 </span>
                 {#if showTitle || showYear || showArtist || showTags}
                   <span class="gallery-meta">
-                    {#if showTitle}<strong>{albumTitle(item)}</strong>{/if}
+                    {#if showTitle}<strong>{card.setTitle ?? albumTitle(item)}</strong>{/if}
                     {#if showArtist}<small>{artist(item)}</small>{/if}
-                    {#if showYear}<small>{item.releaseDate ?? '—'}</small>{/if}
+                    {#if showYear}<small>{card.setCount ? `Collection · ${card.setCount} discs` : (item.releaseDate ?? '—')}</small>{/if}
                     {#if showTags && tags(item).length}<small>{tags(item).join(' · ')}</small>{/if}
                   </span>
                 {/if}
@@ -419,6 +525,7 @@
   }
 
   .gallery-cover {
+    position: relative;
     aspect-ratio: 1;
     display: grid;
     place-items: center;
@@ -426,6 +533,57 @@
     background: #20231d;
     color: var(--signal);
     font: 40px Georgia, serif;
+  }
+
+  .swipe-container.is-set {
+    box-shadow: 0 -2px 0 rgba(198, 255, 82, 0.28), 0 -4px 0 rgba(198, 255, 82, 0.12);
+  }
+
+  .set-badge {
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    padding: 3px 6px;
+    border-radius: 4px;
+    background: rgba(14, 15, 14, 0.88);
+    border: 1px solid rgba(198, 255, 82, 0.45);
+    color: var(--signal);
+    font: 600 8px ui-monospace, monospace;
+    letter-spacing: 0.08em;
+  }
+
+  .set-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 2px 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .set-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 28px;
+    padding: 0 10px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--signal);
+    font: 10px ui-monospace, monospace;
+    cursor: pointer;
+  }
+
+  .set-back-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+  }
+
+  .set-crumb-title {
+    color: #f2f3ef;
+    font: 600 11px ui-monospace, monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
   }
 
   .gallery-cover img {
