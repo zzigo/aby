@@ -21,7 +21,7 @@
 
   function onKeydown(event: KeyboardEvent) {
     const target = event.target as HTMLElement | null;
-    if (event.repeat || event.metaKey || event.ctrlKey || event.altKey || !/^[0-8]$/.test(event.key)) return;
+    if (event.repeat || event.metaKey || event.ctrlKey || event.altKey || !/^[0-9]$/.test(event.key)) return;
     if (target?.matches('input, textarea, select, [contenteditable="true"]')) return;
     if (status !== 'ready') {
       if (status === 'missing' || status === 'failed') {
@@ -64,7 +64,7 @@
     {:else if status === 'failed'}
       <span class="failure" title={error}>ANALYSIS FAILED</span><button class="run" onclick={() => onanalyze?.()}>RETRY</button>
     {:else if status === 'missing'}
-      <button class="run" onclick={() => onanalyze?.()}>ANALYZE</button><span>press 1–8</span>
+      <button class="run" onclick={() => onanalyze?.()}>ANALYZE</button><span>press 1–9</span>
     {:else}
       <span>analysis unavailable</span>
     {/if}

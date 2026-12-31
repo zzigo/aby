@@ -44,7 +44,7 @@
 
 <div class="asset-analysis" ontouchstart={(event) => event.stopPropagation()} ontouchend={(event) => event.stopPropagation()} role="region" aria-label="Analysis">
   <div class="stage" bind:this={stage} onpointerdown={seekFromPointer} role="slider" tabindex="0" aria-label="Analysis playback cursor" aria-valuemin={0} aria-valuemax={durationMs} aria-valuenow={playheadMs}>
-    <AnalysisCanvas analysis={view.analysis} playheadS={playheadMs / 1000} drawWave />
+    <AnalysisCanvas analysis={view.analysis} playheadS={playheadMs / 1000} />
     {#if view.analysis}
       <span class="playhead" style={`left:${durationMs > 0 ? (playheadMs / durationMs) * 100 : 0}%`}></span>
     {:else}
@@ -52,7 +52,7 @@
         {#if view.status === 'running'}Analyzing · EBU R128, tonal balance, harmonicity, rhythm, timbre…
         {:else if view.status === 'failed'}{view.error}
         {:else if view.status === 'unavailable'}Analysis unavailable for this asset.
-        {:else}Not analyzed yet · press ANALYZE or any key 1–8{/if}
+        {:else}Not analyzed yet · press ANALYZE or any key 1–9{/if}
       </div>
     {/if}
     <span class="clock start">00:00</span><span class="clock end">{formatDuration(durationMs)}</span>

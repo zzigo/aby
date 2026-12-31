@@ -251,7 +251,7 @@
   <section class="viewer" aria-label="Layered analysis">
     {#if selected}
       <div class="stage" bind:this={stage} onpointerdown={seekFromPointer} role="slider" tabindex="0" aria-label="Seek" aria-valuemin={0} aria-valuemax={analysis?.source.durationS ?? 0} aria-valuenow={playheadS}>
-        <AnalysisCanvas {analysis} {playheadS} drawWave />
+        <AnalysisCanvas {analysis} {playheadS} />
         {#if analysis}<span class="playhead" style={`left:${(playheadS / analysis.source.durationS) * 100}%`}></span>{/if}
         {#if !analysis}<div class="stage-empty">{selected.status === 'failed' ? selected.error : selected.status === 'downloading' ? 'Downloading audio from YouTube…' : 'Analyzing… loudness, tonal balance, harmonicity, rhythm, timbre'}</div>{/if}
       </div>
@@ -260,7 +260,7 @@
         <audio bind:this={audio} src={selected.status === 'downloading' ? undefined : `/api/analysis/captures/${selected.id}/audio`} preload="metadata" onplay={() => playing = true} onpause={() => playing = false}></audio>
         <button onclick={() => audio && (audio.paused ? audio.play() : audio.pause())}>{playing ? 'PAUSE' : 'PLAY'}</button>
         <span>{clock(playheadS)} / {clock(analysis?.source.durationS ?? selected.durationS ?? 0)}</span>
-        <span class="hint">space play · 1–8 layers · 0 all · r rec</span>
+        <span class="hint">space play · 1–9 layers · 0 all · r rec</span>
       </div>
       {#if analysis}<AnalysisSummary {analysis} onseek={seek} />{/if}
     {:else}

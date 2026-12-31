@@ -12,7 +12,8 @@ export const ANALYSIS_LAYERS = [
   { key: 'rhythm', hotkey: '5', short: 'RHY', title: 'Rhythmic change', color: '#c79bff' },
   { key: 'beats', hotkey: '6', short: 'BPM', title: 'Beats and local tempo', color: '#ffffff' },
   { key: 'zones', hotkey: '7', short: 'ZON', title: 'Timbral zones', color: '#ff9fe0' },
-  { key: 'timbre', hotkey: '8', short: 'TMB', title: 'Timbral trajectory', color: '#c6ff52' }
+  { key: 'timbre', hotkey: '8', short: 'TMB', title: 'Timbral trajectory', color: '#c6ff52' },
+  { key: 'waveform', hotkey: '9', short: 'WAV', title: 'Waveform', color: '#9ea39a' }
 ] as const;
 
 export type AnalysisLayerKey = (typeof ANALYSIS_LAYERS)[number]['key'];

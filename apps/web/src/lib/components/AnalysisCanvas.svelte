@@ -29,7 +29,7 @@
     ctx.clearRect(0, 0, size.width, size.height);
     if (!analysis) return;
     const view = { width: size.width, height: size.height, durationS: analysis.source.durationS };
-    if (drawWave) drawWaveform(ctx, analysis, view);
+    if (drawWave || $activeLayers.has('waveform')) drawWaveform(ctx, analysis, view);
     drawLayers(ctx, analysis, view, $activeLayers);
   });
 </script>
