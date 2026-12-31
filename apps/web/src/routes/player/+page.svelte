@@ -482,8 +482,8 @@
       }
 
       if (event.code === 'Space') {
-        if (target?.closest('button, a')) return;
         event.preventDefault();
+        if (target instanceof HTMLElement && target.closest('button')) target.blur();
         const audio = document.querySelector<HTMLAudioElement>('.persistent-player audio');
         if (audio) {
           window.dispatchEvent(new Event('aby:toggle-playback'));

@@ -1053,6 +1053,35 @@
     if (typing) return;
 
     const k = e.key.toLowerCase();
+    if (e.code === 'Space') {
+      e.preventDefault();
+      if (videoEl) {
+        if (videoEl.paused) void videoEl.play().catch(() => {});
+        else videoEl.pause();
+        wakeControls();
+      }
+      return;
+    }
+    if (!e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey && /^[0-9]$/.test(e.key)) {
+      if (videoEl && Number.isFinite(videoEl.duration) && videoEl.duration > 0) {
+        e.preventDefault();
+        videoEl.currentTime = (Number(e.key) / 10) * videoEl.duration;
+        wakeControls();
+      }
+      return;
+    }
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      seekBy(e.shiftKey ? -60 : -10);
+      wakeControls();
+      return;
+    }
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      seekBy(e.shiftKey ? 60 : 10);
+      wakeControls();
+      return;
+    }
     if (e.key === 'Escape') {
       if (openMenu) openMenu = null;
       else if (infoOpen) infoOpen = false;

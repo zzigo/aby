@@ -47,6 +47,15 @@
       ]
     },
     {
+      title: 'View · Cinema Player',
+      shortcuts: [
+        ['Space', 'Play / pause film'],
+        ['0–9', 'Jump to 0%–90% of video duration (YouTube-style)'],
+        ['← / →', 'Seek −10 s / +10 s (Shift: ±60 s)'],
+        ['F / I / C / S / A', 'Fullscreen / Info / Captions / Subtitles / Audio']
+      ]
+    },
+    {
       title: 'Analysis',
       shortcuts: [
         ['Space', 'Play / pause the selected capture'],
@@ -115,6 +124,9 @@
         return;
       }
       if (event.shiftKey) return;
+
+      const inActiveCinema = page.url.pathname.startsWith('/view') && Boolean(document.querySelector('video'));
+      if (inActiveCinema) return;
 
       if (lower === 'g') {
         event.preventDefault();
