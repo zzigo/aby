@@ -1526,7 +1526,7 @@
       "notes": ""
     },
     "autres": {
-      "status": "pending",
+      "status": "migrated_verified",
       "files": 325,
       "bytes": 2617491338,
       "audio_files": 316,
@@ -1534,10 +1534,18 @@
       "video_files": 0,
       "util_patch_files": 0,
       "migrated_items": [],
-      "notes": ""
+      "notes": "Batch 5 (2026-12-31): 25 albums, 293 tracks, 24/25 covers; 1 duplicate Hommage a Brassens & 1 already-registered Roland Dyens Vol. 1 skipped.",
+      "migrated_at": "2026-12-31T19:22:20.751894+00:00",
+      "batch": 5,
+      "summary": {
+        "albums": 25,
+        "tracks": 293,
+        "covers": 24,
+        "note": "Batch 5 (2026-12-31): 25 albums, 293 tracks, 24/25 covers; 1 duplicate Hommage a Brassens & 1 already-registered Roland Dyens Vol. 1 skipped."
+      }
     },
     "caribe": {
-      "status": "pending",
+      "status": "migrated_verified",
       "files": 655,
       "bytes": 3066467267,
       "audio_files": 649,
@@ -1545,10 +1553,18 @@
       "video_files": 0,
       "util_patch_files": 1,
       "migrated_items": [],
-      "notes": ""
+      "notes": "Batch 5 (2026-12-31): 40/40 albums, 649 tracks, 34/40 covers.",
+      "migrated_at": "2026-12-31T19:22:20.751894+00:00",
+      "batch": 5,
+      "summary": {
+        "albums": 40,
+        "tracks": 649,
+        "covers": 34,
+        "note": "Batch 5 (2026-12-31): 40/40 albums, 649 tracks, 34/40 covers."
+      }
     },
     "tango": {
-      "status": "pending",
+      "status": "migrated_verified",
       "files": 1048,
       "bytes": 3149943235,
       "audio_files": 1037,
@@ -1556,7 +1572,15 @@
       "video_files": 0,
       "util_patch_files": 1,
       "migrated_items": [],
-      "notes": ""
+      "notes": "Batch 5 (2026-12-31): 74 albums, 1,297 tracks, 65/74 covers; 27 Los Clasicos Argentinos volumes grouped into albumSet; 2 scores in 06 scores/21LAT/ + Zotero; 1 unsupported Ruben Juarez WMA pending retry.",
+      "migrated_at": "2026-12-31T19:22:20.751894+00:00",
+      "batch": 5,
+      "summary": {
+        "albums": 74,
+        "tracks": 1297,
+        "covers": 65,
+        "note": "Batch 5 (2026-12-31): 74 albums, 1,297 tracks, 65/74 covers; 27 Los Clasicos Argentinos volumes grouped into albumSet; 2 scores in 06 scores/21LAT/ + Zotero; 1 unsupported Ruben Juarez WMA pending retry."
+      }
     },
     "brasil": {
       "status": "pending",
