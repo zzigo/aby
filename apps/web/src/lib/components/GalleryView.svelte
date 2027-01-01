@@ -356,7 +356,7 @@
                 style={activeSwipeKey === card.key ? `transform: translateX(${activeSwipeOffset}px); transition: none;` : 'transform: translateX(0); transition: transform 0.2s ease;'}
               >
                 <span class="gallery-cover">
-                  {#if item.coverUrl}<img src={tileSize === 'huge' ? item.coverUrl : `${item.coverUrl}?w=360`} alt="" loading="lazy" decoding="async" />{:else}<span>{(card.setTitle ?? albumTitle(item)).slice(0, 1)}</span>{/if}
+                  {#if item.coverUrl}<img src={tileSize === 'huge' ? item.coverUrl : `${item.coverUrl}${item.coverUrl.includes('?') ? '&' : '?'}w=360`} alt="" loading="lazy" decoding="async" />{:else}<span>{(card.setTitle ?? albumTitle(item)).slice(0, 1)}</span>{/if}
                   {#if card.setCount}
                     <span class="set-badge">{card.setCount} VOLS</span>
                   {/if}

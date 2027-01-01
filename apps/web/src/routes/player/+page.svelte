@@ -1333,7 +1333,7 @@
         {/if}
         <button class="catalog-primary" onclick={() => playFromCatalog(item)} onpointerdown={(event) => startItemGesture(event, item)} onpointerup={(event) => endItemGesture(event, item)} onpointercancel={(event) => cancelItemGesture(event, item)}>
           <span class="catalog-index">{item.trackNumber ? String(item.trackNumber).padStart(2, '0') : '—'}</span>
-          {#if item.coverUrl}<img src={item.coverUrl} alt="" />{:else}<span class="catalog-cover-fallback">A</span>{/if}
+          {#if item.coverUrl}<img src={`${item.coverUrl}${item.coverUrl.includes('?') ? '&' : '?'}w=64`} alt="" loading="lazy" decoding="async" />{:else}<span class="catalog-cover-fallback">A</span>{/if}
           <span class="catalog-copy"><strong>{displayTrackTitle(item.recordingTitle, item.trackNumber)}</strong><small>{item.albumArtist ?? item.creator ?? item.workTitle}</small></span>
           <span class="catalog-duration">{formatDuration(item.asset.technicalMetadata.durationMs)}</span>
         </button>

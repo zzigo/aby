@@ -15,8 +15,14 @@ export function sortImageCandidates(candidates: ImageCandidate[] = []): ImageCan
   );
 }
 
+function isUsableCoverCandidate(candidate: ImageCandidate): boolean {
+  if (!candidate?.url) return false;
+  if (candidate.url.includes('spacer.gif')) return false;
+  return true;
+}
+
 export function preferredCoverCandidate(candidates: ImageCandidate[] = []): ImageCandidate | undefined {
-  const sorted = sortImageCandidates(candidates);
+  const sorted = sortImageCandidates(candidates).filter(isUsableCoverCandidate);
   return sorted.find((candidate) => candidate.kind === 'cover')
     ?? sorted.find((candidate) => candidate.kind === 'feature');
 }

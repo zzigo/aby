@@ -1232,7 +1232,52 @@ export class PostgresAbyRepository implements AbyRepository {
   }
 
   async getCatalogItem(ownerId: string, assetId: string): Promise<CatalogItem | null> {
-    return (await this.listCatalog(ownerId)).find((item) => item.asset.id === assetId) ?? null;
+    const result = await this.#pool.query(
+      `SELECT a.*,r.title AS recording_title,r.work_id,r.album_id,r.metadata AS recording_metadata,
+        w.title AS work_title,al.title AS album_title,
+        EXISTS(SELECT 1 FROM aby.timed_text_documents tt
+          WHERE tt.owner_id=a.owner_id AND tt.asset_id=a.id AND tt.text_type='lyrics' AND tt.is_current) AS has_lyrics,
+        COALESCE(jsonb_agg(jsonb_build_object(
+          'id',s.id,
+          'startTimeMs',s.start_time_ms,
+          'endTimeMs',s.end_time_ms,
+          'label',s.label,
+          'sourceContext',s.source_context
+        ) ORDER BY s.start_time_ms) FILTER (WHERE s.id IS NOT NULL),'[]'::jsonb) AS segments
+       FROM aby.assets a
+       JOIN aby.recordings r ON r.id=a.recording_id
+       JOIN aby.works w ON w.id=r.work_id
+       LEFT JOIN aby.albums al ON al.id=r.album_id
+       LEFT JOIN aby.segments s ON s.asset_id=a.id AND s.owner_id=a.owner_id
+       WHERE a.owner_id=$1 AND a.id=$2 AND a.state='active'
+       GROUP BY a.id,r.title,r.work_id,r.album_id,r.metadata,w.title,al.title`,
+      [ownerId, assetId]
+    );
+    const row = result.rows[0];
+    if (!row) return null;
+    const asset = mapAsset(row);
+    const coverUrl = coverDeliveryUrl(asset);
+    return {
+      asset,
+      workTitle: asset.canonicalMetadata.title || row.work_title,
+      recordingTitle: asset.canonicalMetadata.recordingTitle || row.recording_title,
+      ...(row.album_id ? { albumId: row.album_id } : {}),
+      ...(asset.canonicalMetadata.albumTitle || row.album_title ? { albumTitle: asset.canonicalMetadata.albumTitle || row.album_title } : {}),
+      ...(asset.canonicalMetadata.trackNumber || row.recording_metadata?.trackNumber ? { trackNumber: Number(asset.canonicalMetadata.trackNumber || row.recording_metadata.trackNumber) } : {}),
+      ...(asset.canonicalMetadata.creator ? { creator: asset.canonicalMetadata.creator } : {}),
+      ...(asset.canonicalMetadata.albumArtist ? { albumArtist: asset.canonicalMetadata.albumArtist } : {}),
+      ...(coverUrl ? { coverUrl } : {}),
+      ...(asset.canonicalMetadata.releaseDate ? { releaseDate: asset.canonicalMetadata.releaseDate } : {}),
+      ...(asset.canonicalMetadata.label ? { label: asset.canonicalMetadata.label } : {}),
+      hasLyrics: Boolean(row.has_lyrics),
+      segments: row.segments.map((segment: { id: string; startTimeMs: number | string; endTimeMs: number | string; label?: string | null; sourceContext?: string }) => ({
+        id: segment.id,
+        startTimeMs: Number(segment.startTimeMs),
+        endTimeMs: Number(segment.endTimeMs),
+        ...(segment.label ? { label: segment.label } : {}),
+        ...(segment.sourceContext ? { sourceContext: segment.sourceContext } : {})
+      }))
+    };
   }
 
   async updateCatalogItem(ownerId: string, assetId: string, input: TrackEdit): Promise<CatalogItem> {

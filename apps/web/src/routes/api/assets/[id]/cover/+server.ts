@@ -79,11 +79,49 @@ async function resizeToJpeg(inputPath: string, outputPath: string, width: number
   }
 }
 
+// In-memory TTL cache for assetId -> preferred cover candidate so Gallery burst loads
+// serve straight from /tmp/aby-cover-cache with ZERO Postgres queries.
+type CachedCoverEntry = {
+  candidate: ReturnType<typeof preferredCoverCandidate> | null;
+  expiresAt: number;
+};
+const COVER_META_TTL_MS = 10 * 60 * 1000;
+const COVER_META_MAX_ENTRIES = 6000;
+const coverMetaCache = new Map<string, CachedCoverEntry>();
+
+function getCachedCandidate(key: string): CachedCoverEntry | undefined {
+  const entry = coverMetaCache.get(key);
+  if (!entry) return undefined;
+  if (Date.now() > entry.expiresAt) {
+    coverMetaCache.delete(key);
+    return undefined;
+  }
+  return entry;
+}
+
+function setCachedCandidate(key: string, candidate: ReturnType<typeof preferredCoverCandidate> | null): void {
+  if (coverMetaCache.size >= COVER_META_MAX_ENTRIES) {
+    const oldestKey = coverMetaCache.keys().next().value;
+    if (oldestKey) coverMetaCache.delete(oldestKey);
+  }
+  coverMetaCache.set(key, { candidate, expiresAt: Date.now() + COVER_META_TTL_MS });
+}
+
 export const GET: RequestHandler = async (event) => {
-  const item = await getRepository().getCatalogItem(ownerFor(event), event.params.id);
-  if (!item) throw new AbyError('asset_not_found', 'Asset not found', 404);
-  const candidate = preferredCoverCandidate(item.asset.canonicalMetadata.imageCandidates);
-  if (!candidate) throw new AbyError('cover_not_found', 'Cover not found', 404);
+  const ownerId = ownerFor(event);
+  const assetId = event.params.id;
+  const cacheKey = `${ownerId}:${assetId}`;
+  const cachedEntry = getCachedCandidate(cacheKey);
+  let candidate: ReturnType<typeof preferredCoverCandidate> | null | undefined;
+  if (cachedEntry) {
+    candidate = cachedEntry.candidate;
+  } else {
+    const asset = await getRepository().getAsset(ownerId, assetId);
+    if (!asset) throw new AbyError('asset_not_found', 'Asset not found', 404);
+    candidate = preferredCoverCandidate(asset.canonicalMetadata.imageCandidates) ?? null;
+    setCachedCandidate(cacheKey, candidate);
+  }
+  if (!candidate) return new Response(null, { status: 404, headers: { 'cache-control': 'public, max-age=300' } });
 
   const widthBucket = parseWidthBucket(event.url.searchParams.get('w'));
   const objectKey = candidate.provenance?.artifactObjectKey;
@@ -127,7 +165,7 @@ export const GET: RequestHandler = async (event) => {
     } else {
       const source = new URL(candidate.url);
       if (!ALLOWED_HOSTS.some((host) => source.hostname === host || source.hostname.endsWith(`.${host}`))) {
-        throw new AbyError('cover_source_invalid', 'Cover source is not allowed', 400);
+        return new Response(null, { status: 404, headers: { 'cache-control': 'public, max-age=300' } });
       }
       fetchUrl = source.toString();
     }
@@ -226,5 +264,6 @@ export const POST: RequestHandler = (event) => api('asset.cover.upload', async (
       provenance: { artifactObjectKey: objectKey, contentType: file.type, originalFilename: file.name || `cover${extname(localPath)}` }
     }, ...prior]
   });
+  coverMetaCache.delete(`${ownerId}:${item.asset.id}`);
   return { item: updated };
 });

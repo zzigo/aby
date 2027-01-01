@@ -393,7 +393,7 @@
           >
             <span class="sf-thumb">
               {#if (result.kind === 'album' || result.kind === 'track' || result.kind === 'set') && result.coverUrl}
-                <img src={result.coverUrl} alt="" />
+                <img src={`${result.coverUrl}${result.coverUrl.includes('?') ? '&' : '?'}w=64`} alt="" loading="lazy" decoding="async" />
               {:else}
                 <span class="sf-badge">{result.kind.toUpperCase()}</span>
               {/if}

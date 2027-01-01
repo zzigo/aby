@@ -507,7 +507,7 @@
                 <td class:cover-col={column === 'cover'} class:title-col={column === 'title'} class:mono={['year', 'quality', 'durationMs', 'sizeBytes', 'source'].includes(column)} title={display(row, column)}>
                   {#if column === 'cover'}
                     {#if row.coverUrl}
-                      <img class="ws-thumb" src={`${row.coverUrl}?w=64`} alt="" loading="lazy" decoding="async" />
+                      <img class="ws-thumb" src={`${row.coverUrl}${row.coverUrl.includes('?') ? '&' : '?'}w=64`} alt="" loading="lazy" decoding="async" />
                     {:else}
                       <span class="ws-thumb-missing" title="Missing cover">·</span>
                     {/if}
@@ -560,7 +560,7 @@
               <td colspan={visibleColumns.length + 1} class="group-label">
                 <span class="gtog">{expandedGroups.has(group.key) ? '▾' : '▸'}</span>
                 {#if groupCover}
-                  <img class="ws-thumb group-thumb" src={`${groupCover}?w=64`} alt="" loading="lazy" decoding="async" />
+                  <img class="ws-thumb group-thumb" src={`${groupCover}${groupCover.includes('?') ? '&' : '?'}w=64`} alt="" loading="lazy" decoding="async" />
                 {:else}
                   <span class="ws-thumb-missing group-thumb" title="Missing cover">·</span>
                 {/if}
@@ -578,7 +578,7 @@
                     <td class:cover-col={column === 'cover'} class:title-col={column === 'title'} class:mono={['year', 'quality', 'durationMs', 'sizeBytes', 'source'].includes(column)} title={display(row, column)}>
                       {#if column === 'cover'}
                         {#if row.coverUrl}
-                          <img class="ws-thumb" src={`${row.coverUrl}?w=64`} alt="" loading="lazy" decoding="async" />
+                          <img class="ws-thumb" src={`${row.coverUrl}${row.coverUrl.includes('?') ? '&' : '?'}w=64`} alt="" loading="lazy" decoding="async" />
                         {:else}
                           <span class="ws-thumb-missing" title="Missing cover">·</span>
                         {/if}
