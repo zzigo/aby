@@ -690,7 +690,6 @@
     coverFlipped = false;
     lyricsOpen = false;
     lyricsDocument = null;
-    drawerOpen = false;
     message = '';
     try {
       const context = playbackContext(item);
@@ -707,7 +706,6 @@
 
   async function playSegment(item: CatalogItem, segment: CatalogSegment) {
     selected = item;
-    drawerOpen = false;
     try {
       await loadSegmentPlayback(
         item.asset.id,
@@ -1352,13 +1350,12 @@
           onselect={(item) => {
             selected = item;
             viewIndex = 0;
-            drawerOpen = false;
             void playItem(item);
           }}
         />
       {:else if catalogMode === 'album'}
         {#each albumGroups as album (album.id)}
-          <details class="album-group ontology-root">
+          <details class="album-group ontology-root" class:is-playing={album.items.some((it) => it.asset.id === $currentPlayback?.assetId)}>
             <summary><span>{album.title}</span><span class="album-meta"><small>{album.items.length} tracks</small></span></summary>
             {#if album.albumId}<button class="album-edit-button" onclick={() => editAlbumById(album.albumId!)} aria-label={`Edit album ${album.title}`} title="Edit album">✎</button>{/if}
             {#each album.items as item (item.asset.id)}{@render trackRow(item)}{/each}
@@ -1369,7 +1366,7 @@
           <section class="work-group"><h3>{work.title}</h3>
             {#each work.direct as item (item.asset.id)}{@render trackRow(item)}{/each}
             {#each work.albums as album (album.id)}
-              <details class="album-group"><summary><span>{album.title}</span><span class="album-meta"><small>version · {album.items.length}</small></span></summary><button class="album-edit-button" onclick={() => editAlbumById(album.id)} aria-label={`Edit version ${album.title}`} title="Edit album version">✎</button>{#each album.items as item (item.asset.id)}{@render trackRow(item)}{/each}</details>
+              <details class="album-group" class:is-playing={album.items.some((it) => it.asset.id === $currentPlayback?.assetId)}><summary><span>{album.title}</span><span class="album-meta"><small>version · {album.items.length}</small></span></summary><button class="album-edit-button" onclick={() => editAlbumById(album.id)} aria-label={`Edit version ${album.title}`} title="Edit album version">✎</button>{#each album.items as item (item.asset.id)}{@render trackRow(item)}{/each}</details>
             {/each}
           </section>
         {:else}<p class="catalog-empty">No matching items.</p>{/each}
@@ -1448,7 +1445,7 @@
   .trk-title{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   @media (max-width:760px){.album-tracklist-sheet{right:46px;width:min(300px,calc(100vw - 54px));padding:14px 12px 52px 20px;background:rgba(10,11,10,.62)}.tracklist-row{font-size:14.5px;padding:9px 6px 9px 10px}}
   .ontology-root{border-top:0;border-bottom:1px solid var(--line)}
-  .album-group{position:relative;margin:0;border-top:1px solid var(--line)}.album-group summary{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:7px 52px 7px 14px;box-sizing:border-box;cursor:pointer;font-size:12px;background:#121411;list-style-position:inside}.album-group summary small{color:var(--muted);font:9px ui-monospace,monospace}.album-group[open] summary{background:#181b16}.album-meta{display:flex;align-items:center;gap:8px}.album-edit-button{position:absolute;z-index:3;top:6px;right:8px;width:36px;height:32px;border:1px solid transparent;background:#151714;color:var(--muted);font-size:16px}.album-edit-button:hover,.album-edit-button:focus-visible{border-color:var(--signal);color:var(--signal)}
+  .album-group{position:relative;margin:0;border-top:1px solid var(--line)}.album-group.is-playing{outline:1.5px solid var(--signal);outline-offset:-1.5px;box-shadow:inset 0 0 18px rgba(198,255,82,.09)}.album-group.is-playing>summary{color:var(--signal)}.album-group summary{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:7px 52px 7px 14px;box-sizing:border-box;cursor:pointer;font-size:12px;background:#121411;list-style-position:inside}.album-group summary small{color:var(--muted);font:9px ui-monospace,monospace}.album-group[open] summary{background:#181b16}.album-meta{display:flex;align-items:center;gap:8px}.album-edit-button{position:absolute;z-index:3;top:6px;right:8px;width:36px;height:32px;border:1px solid transparent;background:#151714;color:var(--muted);font-size:16px}.album-edit-button:hover,.album-edit-button:focus-visible{border-color:var(--signal);color:var(--signal)}
   .catalog-items article{position:relative;overflow:hidden;touch-action:pan-y}.catalog-primary{position:relative;z-index:1;padding-right:68px;transition:transform .16s ease;background:var(--surface)}.actions-open .catalog-primary{transform:translateX(92px)}
   .item-actions{position:absolute;inset:0 auto 0 0;width:92px;display:grid;grid-template-columns:1fr 1fr;background:var(--signal)}.item-actions button{border:0;border-right:1px solid #1c2117;background:transparent;color:#10110f;font-size:20px}
   .catalog-edit{position:absolute;z-index:2;top:50%;right:12px;width:38px;height:38px;padding:0;transform:translateY(-50%);border:0;background:transparent;color:var(--muted);font-size:17px}.catalog-edit:hover,.catalog-edit:focus-visible{color:var(--signal)}.actions-open .catalog-edit{pointer-events:none;opacity:0}

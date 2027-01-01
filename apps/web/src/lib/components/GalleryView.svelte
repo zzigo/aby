@@ -2,6 +2,7 @@
   import { onMount } from 'svelte';
   import { SvelteMap } from 'svelte/reactivity';
   import type { CatalogItem } from '@zztt/aby-domain';
+  import { currentPlayback } from '$lib/player';
   import { coverFinish, COVER_FINISH_OPTIONS, type CoverFinish } from '$lib/cover-finish';
 
   export type GalleryTileSize = 'small' | 'medium' | 'large' | 'huge';
@@ -77,6 +78,21 @@
     }
     activeSwipeKey = null;
     activeSwipeOffset = 0;
+  }
+
+  const playingAssetId = $derived($currentPlayback?.assetId ?? null);
+  const playingAlbumKey = $derived.by(() => {
+    if (!playingAssetId) return null;
+    const hit = items.find((it) => it.asset.id === playingAssetId);
+    return hit ? albumKey(hit) : null;
+  });
+
+  function isCardPlaying(card: { key: string; item: CatalogItem; setMembers?: Array<{ key: string; item: CatalogItem }> }): boolean {
+    if (!playingAssetId) return false;
+    if (card.setMembers) {
+      return card.setMembers.some((m) => m.key === playingAlbumKey || m.item.asset.id === playingAssetId);
+    }
+    return card.key === playingAlbumKey || card.item.asset.id === playingAssetId;
   }
 
   function handleSelect(item: CatalogItem, event: MouseEvent) {
@@ -336,13 +352,15 @@
         <div class="gallery-grid" class:small={tileSize === 'small'} class:large={tileSize === 'large'} class:huge={tileSize === 'huge'} onwheel={handleCrateWheel}>
           {#each group.cards as card (card.key)}
             {@const item = card.item}
-            <div class="swipe-container" class:is-set={Boolean(card.setTitle)}>
+            {@const playing = isCardPlaying(card)}
+            <div class="swipe-container" class:is-set={Boolean(card.setTitle)} class:is-playing={playing}>
               {#if ondelete && !card.setTitle}
                 <div class="swipe-delete-indicator" aria-hidden="true">DELETE</div>
               {/if}
               <button
                 type="button"
                 class="gallery-album"
+                class:is-playing={playing}
                 onclick={(e) => {
                   if (card.setTitle) {
                     openSetTitle = card.setTitle;
@@ -357,6 +375,9 @@
               >
                 <span class="gallery-cover">
                   {#if item.coverUrl}<img src={tileSize === 'huge' ? item.coverUrl : `${item.coverUrl}${item.coverUrl.includes('?') ? '&' : '?'}w=360`} alt="" loading="lazy" decoding="async" />{:else}<span>{(card.setTitle ?? albumTitle(item)).slice(0, 1)}</span>{/if}
+                  {#if playing}
+                    <span class="playing-badge" aria-label="Now playing"></span>
+                  {/if}
                   {#if card.setCount}
                     <span class="set-badge">{card.setCount} VOLS</span>
                   {/if}
@@ -607,6 +628,42 @@
     position: relative;
     overflow: hidden;
     background: #000;
+    transition: box-shadow 0.2s ease, outline-color 0.2s ease;
+  }
+
+  .swipe-container.is-playing {
+    outline: 2px solid var(--signal);
+    outline-offset: -2px;
+    box-shadow: 0 0 0 1px var(--signal), 0 0 22px rgba(198, 255, 82, 0.28);
+    z-index: 2;
+  }
+
+  .gallery-grid.huge .swipe-container.is-playing {
+    outline: none;
+    box-shadow: none;
+  }
+
+  .gallery-grid.huge .swipe-container.is-playing .gallery-cover {
+    outline: 2px solid var(--signal);
+    outline-offset: 3px;
+    box-shadow: 0 0 28px rgba(198, 255, 82, 0.34), 0 22px 54px rgba(0, 0, 0, 0.65);
+  }
+
+  .gallery-album.is-playing .gallery-meta strong {
+    color: var(--signal);
+  }
+
+  .playing-badge {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--signal);
+    box-shadow: 0 0 0 2px rgba(10, 11, 10, 0.78), 0 0 10px var(--signal);
+    z-index: 3;
+    pointer-events: none;
   }
 
   .swipe-delete-indicator {
