@@ -296,7 +296,7 @@
   }
 
   function isPlayableAudio(row: WorkspaceRow): boolean {
-    return row.type === 'asset' && row.media === 'audio';
+    return row.type === 'track' && row.media === 'audio';
   }
 
   async function playWorkspaceRow(row: WorkspaceRow) {
@@ -307,7 +307,10 @@
         return;
       }
       try {
-        await loadPlayback(row.id, row.title, row.creator || row.work || 'Aby');
+        const albumId = typeof row.albumGroupKey === 'string' && !row.albumGroupKey.startsWith('work:')
+          ? row.albumGroupKey
+          : undefined;
+        await loadPlayback(row.id, row.title, row.creator || row.work || 'Aby', albumId ? { albumId } : undefined);
         message = '';
       } catch (error) {
         message = error instanceof Error ? error.message : 'Playback failed';
