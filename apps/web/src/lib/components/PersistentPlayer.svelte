@@ -18,8 +18,52 @@
   let durationMs = $state(0);
   let isPlaying = $state(false);
   let isDragging = $state(false);
+  let rafId = 0;
+  let anchorMediaMs = 0;
+  let anchorPerfMs = 0;
 
-  const progressPercent = $derived(durationMs > 0 ? (currentTimeMs / durationMs) * 100 : 0);
+  const progressRatio = $derived(durationMs > 0 ? Math.max(0, Math.min(1, currentTimeMs / durationMs)) : 0);
+  const progressPercent = $derived(progressRatio * 100);
+
+  function syncAnchor(mediaMs: number) {
+    anchorMediaMs = mediaMs;
+    anchorPerfMs = performance.now();
+  }
+
+  function stopPlaybackLoop() {
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+  }
+
+  function startPlaybackLoop() {
+    stopPlaybackLoop();
+    if (!audio || audio.paused) return;
+    syncAnchor(audio.currentTime * 1000);
+    const step = (now: number) => {
+      if (!audio || audio.paused) {
+        rafId = 0;
+        return;
+      }
+      if (!isDragging) {
+        enforceSegmentEnd();
+        const mediaMs = audio.currentTime * 1000;
+        if (Math.abs(mediaMs - anchorMediaMs) > 0.5) {
+          anchorMediaMs = mediaMs;
+          anchorPerfMs = now;
+        }
+        // Smoothly interpolate between audio clock ticks (clamped to 280ms so buffering never drifts)
+        const elapsed = audio.readyState >= 3 ? Math.min(280, Math.max(0, (now - anchorPerfMs) * (audio.playbackRate || 1))) : 0;
+        const interpolated = anchorMediaMs + elapsed;
+        const clamped = durationMs > 0 ? Math.min(durationMs, interpolated) : interpolated;
+        currentTimeMs = clamped;
+        currentPlaybackTimeMs.set(clamped);
+      }
+      rafId = requestAnimationFrame(step);
+    };
+    rafId = requestAnimationFrame(step);
+  }
 
   function seekToSegmentStart() {
     if (!audio) return;
@@ -32,6 +76,7 @@
       audio.currentTime = 0;
     }
     currentTimeMs = audio.currentTime * 1000;
+    syncAnchor(currentTimeMs);
     currentPlaybackTimeMs.set(currentTimeMs);
     isPlaying = !audio.paused;
     playbackIsPlaying.set(isPlaying);
@@ -40,8 +85,12 @@
   function handleTimeUpdate() {
     if (!audio || isDragging) return;
     enforceSegmentEnd();
-    currentTimeMs = audio.currentTime * 1000;
-    currentPlaybackTimeMs.set(currentTimeMs);
+    const mediaMs = audio.currentTime * 1000;
+    syncAnchor(mediaMs);
+    if (!isPlaying) {
+      currentTimeMs = mediaMs;
+      currentPlaybackTimeMs.set(currentTimeMs);
+    }
   }
 
   function handleDurationChange() {
@@ -87,13 +136,20 @@
   }
 
   function handlePause() {
+    stopPlaybackLoop();
     isPlaying = false;
     playbackIsPlaying.set(false);
+    if (audio && !isDragging) {
+      currentTimeMs = audio.currentTime * 1000;
+      syncAnchor(currentTimeMs);
+      currentPlaybackTimeMs.set(currentTimeMs);
+    }
   }
 
   function handlePlay() {
     isPlaying = true;
     playbackIsPlaying.set(true);
+    startPlaybackLoop();
   }
 
   async function handleEnded() {
@@ -165,6 +221,7 @@
     }
     
     currentTimeMs = targetTimeMs;
+    syncAnchor(currentTimeMs);
     currentPlaybackTimeMs.set(currentTimeMs);
     audio.currentTime = currentTimeMs / 1000;
   }
@@ -214,7 +271,7 @@
         album: 'Aby'
       });
     });
-    return () => { unsubscribe(); window.removeEventListener('aby:toggle-playback', togglePlay); window.removeEventListener('keydown', handleSpace); };
+    return () => { stopPlaybackLoop(); unsubscribe(); window.removeEventListener('aby:toggle-playback', togglePlay); window.removeEventListener('keydown', handleSpace); };
   });
 </script>
 
@@ -255,11 +312,11 @@
       tabindex="0"
       style="position: absolute; inset: 0; cursor: ew-resize; display: flex; align-items: center; z-index: 1; touch-action: none;"
     >
-      <!-- Progress Fill -->
-      <div style="position: absolute; left: 0; top: 0; bottom: 0; width: {progressPercent}%; background: rgba(198, 255, 82, 0.16); pointer-events: none;"></div>
+      <!-- Progress Fill (GPU-composited scaleX) -->
+      <div class="progress-fill" style="transform: scaleX({progressRatio});"></div>
       
       <!-- Full Height Cursor Line -->
-      <div style="position: absolute; left: {progressPercent}%; top: 0; bottom: 0; width: 2px; background: var(--signal); pointer-events: none; z-index: 5; box-shadow: 0 0 10px var(--signal);"></div>
+      <div class="progress-cursor" style="left: {progressPercent}%;"></div>
     </div>
 
     <div class="player-content">
@@ -281,6 +338,8 @@
 
 <style>
   .persistent-player{position:fixed;z-index:20;inset:auto 0 0;height:var(--playbar-height);padding:0 0 env(safe-area-inset-bottom);background:#101110f0;backdrop-filter:blur(16px);border-top:1px solid var(--line);overflow:hidden;user-select:none}
+  .progress-fill{position:absolute;inset:0;transform-origin:left center;background:rgba(198,255,82,.16);pointer-events:none;will-change:transform}
+  .progress-cursor{position:absolute;top:0;bottom:0;width:2px;background:var(--signal);pointer-events:none;z-index:5;box-shadow:0 0 10px var(--signal);will-change:left}
   .player-content{position:absolute;inset:0 0 env(safe-area-inset-bottom);z-index:2;display:flex;align-items:center;gap:clamp(12px,2vw,28px);padding:0 clamp(10px,2vw,24px);pointer-events:none}
   .transport-control{position:relative;display:grid;place-items:center;width:56px;height:56px;flex:0 0 56px;margin:0;padding:0;border:1px solid var(--line);border-radius:50%;background:#101110b3;color:var(--signal);pointer-events:auto;cursor:pointer;touch-action:manipulation}
   .transport-control input{position:absolute;inset:0;width:100%;height:100%;padding:0;margin:0;opacity:.001;cursor:pointer;z-index:1}
@@ -294,6 +353,7 @@
     flex: 0 0 auto;
     white-space: nowrap;
     font-family: ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
     font-size: 1.1rem;
     line-height: 1;
     color: var(--signal);

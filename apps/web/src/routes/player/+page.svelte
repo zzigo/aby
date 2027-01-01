@@ -1437,7 +1437,7 @@
   .bar-tracklist-btn{width:auto !important;padding:0 10px !important;display:inline-flex !important;align-items:center;gap:6px;color:var(--muted) !important}
   .bar-tracklist-btn.active,.bar-tracklist-btn:hover{color:var(--signal) !important}
   .bar-trk-count{font:10px ui-monospace,monospace;letter-spacing:.04em}
-  .album-tracklist-sheet{position:absolute;top:0;right:0;bottom:0;z-index:19;width:min(360px,32vw);display:flex;flex-direction:column;padding:18px 20px 56px 28px;border:0;border-radius:0;background:linear-gradient(to left,rgba(10,11,10,.56) 62%,rgba(10,11,10,.18) 92%,transparent);backdrop-filter:blur(22px) saturate(1.2);-webkit-backdrop-filter:blur(22px) saturate(1.2);box-shadow:none;overflow:hidden}
+  .album-tracklist-sheet{position:absolute;top:0;right:52px;bottom:0;z-index:13;width:min(360px,calc(32vw - 24px));display:flex;flex-direction:column;padding:18px 16px 56px 28px;border:0;border-radius:0;background:linear-gradient(to left,rgba(10,11,10,.56) 62%,rgba(10,11,10,.18) 92%,transparent);backdrop-filter:blur(22px) saturate(1.2);-webkit-backdrop-filter:blur(22px) saturate(1.2);box-shadow:none;overflow:hidden}
   .tracklist-close{align-self:flex-end;width:30px;height:30px;flex:0 0 auto;display:grid;place-items:center;padding:0;margin-bottom:6px;border:0;border-radius:999px;background:transparent;color:rgba(242,243,239,.62);cursor:pointer;transition:color .15s ease,background .15s ease}
   .tracklist-close:hover{background:rgba(255,255,255,.08);color:#fff}
   .tracklist-sheet-body{flex:1 1 auto;min-height:0;overflow-y:auto;padding:8px 0 32px;overscroll-behavior:contain;scrollbar-width:none;mask-image:linear-gradient(to bottom,transparent 0,#000 5%,#000 90%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 5%,#000 90%,transparent 100%)}
@@ -1446,7 +1446,7 @@
   .tracklist-row:hover{color:#fff}
   .tracklist-row.active{color:var(--signal);box-shadow:inset 2px 0 var(--signal);font-weight:500}
   .trk-title{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  @media (max-width:760px){.album-tracklist-sheet{width:min(320px,82vw);padding:14px 16px 52px 22px;background:rgba(10,11,10,.62)}.tracklist-row{font-size:14.5px;padding:9px 6px 9px 10px}}
+  @media (max-width:760px){.album-tracklist-sheet{right:46px;width:min(300px,calc(100vw - 54px));padding:14px 12px 52px 20px;background:rgba(10,11,10,.62)}.tracklist-row{font-size:14.5px;padding:9px 6px 9px 10px}}
   .ontology-root{border-top:0;border-bottom:1px solid var(--line)}
   .album-group{position:relative;margin:0;border-top:1px solid var(--line)}.album-group summary{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:7px 52px 7px 14px;box-sizing:border-box;cursor:pointer;font-size:12px;background:#121411;list-style-position:inside}.album-group summary small{color:var(--muted);font:9px ui-monospace,monospace}.album-group[open] summary{background:#181b16}.album-meta{display:flex;align-items:center;gap:8px}.album-edit-button{position:absolute;z-index:3;top:6px;right:8px;width:36px;height:32px;border:1px solid transparent;background:#151714;color:var(--muted);font-size:16px}.album-edit-button:hover,.album-edit-button:focus-visible{border-color:var(--signal);color:var(--signal)}
   .catalog-items article{position:relative;overflow:hidden;touch-action:pan-y}.catalog-primary{position:relative;z-index:1;padding-right:68px;transition:transform .16s ease;background:var(--surface)}.actions-open .catalog-primary{transform:translateX(92px)}
