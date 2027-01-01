@@ -122,6 +122,52 @@ async function extractEmbeddedCover(sourceKey: string, canonicalDir: string): Pr
 
 const repo = getRepository();
 
+// Extract folder context from sourceObjectKey (ref/<col>/<artistFolder>/<albumFolder>/<file>)
+const sourceSegments = sourceObjectKey.split('/').filter(Boolean);
+const folderAlbumName = sourceSegments.length >= 2 ? sourceSegments[sourceSegments.length - 2]! : '';
+const folderArtistName = sourceSegments.length >= 3 ? sourceSegments[sourceSegments.length - 3]! : '';
+
+const GENERIC_ALBUM_RE = /^(?:(?:19|20)\d{2}|vol(?:umen?)?\.?\s*\d+|cd\s*\d+|disc\s*\d+|covers?|a[l\u0301]lbum desconocido|unknown album|sin t[ií]tulo|untitled|varios|misc)$/i;
+
+function normTokens(value: string): string[] {
+  return value
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+    .split(/\s+/)
+    .filter((tok) => tok.length >= 4 && !/^(?:19|20)\d{2}$/.test(tok) && !['various', 'artists', 'album', 'volume', 'music', 'musica', 'collection', 'edition', 'complete', 'works', 'unknown'].includes(tok));
+}
+
+function isSaneDiscogsMatch(
+  candidate: { title?: string; creator?: string; tracklist?: Array<{ type?: string }> },
+  expectedCreator: string,
+  expectedAlbum: string,
+  localTrackCount: number
+): boolean {
+  const candText = normTokens(`${candidate.creator ?? ''} ${candidate.title ?? ''}`);
+  const candSet = new Set(candText);
+  const creatorTokens = normTokens(expectedCreator);
+  const albumTokens = normTokens(expectedAlbum);
+
+  // If we know a non-generic creator/folder artist, require at least one meaningful artist token overlap
+  if (creatorTokens.length > 0) {
+    const artistOverlap = creatorTokens.some((tok) => candSet.has(tok));
+    if (!artistOverlap) return false;
+  }
+
+  // If the album title is NOT generic, require at least one meaningful album token overlap (or exact track count match)
+  if (albumTokens.length > 0 && !GENERIC_ALBUM_RE.test(expectedAlbum.trim())) {
+    const albumOverlap = albumTokens.some((tok) => candSet.has(tok));
+    const discogsTracks = (candidate.tracklist ?? []).filter((t) => t.type !== 'heading').length;
+    const exactTrackMatch = localTrackCount >= 3 && discogsTracks === localTrackCount;
+    if (!albumOverlap && !exactTrackMatch) return false;
+  }
+
+  return true;
+}
+
 // 1. Inspect source in Wasabi
 let preview = await inspectWasabiSource(ownerId, {
   mediaKind: 'aud',
@@ -132,24 +178,57 @@ let preview = await inspectWasabiSource(ownerId, {
   analyze: false
 }, repo);
 
+// Build folder-aware search query (never search Discogs with bare "2009", "Vol 01", "Covers" without folder artist!)
+const effectiveCreator = (
+  creatorDisplay && !/^various(\s+artists)?$/i.test(creatorDisplay) ? creatorDisplay
+  : folderArtistName && folderArtistName !== collectionCode ? folderArtistName
+  : preview.candidateMetadata.albumArtist || preview.candidateMetadata.creator || ''
+).trim();
+
+const rawAlbumTitle = (workTitle || folderAlbumName || preview.candidateMetadata.albumTitle || '').trim();
+const effectiveAlbumTitle = GENERIC_ALBUM_RE.test(rawAlbumTitle) && effectiveCreator
+  ? `${effectiveCreator} ${rawAlbumTitle}`.trim()
+  : rawAlbumTitle;
+
 // 2. Automatically enrich with Discogs (cover + credits/performers + recording/mics/technique notes)
 let discogsCandidate = null;
-const isGenericCompilation = /^various(\s+artists)?$/i.test(creatorDisplay) && /\bcd\s*\d+/i.test(workTitle);
+const isGenericCompilation = /^various(\s+artists)?$/i.test(effectiveCreator) && (/\bcd\s*\d+/i.test(rawAlbumTitle) || /\bvol\.?\s*\d+/i.test(rawAlbumTitle));
 try {
   if (discogsIdOverride) {
     discogsCandidate = await getDiscogsRelease(discogsIdOverride);
   } else if (!isGenericCompilation) {
-    discogsCandidate = await searchDiscogsRelease({
-      creator: creatorDisplay || preview.candidateMetadata.albumArtist || preview.candidateMetadata.creator || '',
-      albumTitle: workTitle || preview.candidateMetadata.albumTitle || '',
+    const candidate = await searchDiscogsRelease({
+      creator: effectiveCreator,
+      albumTitle: effectiveAlbumTitle,
       year: preview.candidateMetadata.releaseDate
     });
+    const localCount = preview.candidateMetadata.tracks?.length ?? 1;
+    if (candidate && isSaneDiscogsMatch(candidate, effectiveCreator, rawAlbumTitle, localCount)) {
+      discogsCandidate = candidate;
+    } else if (candidate) {
+      console.warn(`[Discogs] Rejected mismatched release "${candidate.creator} — ${candidate.title}" for folder "${folderArtistName}/${folderAlbumName}"`);
+    }
   }
   if (discogsCandidate) {
     if (discogsCandidate.coverUrl && /spacer\.gif/i.test(discogsCandidate.coverUrl)) {
       delete discogsCandidate.coverUrl;
     }
+    // Preserve authentic embedded track titles unless they are generic placeholders
+    const prevTracks = preview.candidateMetadata.tracks?.map((t) => ({ ...t }));
+    const genericTrackRe = /^(?:pista|piste ?audio|track|untitled|sin t[ií]tulo|audio ?track)?[ _-]*\d{1,3}$/i;
+    const hadRealEmbeddedTitles = Boolean(
+      prevTracks?.length && prevTracks.filter((t) => t.recordingTitle && !genericTrackRe.test(t.recordingTitle.trim())).length >= Math.ceil(prevTracks.length * 0.6)
+    );
     preview = applyDiscogsToIngestPreview(preview, discogsCandidate);
+    if (hadRealEmbeddedTitles && prevTracks && preview.candidateMetadata.tracks) {
+      const discogsTrackCount = (discogsCandidate.tracklist ?? []).filter((t) => t.type !== 'heading').length;
+      if (discogsTrackCount !== prevTracks.length) {
+        preview.candidateMetadata.tracks = preview.candidateMetadata.tracks.map((t, idx) => ({
+          ...t,
+          recordingTitle: prevTracks[idx]?.recordingTitle || t.recordingTitle
+        }));
+      }
+    }
     await repo.updatePreviewMetadata(ownerId, preview.id, preview.candidateMetadata);
   }
 } catch (error) {

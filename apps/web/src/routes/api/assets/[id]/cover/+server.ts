@@ -15,6 +15,30 @@ const CACHE_DIR = join(tmpdir(), 'aby-cover-cache');
 const CACHE_CONTROL = 'public, max-age=604800, stale-while-revalidate=2592000';
 const ALLOWED_HOSTS = ['i.discogs.com', 'coverartarchive.org', 'archive.org', 'upload.wikimedia.org', 'mzstatic.com'];
 
+// Concurrency semaphore so Gallery burst loads (100+ covers at once) never saturate
+// upstream Discogs/Wasabi rate limits or spawn dozens of parallel ffmpeg processes.
+const MAX_CONCURRENT_JOBS = 4;
+let activeJobs = 0;
+const waitQueue: Array<() => void> = [];
+const inflight = new Map<string, Promise<{ bytes: Uint8Array; contentType: string } | null>>();
+
+function withSlot<T>(fn: () => Promise<T>): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const run = () => {
+      activeJobs += 1;
+      fn()
+        .then(resolve, reject)
+        .finally(() => {
+          activeJobs -= 1;
+          const next = waitQueue.shift();
+          if (next) next();
+        });
+    };
+    if (activeJobs < MAX_CONCURRENT_JOBS) run();
+    else waitQueue.push(run);
+  });
+}
+
 const imageTypes: Record<string, string> = {
   'image/jpeg': '.jpg',
   'image/png': '.png',
@@ -90,7 +114,7 @@ export const GET: RequestHandler = async (event) => {
     }
   }
 
-  // Ensure original bytes are cached on disk
+  // Ensure original bytes are cached on disk (throttled + deduplicated across burst requests)
   let origBytes = await readCached(origPath);
   let origContentType = 'image/jpeg';
   if (origBytes) {
@@ -108,40 +132,62 @@ export const GET: RequestHandler = async (event) => {
       fetchUrl = source.toString();
     }
 
-    let response: Response;
-    try {
-      response = await fetch(fetchUrl, {
-        headers: { accept: 'image/avif,image/webp,image/jpeg,image/png', 'user-agent': 'Aby/0.1.0 (https://aby.zztt.org)' },
-        signal: AbortSignal.timeout(20_000)
-      });
-    } catch {
+    let pending = inflight.get(origHash);
+    if (!pending) {
+      pending = withSlot(async () => {
+        for (let attempt = 0; attempt < 2; attempt += 1) {
+          try {
+            const response = await fetch(fetchUrl, {
+              headers: { accept: 'image/avif,image/webp,image/jpeg,image/png', 'user-agent': 'Aby/0.1.0 (https://aby.zztt.org)' },
+              signal: AbortSignal.timeout(20_000)
+            });
+            const ct = response.headers.get('content-type') ?? '';
+            if (response.ok && ct.startsWith('image/')) {
+              const bytes = new Uint8Array(await response.arrayBuffer());
+              if (bytes.length > 0) {
+                await writeFile(origPath, bytes).catch(() => {});
+                await writeFile(metaPath, ct).catch(() => {});
+                return { bytes, contentType: ct };
+              }
+            }
+          } catch {
+            // retry once on transient network/rate-limit error
+          }
+          if (attempt === 0) await new Promise((r) => setTimeout(r, 450));
+        }
+        return null;
+      }).finally(() => inflight.delete(origHash));
+      inflight.set(origHash, pending);
+    }
+
+    const fetched = await pending;
+    if (!fetched) {
       return new Response(null, {
         status: 302,
         headers: { location: fetchUrl, 'cache-control': 'private, max-age=300', 'referrer-policy': 'no-referrer' }
       });
     }
-    const contentType = response.headers.get('content-type') ?? '';
-    if (!response.ok || !contentType.startsWith('image/')) {
-      return new Response(null, {
-        status: 302,
-        headers: { location: fetchUrl, 'cache-control': 'private, max-age=300', 'referrer-policy': 'no-referrer' }
-      });
-    }
-    origBytes = new Uint8Array(await response.arrayBuffer());
-    origContentType = contentType;
-    await writeFile(origPath, origBytes).catch(() => {});
-    await writeFile(metaPath, origContentType).catch(() => {});
+    origBytes = fetched.bytes;
+    origContentType = fetched.contentType;
   }
 
   if (thumbPath && widthBucket) {
-    const ok = await resizeToJpeg(origPath, thumbPath, widthBucket);
-    if (ok) {
-      const thumbBytes = await readCached(thumbPath);
-      if (thumbBytes) {
-        return new Response(thumbBytes, {
-          headers: { 'content-type': 'image/jpeg', etag, 'cache-control': CACHE_CONTROL }
-        });
-      }
+    const thumbKey = `${origHash}-w${widthBucket}`;
+    let thumbPending = inflight.get(thumbKey);
+    if (!thumbPending) {
+      thumbPending = withSlot(async () => {
+        const ok = await resizeToJpeg(origPath, thumbPath, widthBucket);
+        if (!ok) return null;
+        const tb = await readCached(thumbPath);
+        return tb ? { bytes: tb, contentType: 'image/jpeg' } : null;
+      }).finally(() => inflight.delete(thumbKey));
+      inflight.set(thumbKey, thumbPending);
+    }
+    const thumbResult = await thumbPending;
+    if (thumbResult) {
+      return new Response(thumbResult.bytes, {
+        headers: { 'content-type': 'image/jpeg', etag, 'cache-control': CACHE_CONTROL }
+      });
     }
   }
 
