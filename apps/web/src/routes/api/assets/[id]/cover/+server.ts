@@ -1,12 +1,19 @@
 import { createHash } from 'node:crypto';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { execFile } from 'node:child_process';
+import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { extname, join } from 'node:path';
+import { promisify } from 'node:util';
 import { api, AbyError, ownerFor } from '$lib/server/errors';
 import { getRepository } from '$lib/server/repository';
 import { artifactUrl, uploadWasabiArtifact } from '$lib/server/storage';
 import { preferredCoverCandidate } from '$lib/server/image-candidates';
 import type { RequestHandler } from './$types';
+
+const execFileAsync = promisify(execFile);
+const CACHE_DIR = join(tmpdir(), 'aby-cover-cache');
+const CACHE_CONTROL = 'public, max-age=604800, stale-while-revalidate=2592000';
+const ALLOWED_HOSTS = ['i.discogs.com', 'coverartarchive.org', 'archive.org', 'upload.wikimedia.org', 'mzstatic.com'];
 
 const imageTypes: Record<string, string> = {
   'image/jpeg': '.jpg',
@@ -14,57 +21,132 @@ const imageTypes: Record<string, string> = {
   'image/webp': '.webp'
 };
 
+function parseWidthBucket(raw: string | null): 64 | 360 | null {
+  const n = Number(raw);
+  if (!Number.isFinite(n) || n <= 0) return null;
+  if (n <= 96) return 64;
+  if (n <= 420) return 360;
+  return null;
+}
+
+async function readCached(filePath: string): Promise<Uint8Array | null> {
+  try {
+    const info = await stat(filePath);
+    if (!info.isFile() || info.size === 0) return null;
+    return await readFile(filePath);
+  } catch {
+    return null;
+  }
+}
+
+async function resizeToJpeg(inputPath: string, outputPath: string, width: number): Promise<boolean> {
+  try {
+    await execFileAsync('ffmpeg', [
+      '-v', 'error', '-y',
+      '-i', inputPath,
+      '-vf', `scale='min(${width},iw)':-2`,
+      '-frames:v', '1',
+      '-q:v', width <= 64 ? '5' : '4',
+      outputPath
+    ], { timeout: 10_000 });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export const GET: RequestHandler = async (event) => {
   const item = await getRepository().getCatalogItem(ownerFor(event), event.params.id);
   if (!item) throw new AbyError('asset_not_found', 'Asset not found', 404);
   const candidate = preferredCoverCandidate(item.asset.canonicalMetadata.imageCandidates);
   if (!candidate) throw new AbyError('cover_not_found', 'Cover not found', 404);
+
+  const widthBucket = parseWidthBucket(event.url.searchParams.get('w'));
   const objectKey = candidate.provenance?.artifactObjectKey;
-  if (candidate.authority === 'manual-upload' && typeof objectKey === 'string') {
-    const signed = await artifactUrl(objectKey, String(candidate.provenance?.contentType || 'image/jpeg'));
+  const isManualUpload = candidate.authority === 'manual-upload' && typeof objectKey === 'string';
+  const sourceId = isManualUpload ? `wasabi:${objectKey}` : candidate.url;
+  const origHash = createHash('sha256').update(sourceId).digest('hex').slice(0, 24);
+  const etag = `"${origHash}${widthBucket ? `-w${widthBucket}` : ''}"`;
+
+  if (event.request.headers.get('if-none-match') === etag) {
     return new Response(null, {
-      status: 302,
-      headers: { location: signed.url, 'cache-control': 'private, no-store, max-age=0' }
+      status: 304,
+      headers: { etag, 'cache-control': CACHE_CONTROL }
     });
   }
 
-  const source = new URL(candidate.url);
-  const allowedHosts = ['i.discogs.com', 'coverartarchive.org', 'archive.org', 'upload.wikimedia.org', 'mzstatic.com'];
-  if (!allowedHosts.some((host) => source.hostname === host || source.hostname.endsWith(`.${host}`))) {
-    throw new AbyError('cover_source_invalid', 'Cover source is not allowed', 400);
-  }
-  let response: Response;
-  try {
-    response = await fetch(source, {
-      headers: { accept: 'image/avif,image/webp,image/jpeg,image/png', 'user-agent': 'Aby/0.1.0 (https://aby.zztt.org)' },
-      signal: AbortSignal.timeout(20_000)
-    });
-  } catch {
-    return new Response(null, {
-      status: 302,
-      headers: {
-        location: source.toString(),
-        'cache-control': 'private, max-age=300',
-        'referrer-policy': 'no-referrer'
-      }
-    });
-  }
-  const contentType = response.headers.get('content-type') ?? '';
-  if (!response.ok || !contentType.startsWith('image/') || !response.body) {
-    return new Response(null, {
-      status: 302,
-      headers: {
-        location: source.toString(),
-        'cache-control': 'private, max-age=300',
-        'referrer-policy': 'no-referrer'
-      }
-    });
-  }
-  return new Response(response.body, {
-    headers: {
-      'content-type': contentType,
-      'cache-control': 'private, max-age=86400, stale-while-revalidate=604800'
+  await mkdir(CACHE_DIR, { recursive: true });
+  const origPath = join(CACHE_DIR, `${origHash}.img`);
+  const metaPath = join(CACHE_DIR, `${origHash}.ct`);
+  const thumbPath = widthBucket ? join(CACHE_DIR, `${origHash}-w${widthBucket}.jpg`) : null;
+
+  // Fast path: resized thumbnail already cached on disk
+  if (thumbPath) {
+    const cachedThumb = await readCached(thumbPath);
+    if (cachedThumb) {
+      return new Response(cachedThumb, {
+        headers: { 'content-type': 'image/jpeg', etag, 'cache-control': CACHE_CONTROL }
+      });
     }
+  }
+
+  // Ensure original bytes are cached on disk
+  let origBytes = await readCached(origPath);
+  let origContentType = 'image/jpeg';
+  if (origBytes) {
+    try { origContentType = (await readFile(metaPath, 'utf8')).trim() || 'image/jpeg'; } catch {}
+  } else {
+    let fetchUrl: string;
+    if (isManualUpload) {
+      const signed = await artifactUrl(objectKey, String(candidate.provenance?.contentType || 'image/jpeg'));
+      fetchUrl = signed.url;
+    } else {
+      const source = new URL(candidate.url);
+      if (!ALLOWED_HOSTS.some((host) => source.hostname === host || source.hostname.endsWith(`.${host}`))) {
+        throw new AbyError('cover_source_invalid', 'Cover source is not allowed', 400);
+      }
+      fetchUrl = source.toString();
+    }
+
+    let response: Response;
+    try {
+      response = await fetch(fetchUrl, {
+        headers: { accept: 'image/avif,image/webp,image/jpeg,image/png', 'user-agent': 'Aby/0.1.0 (https://aby.zztt.org)' },
+        signal: AbortSignal.timeout(20_000)
+      });
+    } catch {
+      return new Response(null, {
+        status: 302,
+        headers: { location: fetchUrl, 'cache-control': 'private, max-age=300', 'referrer-policy': 'no-referrer' }
+      });
+    }
+    const contentType = response.headers.get('content-type') ?? '';
+    if (!response.ok || !contentType.startsWith('image/')) {
+      return new Response(null, {
+        status: 302,
+        headers: { location: fetchUrl, 'cache-control': 'private, max-age=300', 'referrer-policy': 'no-referrer' }
+      });
+    }
+    origBytes = new Uint8Array(await response.arrayBuffer());
+    origContentType = contentType;
+    await writeFile(origPath, origBytes).catch(() => {});
+    await writeFile(metaPath, origContentType).catch(() => {});
+  }
+
+  if (thumbPath && widthBucket) {
+    const ok = await resizeToJpeg(origPath, thumbPath, widthBucket);
+    if (ok) {
+      const thumbBytes = await readCached(thumbPath);
+      if (thumbBytes) {
+        return new Response(thumbBytes, {
+          headers: { 'content-type': 'image/jpeg', etag, 'cache-control': CACHE_CONTROL }
+        });
+      }
+    }
+  }
+
+  return new Response(origBytes, {
+    headers: { 'content-type': origContentType, etag, 'cache-control': CACHE_CONTROL }
   });
 };
 

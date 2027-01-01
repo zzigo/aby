@@ -15,9 +15,10 @@
     tags?: string[];
   };
 
-  type FilterKey = 'media' | 'creator' | 'quality' | 'audioLangs' | 'subtitles' | 'analysis' | 'tags';
+  type FilterKey = 'media' | 'cover' | 'creator' | 'quality' | 'audioLangs' | 'subtitles' | 'analysis' | 'tags';
 
   const LABELS: Record<string, string> = {
+    cover: 'Cover',
     media: 'Media',
     title: 'Title',
     creator: 'Creator',
@@ -35,6 +36,7 @@
   };
 
   const DEFAULT_COLUMNS = [
+    'cover',
     'media',
     'title',
     'creator',
@@ -50,6 +52,7 @@
 
   const FILTER_FIELDS: Array<{ key: FilterKey; label: string }> = [
     { key: 'media', label: 'Media' },
+    { key: 'cover', label: 'Cover' },
     { key: 'creator', label: 'Creator' },
     { key: 'quality', label: 'Quality' },
     { key: 'audioLangs', label: 'Audio' },
@@ -75,6 +78,7 @@
   // Dynamic searchable dropdown values
   let filters = $state<Record<FilterKey, string>>({
     media: '',
+    cover: '',
     creator: '',
     quality: '',
     audioLangs: '',
@@ -86,6 +90,7 @@
 
   function rowTokens(row: WorkspaceRow, key: FilterKey): string[] {
     if (key === 'media') return row.media ? [String(row.media)] : [];
+    if (key === 'cover') return [row.hasCover ? 'has-cover' : 'missing'];
     if (key === 'creator') return row.creator ? [String(row.creator)] : [];
     if (key === 'quality') {
       const out: string[] = [];
@@ -240,6 +245,7 @@
   }
 
   function display(row: WorkspaceRow, column: string): string {
+    if (column === 'cover') return row.hasCover ? 'Has cover' : 'Missing cover';
     const value = row[column];
     if (column === 'sizeBytes') return formatBytes(Number(value));
     if (column === 'durationMs') return formatDuration(Number(value));
@@ -498,8 +504,14 @@
                 <input type="checkbox" checked={selectedIds.includes(row.id)} onchange={() => toggleRow(row.id)} aria-label={`Select ${row.title}`} />
               </td>
               {#each visibleColumns as column (column)}
-                <td class:title-col={column === 'title'} class:mono={['year', 'quality', 'durationMs', 'sizeBytes', 'source'].includes(column)} title={display(row, column)}>
-                  {#if column === 'title' && isPlayableAudio(row)}
+                <td class:cover-col={column === 'cover'} class:title-col={column === 'title'} class:mono={['year', 'quality', 'durationMs', 'sizeBytes', 'source'].includes(column)} title={display(row, column)}>
+                  {#if column === 'cover'}
+                    {#if row.coverUrl}
+                      <img class="ws-thumb" src={`${row.coverUrl}?w=64`} alt="" loading="lazy" decoding="async" />
+                    {:else}
+                      <span class="ws-thumb-missing" title="Missing cover">·</span>
+                    {/if}
+                  {:else if column === 'title' && isPlayableAudio(row)}
                     <button
                       type="button"
                       class="ws-play-title"
@@ -557,8 +569,14 @@
                     <input type="checkbox" checked={selectedIds.includes(row.id)} onchange={() => toggleRow(row.id)} aria-label={`Select ${row.title}`} />
                   </td>
                   {#each visibleColumns as column (column)}
-                    <td class:title-col={column === 'title'} class:mono={['year', 'quality', 'durationMs', 'sizeBytes', 'source'].includes(column)} title={display(row, column)}>
-                      {#if column === 'title' && isPlayableAudio(row)}
+                    <td class:cover-col={column === 'cover'} class:title-col={column === 'title'} class:mono={['year', 'quality', 'durationMs', 'sizeBytes', 'source'].includes(column)} title={display(row, column)}>
+                      {#if column === 'cover'}
+                        {#if row.coverUrl}
+                          <img class="ws-thumb" src={`${row.coverUrl}?w=64`} alt="" loading="lazy" decoding="async" />
+                        {:else}
+                          <span class="ws-thumb-missing" title="Missing cover">·</span>
+                        {/if}
+                      {:else if column === 'title' && isPlayableAudio(row)}
                         <button
                           type="button"
                           class="ws-play-title"
@@ -1070,6 +1088,33 @@
   .ws-play-title:hover .play-glyph,
   .ws-play-title.is-playing .play-glyph {
     opacity: 1;
+  }
+
+  .cover-col {
+    width: 34px;
+    padding: 4px 6px !important;
+  }
+
+  .ws-thumb,
+  .ws-thumb-missing {
+    width: 24px;
+    height: 24px;
+    border-radius: 3px;
+    display: grid;
+    place-items: center;
+  }
+
+  .ws-thumb {
+    object-fit: cover;
+    background: #171916;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .ws-thumb-missing {
+    border: 1px dashed rgba(255, 142, 120, 0.42);
+    background: rgba(255, 142, 120, 0.06);
+    color: #ff8e78;
+    font: 12px/1 ui-monospace, monospace;
   }
 
   @media (max-width: 720px) {
