@@ -84,7 +84,7 @@
 
   const stripAllowed = $derived(!(catalogView === 'gallery' && galleryTileSize === 'huge'));
   const playbarVisible = $derived(Boolean($currentPlayback || selected));
-  const playbarApproxHeight = $derived(playbarVisible ? (viewportWidth <= 760 ? 68 : 60) : 0);
+  const playbarApproxHeight = $derived(playbarVisible ? (viewportWidth <= 760 ? 48 : 46) : 0);
   const maxDrawerHeight = $derived(Math.max(DRAWER_BAR_HEIGHT + 120, Math.round(viewportHeight - 64 - playbarApproxHeight)));
   const stripHeightPx = $derived.by(() => {
     const cap = Math.round(maxDrawerHeight * 0.44);

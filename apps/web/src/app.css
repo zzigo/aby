@@ -7,7 +7,13 @@
   --line: #30322f;
   --muted: #999d96;
   --signal: #c6ff52;
-  --playbar-height: calc(60px + env(safe-area-inset-bottom, 0px));
+  --playbar-height: 46px;
+}
+
+@media (display-mode: standalone) {
+  :root {
+    --playbar-height: calc(48px + env(safe-area-inset-bottom, 0px));
+  }
 }
 
 html { scroll-padding-bottom: var(--playbar-height); }
@@ -205,7 +211,7 @@ audio { display: none; }
   .intro { grid-template-columns: 1fr; gap: 28px; margin-bottom: 48px; }
   h1 { font-size: clamp(54px, 17vw, 76px); }
   .workflow { grid-template-columns: 1fr; }
-  :root { --playbar-height: calc(68px + env(safe-area-inset-bottom, 0px)); }
+  :root { --playbar-height: 48px; }
   .workflow article { min-height: auto; }
   dl div { grid-template-columns: 1fr; gap: 6px; }
   .instrument-stage { padding: 6px 18px 34px; }
