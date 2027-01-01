@@ -413,6 +413,11 @@
       }
       const urlCatalog = page.url.searchParams.get('catalog');
       const urlExpand = page.url.searchParams.get('expand');
+      const urlFolder = page.url.searchParams.get('folder');
+      if (urlFolder) {
+        activeFolder = urlFolder;
+        catalogQuery = '';
+      }
       if (urlCatalog === 'gallery' || urlCatalog === 'list') {
         setCatalogView(urlCatalog);
         drawerOpen = true;
@@ -605,11 +610,23 @@
         void playItem(hit);
       }
     };
+    const handleSmartFindCollection = (event: Event) => {
+      const folder = (event as CustomEvent<{ folder?: string }>).detail?.folder;
+      if (!folder) return;
+      activeFolder = folder;
+      catalogQuery = '';
+      filterOpen = false;
+      setCatalogView('gallery');
+      drawerOpen = true;
+      drawerExpanded = true;
+    };
     window.addEventListener('aby:smart-find-select', handleSmartFind);
+    window.addEventListener('aby:smart-find-collection', handleSmartFindCollection);
     return () => {
       window.removeEventListener('keydown', handleShortcut);
       window.removeEventListener('aby:player-action', handlePlayerAction);
       window.removeEventListener('aby:smart-find-select', handleSmartFind);
+      window.removeEventListener('aby:smart-find-collection', handleSmartFindCollection);
     };
   });
 
