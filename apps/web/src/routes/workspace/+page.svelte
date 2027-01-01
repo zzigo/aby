@@ -546,6 +546,7 @@
           {/each}
         {:else}
           {#each groups as group (group.key)}
+            {@const groupCover = group.rows.find((r) => r.coverUrl)?.coverUrl ?? ''}
             <tr class="group-row" onclick={() => toggleGroup(group.key)}>
               <td class="sel">
                 <input
@@ -558,6 +559,11 @@
               </td>
               <td colspan={visibleColumns.length + 1} class="group-label">
                 <span class="gtog">{expandedGroups.has(group.key) ? '▾' : '▸'}</span>
+                {#if groupCover}
+                  <img class="ws-thumb group-thumb" src={`${groupCover}?w=64`} alt="" loading="lazy" decoding="async" />
+                {:else}
+                  <span class="ws-thumb-missing group-thumb" title="Missing cover">·</span>
+                {/if}
                 <strong>{group.label}</strong>
                 <small>{group.rows.length}</small>
               </td>
@@ -1115,6 +1121,12 @@
     background: rgba(255, 142, 120, 0.06);
     color: #ff8e78;
     font: 12px/1 ui-monospace, monospace;
+  }
+
+  .group-thumb {
+    display: inline-grid;
+    vertical-align: middle;
+    margin-right: 8px;
   }
 
   @media (max-width: 720px) {
