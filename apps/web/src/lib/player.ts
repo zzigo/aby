@@ -22,7 +22,12 @@ export interface PlaybackLoop {
   endTimeMs: number;
 }
 
+export interface StandbyPlaybackItem extends PlaybackContextItem {
+  durationMs?: number;
+}
+
 export const currentPlayback = writable<PlaybackItem | null>(null);
+export const standbyPlayback = writable<StandbyPlaybackItem | null>(null);
 export const currentPlaybackTimeMs = writable<number>(0);
 export const playbackIsPlaying = writable<boolean>(false);
 export const playbackMode = writable<PlaybackMode>('continuous');

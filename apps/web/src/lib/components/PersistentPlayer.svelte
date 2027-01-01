@@ -5,9 +5,11 @@
     advancePlayback,
     currentPlayback,
     currentPlaybackTimeMs,
+    loadPlayback,
     playbackIsPlaying,
     playbackLoop,
-    playbackMode
+    playbackMode,
+    standbyPlayback
   } from '$lib/player';
   import { formatDuration } from '$lib/presentation';
 
@@ -22,7 +24,9 @@
   let anchorMediaMs = 0;
   let anchorPerfMs = 0;
 
-  const progressRatio = $derived(durationMs > 0 ? Math.max(0, Math.min(1, currentTimeMs / durationMs)) : 0);
+  const activeDisplay = $derived($currentPlayback ?? (page.url.pathname.startsWith('/player') ? $standbyPlayback : null));
+  const effectiveDurationMs = $derived(durationMs > 0 ? durationMs : (!$currentPlayback ? ($standbyPlayback?.durationMs ?? 0) : 0));
+  const progressRatio = $derived(effectiveDurationMs > 0 ? Math.max(0, Math.min(1, currentTimeMs / effectiveDurationMs)) : 0);
   const progressPercent = $derived(progressRatio * 100);
 
   function syncAnchor(mediaMs: number) {
@@ -122,7 +126,17 @@
   }
 
   function togglePlay() {
-    if (!(audio && 'switch' in document.createElement('input'))) navigator.vibrate?.(10);
+    navigator.vibrate?.(10);
+    if (!$currentPlayback) {
+      const standby = $standbyPlayback;
+      if (standby) {
+        void loadPlayback(standby.assetId, standby.title, standby.subtitle, {
+          ...(standby.albumId ? { albumId: standby.albumId } : {}),
+          ...(standby.trackNumber !== undefined ? { trackNumber: standby.trackNumber } : {})
+        }).catch(() => {});
+      }
+      return;
+    }
     if (!audio) return;
     if (isPlaying) {
       audio.pause();
@@ -175,7 +189,12 @@
   }
 
   function handleProgressPointerDown(event: PointerEvent) {
-    if (!audio || !progressBarElement) return;
+    if (!progressBarElement) return;
+    if (!$currentPlayback) {
+      togglePlay();
+      return;
+    }
+    if (!audio) return;
     event.preventDefault();
     progressBarElement.setPointerCapture(event.pointerId);
     isDragging = true;
@@ -289,12 +308,11 @@
   style="display: none;"
 ></audio>
 
-{#if $currentPlayback}
+{#if activeDisplay}
   <aside 
     class:instrument-mode={page.url.pathname.startsWith('/player')} 
     class="persistent-player" 
     aria-label="Persistent media player"
-
   >
 
     <!-- Interactive Progress & Drag Area -->
@@ -307,7 +325,7 @@
       role="slider"
       aria-label="Playback progress slider"
       aria-valuemin="0"
-      aria-valuemax={durationMs}
+      aria-valuemax={effectiveDurationMs}
       aria-valuenow={currentTimeMs}
       tabindex="0"
       style="position: absolute; inset: 0; cursor: ew-resize; display: flex; align-items: center; z-index: 1; touch-action: none;"
@@ -320,17 +338,23 @@
     </div>
 
     <div class="player-content">
-      <label class="transport-control" class:playing={isPlaying} title={isPlaying ? 'Stop' : 'Play'}>
-        <input type="checkbox" {...{ switch: true }} checked={isPlaying} onchange={togglePlay} aria-label={isPlaying ? 'Stop playback' : 'Play playback'} />
+      <button
+        type="button"
+        class="transport-control"
+        class:playing={isPlaying}
+        onclick={togglePlay}
+        title={isPlaying ? 'Stop' : 'Play'}
+        aria-label={isPlaying ? 'Stop playback' : 'Play playback'}
+      >
         <svg viewBox="0 0 32 32" aria-hidden="true">
           {#if isPlaying}<rect x="9" y="9" width="14" height="14" rx="1" />{:else}<path d="m11 7 15 9-15 9Z" />{/if}
         </svg>
-      </label>
+      </button>
       <div class="track-identity">
-        <strong>{$currentPlayback.title}</strong><span class="identity-divider" aria-hidden="true">|</span><small>{$currentPlayback.subtitle}</small>
+        <strong>{activeDisplay.title}</strong><span class="identity-divider" aria-hidden="true">|</span><small>{activeDisplay.subtitle}</small>
       </div>
       <span class="player-time-display">
-        {formatDuration(currentTimeMs)} / -{formatDuration(Math.max(0, durationMs - currentTimeMs))}
+        {formatDuration(currentTimeMs)} / -{formatDuration(Math.max(0, effectiveDurationMs - currentTimeMs))}
       </span>
     </div>
   </aside>
@@ -342,8 +366,7 @@
   .progress-cursor{position:absolute;top:0;bottom:0;width:2px;background:var(--signal);pointer-events:none;z-index:5;box-shadow:0 0 10px var(--signal);will-change:left}
   .player-content{position:absolute;inset:0 0 env(safe-area-inset-bottom,0px);z-index:2;display:flex;align-items:center;gap:clamp(10px,2vw,28px);padding:0 clamp(10px,2vw,24px);pointer-events:none}
   .transport-control{position:relative;display:grid;place-items:center;width:52px;height:52px;flex:0 0 52px;margin:0;padding:0;border:1px solid var(--line);border-radius:50%;background:#101110b3;color:var(--signal);pointer-events:auto;cursor:pointer;touch-action:manipulation}
-  .transport-control input{position:absolute;inset:0;width:100%;height:100%;padding:0;margin:0;opacity:.001;cursor:pointer;z-index:1}
-  .transport-control:focus-within{outline:2px solid var(--signal);outline-offset:2px}.transport-control:active{transform:scale(.94)}
+  .transport-control:focus-visible{outline:2px solid var(--signal);outline-offset:2px}.transport-control:active{transform:scale(.94)}
   .transport-control svg{width:28px;height:28px;fill:currentColor;pointer-events:none}
   .track-identity{display:flex;align-items:baseline;justify-content:flex-start;gap:12px;min-width:0;flex:1;margin-left:clamp(4px,2vw,32px)}
   .track-identity strong,.track-identity small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 4px #000}

@@ -13,6 +13,7 @@
     loadSegmentPlayback,
     playbackIsPlaying,
     setPlaybackCatalog,
+    standbyPlayback,
     type PlaybackContextItem
   } from '$lib/player';
   import AssetAnalysisView from '$lib/components/AssetAnalysisView.svelte';
@@ -82,7 +83,8 @@
   let announcementTimer: ReturnType<typeof setTimeout> | null = null;
 
   const stripAllowed = $derived(!(catalogView === 'gallery' && galleryTileSize === 'huge'));
-  const playbarApproxHeight = $derived($currentPlayback ? (viewportWidth <= 760 ? 68 : 60) : 0);
+  const playbarVisible = $derived(Boolean($currentPlayback || selected));
+  const playbarApproxHeight = $derived(playbarVisible ? (viewportWidth <= 760 ? 68 : 60) : 0);
   const maxDrawerHeight = $derived(Math.max(DRAWER_BAR_HEIGHT + 120, Math.round(viewportHeight - 64 - playbarApproxHeight)));
   const stripHeightPx = $derived.by(() => {
     const cap = Math.round(maxDrawerHeight * 0.44);
@@ -729,6 +731,17 @@
     }
   });
 
+  $effect(() => {
+    if (selected) {
+      standbyPlayback.set({
+        ...playbackContext(selected),
+        durationMs: selected.asset.technicalMetadata.durationMs
+      });
+    } else {
+      standbyPlayback.set(null);
+    }
+  });
+
   onMount(() => {
     coverFinish.hydrate();
     const syncViewport = () => {
@@ -739,6 +752,7 @@
     window.addEventListener('resize', syncViewport);
     window.visualViewport?.addEventListener('resize', syncViewport);
     return () => {
+      standbyPlayback.set(null);
       window.removeEventListener('resize', syncViewport);
       window.visualViewport?.removeEventListener('resize', syncViewport);
     };
@@ -1071,7 +1085,7 @@
 </svelte:head>
 
 <main
-  class:transport-active={Boolean($currentPlayback)}
+  class:transport-active={playbarVisible}
   class:signal-active={viewIndex === 1 || viewIndex === 2}
   class:lyrics-active={viewIndex === 0 && lyricsOpen && Boolean(lyricsDocument)}
   class:tracklist-open={tracklistOpen && Boolean(selected) && selectedAlbumItems.length > 0}
