@@ -36,6 +36,7 @@
   let sortDescending = $state(true);
 
   let albumTouchStartX = 0;
+  let albumTouchStartY = 0;
   let activeSwipeKey = $state<string | null>(null);
   let activeSwipeOffset = $state(0);
   let openSetTitle = $state<string | null>(null);
@@ -49,6 +50,7 @@
     const touch = event.touches[0];
     if (touch) {
       albumTouchStartX = touch.clientX;
+      albumTouchStartY = touch.clientY;
       activeSwipeKey = key;
       activeSwipeOffset = 0;
     }
@@ -59,7 +61,12 @@
     const touch = event.touches[0];
     if (touch) {
       const dx = touch.clientX - albumTouchStartX;
-      activeSwipeOffset = dx < 0 ? dx : 0;
+      const dy = touch.clientY - albumTouchStartY;
+      if (dx < -18 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+        activeSwipeOffset = dx;
+      } else {
+        activeSwipeOffset = 0;
+      }
     }
   }
 
@@ -73,7 +80,7 @@
   }
 
   function handleSelect(item: CatalogItem, event: MouseEvent) {
-    if (activeSwipeOffset < -10) {
+    if (activeSwipeOffset < -24) {
       event.preventDefault();
       return;
     }

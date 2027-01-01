@@ -29,7 +29,7 @@
     const ms = Math.max(0, Math.min(durationMs, Math.round(seconds * 1000)));
     cursorMs = ms;
     if ($currentPlayback?.assetId !== asset.id) { onplay(); return; }
-    const audio = document.querySelector<HTMLAudioElement>('.persistent-player audio');
+    const audio = document.querySelector<HTMLAudioElement>('.persistent-player-audio');
     if (!audio) return;
     audio.currentTime = ms / 1000;
     currentPlaybackTimeMs.set(ms);

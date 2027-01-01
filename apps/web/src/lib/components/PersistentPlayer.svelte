@@ -181,6 +181,32 @@
     };
     window.addEventListener('keydown', handleSpace);
     const unsubscribe = currentPlayback.subscribe((item) => {
+      if (audio) {
+        if (!item) {
+          audio.pause();
+          audio.removeAttribute('src');
+          audio.load();
+          isPlaying = false;
+          playbackIsPlaying.set(false);
+          currentTimeMs = 0;
+          durationMs = 0;
+          currentPlaybackTimeMs.set(0);
+        } else {
+          currentTimeMs = item.startTimeMs ?? 0;
+          currentPlaybackTimeMs.set(currentTimeMs);
+          audio.muted = false;
+          if (audio.src !== item.url) {
+            audio.src = item.url;
+            audio.load();
+          } else {
+            audio.currentTime = (item.startTimeMs ?? 0) / 1000;
+          }
+          void audio.play().catch(() => {
+            isPlaying = false;
+            playbackIsPlaying.set(false);
+          });
+        }
+      }
       if (!item || !('mediaSession' in navigator)) return;
       navigator.mediaSession.metadata = new MediaMetadata({
         title: item.title,
@@ -192,6 +218,20 @@
   });
 </script>
 
+<audio
+  bind:this={audio}
+  class="persistent-player-audio"
+  preload="metadata"
+  playsinline
+  onloadedmetadata={seekToSegmentStart}
+  ontimeupdate={handleTimeUpdate}
+  ondurationchange={handleDurationChange}
+  onended={handleEnded}
+  onpause={handlePause}
+  onplay={handlePlay}
+  style="display: none;"
+></audio>
+
 {#if $currentPlayback}
   <aside 
     class:instrument-mode={page.url.pathname.startsWith('/player')} 
@@ -199,21 +239,6 @@
     aria-label="Persistent media player"
 
   >
-    {#key $currentPlayback}
-    <audio 
-      bind:this={audio} 
-      src={$currentPlayback.url} 
-      autoplay 
-      preload="metadata" 
-      onloadedmetadata={seekToSegmentStart} 
-      ontimeupdate={handleTimeUpdate}
-      ondurationchange={handleDurationChange}
-      onended={handleEnded}
-      onpause={handlePause}
-      onplay={handlePlay}
-      style="display: none;"
-    ></audio>
-    {/key}
 
     <!-- Interactive Progress & Drag Area -->
     <div 

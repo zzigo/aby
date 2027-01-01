@@ -138,7 +138,7 @@
     const value = timeAt(clientX);
     cursorMs = value;
     if ($currentPlayback?.assetId !== asset.id) return;
-    const audio = document.querySelector<HTMLAudioElement>('.persistent-player audio');
+    const audio = document.querySelector<HTMLAudioElement>('.persistent-player-audio');
     if (!audio) return;
     audio.currentTime = value / 1000;
     currentPlaybackTimeMs.set(value);

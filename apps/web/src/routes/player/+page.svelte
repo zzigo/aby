@@ -347,7 +347,16 @@
 
   onMount(async () => {
     try {
-      const response = await fetch('/api/catalog');
+      let response = await fetch('/api/catalog', { headers: { accept: 'application/json' } });
+      let ct = response.headers.get('content-type') ?? '';
+      if (!ct.includes('application/json')) {
+        await new Promise((r) => setTimeout(r, 650));
+        response = await fetch('/api/catalog', { headers: { accept: 'application/json' } });
+        ct = response.headers.get('content-type') ?? '';
+      }
+      if (!ct.includes('application/json')) {
+        throw new Error(response.redirected ? 'Session expired — reload to sign in' : `Catalog temporarily unavailable (${response.status}) — reload to retry`);
+      }
       const body = await response.json();
       if (!response.ok) throw new Error(body.error?.message ?? 'Catalog could not be loaded');
       items = body.items;
@@ -368,9 +377,12 @@
           }
         }
       }
+      const playingMatch = $currentPlayback?.assetId
+        ? items.find((item) => item.asset.id === $currentPlayback?.assetId)
+        : undefined;
       selected = slugMatch
         ?? items.find((item) => item.asset.id === requestedAssetId)
-        ?? items.find((item) => item.asset.id === $currentPlayback?.assetId)
+        ?? playingMatch
         ?? items[0]
         ?? null;
       if (relinkAlbumId) {
@@ -486,7 +498,7 @@
       if (event.code === 'Space') {
         event.preventDefault();
         if (target instanceof HTMLElement && target.closest('button')) target.blur();
-        const audio = document.querySelector<HTMLAudioElement>('.persistent-player audio');
+        const audio = document.querySelector<HTMLAudioElement>('.persistent-player-audio');
         if (audio) {
           window.dispatchEvent(new Event('aby:toggle-playback'));
         } else if (selected) {
@@ -617,19 +629,22 @@
     localStorage.setItem('aby.catalog-sort-desc', String(catalogSortDesc));
   }
 
-  onMount(() => {
-    coverFinish.hydrate();
-    return currentPlayback.subscribe((playback) => {
-    if (!playback) return;
-    const next = items.find((item) => item.asset.id === playback.assetId);
-    if (next && next.asset.id !== selected?.asset.id) {
-      selected = next;
+  $effect(() => {
+    const activeId = $currentPlayback?.assetId;
+    if (!activeId || !items.length) return;
+    if (selected?.asset.id === activeId) return;
+    const hit = items.find((item) => item.asset.id === activeId);
+    if (hit) {
+      selected = hit;
       coverFlipped = false;
       lyricsOpen = false;
       lyricsDocument = null;
-      if (next.hasLyrics) void loadLyricsDocument(true);
+      if (hit.hasLyrics) void loadLyricsDocument(true);
     }
   });
+
+  onMount(() => {
+    coverFinish.hydrate();
   });
 
   function selectView(direction: number) {
@@ -709,26 +724,21 @@
 
   function startItemGesture(event: PointerEvent, item: CatalogItem) {
     itemGesture = { id: item.asset.id, x: event.clientX, y: event.clientY };
-    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
   }
 
   async function endItemGesture(event: PointerEvent, item: CatalogItem) {
     if (itemGesture.id !== item.asset.id) return;
-    const target = event.currentTarget as HTMLElement;
-    if (target.hasPointerCapture(event.pointerId)) target.releasePointerCapture(event.pointerId);
     const deltaX = event.clientX - itemGesture.x;
     const deltaY = event.clientY - itemGesture.y;
     itemGesture = { id: '', x: 0, y: 0 };
-    if (Math.abs(deltaX) < 64 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
+    if (Math.abs(deltaX) < 64 || Math.abs(deltaX) <= Math.abs(deltaY) * 1.4) return;
     suppressClickId = item.asset.id;
     if (deltaX > 0) openActionsId = openActionsId === item.asset.id ? null : item.asset.id;
     else await removeItem(item);
   }
 
-  function cancelItemGesture(event: PointerEvent, item: CatalogItem) {
+  function cancelItemGesture(_event: PointerEvent, item: CatalogItem) {
     if (itemGesture.id !== item.asset.id) return;
-    const target = event.currentTarget as HTMLElement;
-    if (target.hasPointerCapture(event.pointerId)) target.releasePointerCapture(event.pointerId);
     itemGesture = { id: '', x: 0, y: 0 };
   }
 

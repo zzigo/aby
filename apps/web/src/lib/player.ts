@@ -58,10 +58,57 @@ export function nextPlaybackItem(
   return currentIndex >= 0 ? album[currentIndex + 1] ?? null : null;
 }
 
+let playbackRequestSeq = 0;
+
+function primePersistentAudio(): void {
+  if (typeof document === 'undefined') return;
+  const audio = document.querySelector<HTMLAudioElement>('.persistent-player-audio');
+  if (!audio) return;
+  // Touching load()/play() synchronously inside the user gesture unlocks iOS Safari
+  // so the subsequent async src swap plays reliably without requiring a second tap.
+  try {
+    if (audio.paused && !audio.src) {
+      audio.muted = true;
+      const p = audio.play();
+      if (p) {
+        p.then(() => {
+          audio.pause();
+          audio.muted = false;
+        }).catch(() => {
+          audio.muted = false;
+        });
+      }
+    }
+  } catch {
+    audio.muted = false;
+  }
+}
+
+async function fetchJsonSafe(url: string): Promise<{ ok: boolean; body: any }> {
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const response = await fetch(url, { headers: { accept: 'application/json' } });
+    const ct = response.headers.get('content-type') ?? '';
+    if (ct.includes('application/json')) {
+      return { ok: response.ok, body: await response.json() };
+    }
+    if (attempt === 0) {
+      await new Promise((r) => setTimeout(r, 600));
+      continue;
+    }
+    return {
+      ok: false,
+      body: { error: { message: response.status === 401 || response.redirected ? 'Session expired — reload to sign in' : `Server returned non-JSON (${response.status}) — try again` } }
+    };
+  }
+  return { ok: false, body: { error: { message: 'Playback request failed' } } };
+}
+
 async function loadContextPlayback(item: PlaybackContextItem): Promise<void> {
-  const response = await fetch(`/api/assets/${encodeURIComponent(item.assetId)}/playback`);
-  const body = await response.json();
-  if (!response.ok) throw new Error(body.error?.message ?? 'Playback URL could not be issued');
+  const seq = ++playbackRequestSeq;
+  primePersistentAudio();
+  const { ok, body } = await fetchJsonSafe(`/api/assets/${encodeURIComponent(item.assetId)}/playback`);
+  if (seq !== playbackRequestSeq) return;
+  if (!ok) throw new Error(body.error?.message ?? 'Playback URL could not be issued');
   currentPlayback.set({ ...item, url: body.url });
 }
 
@@ -105,8 +152,10 @@ export async function loadSegmentPlayback(
   startTimeMs: number,
   endTimeMs: number
 ): Promise<void> {
-  const response = await fetch(`/api/assets/${encodeURIComponent(assetId)}/playback`);
-  const body = await response.json();
-  if (!response.ok) throw new Error(body.error?.message ?? 'Playback URL could not be issued');
+  const seq = ++playbackRequestSeq;
+  primePersistentAudio();
+  const { ok, body } = await fetchJsonSafe(`/api/assets/${encodeURIComponent(assetId)}/playback`);
+  if (seq !== playbackRequestSeq) return;
+  if (!ok) throw new Error(body.error?.message ?? 'Playback URL could not be issued');
   currentPlayback.set({ assetId, title, subtitle, url: body.url, startTimeMs, endTimeMs });
 }

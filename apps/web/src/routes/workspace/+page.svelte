@@ -307,7 +307,7 @@
 
   async function playWorkspaceRow(row: WorkspaceRow) {
     if (isPlayableAudio(row)) {
-      const audio = document.querySelector<HTMLAudioElement>('.persistent-player audio');
+      const audio = document.querySelector<HTMLAudioElement>('.persistent-player-audio');
       if ($currentPlayback?.assetId === row.id && audio) {
         window.dispatchEvent(new Event('aby:toggle-playback'));
         return;
