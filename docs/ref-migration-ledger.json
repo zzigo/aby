@@ -22,92 +22,6 @@
     }
   },
   "folders": {
-    "01": {
-      "status": "migrated_verified",
-      "files": 2,
-      "bytes": 5241152,
-      "audio_files": 2,
-      "pdf_files": 0,
-      "video_files": 0,
-      "util_patch_files": 0,
-      "migrated_items": [
-        {
-          "source": "ref/01/Atrium Musicae de Madrid & Paniagua/01 Anakrousis, Orestes Stasimo.mp3",
-          "migrated_at": "2026-12-30T13:08:51.468237+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "030f5495-56f9-4855-95a2-ae23c40ce61c",
-            "album_id": "40b2f503-966e-40e5-8528-149b6a90b354",
-            "asset_id": "f0ca0532-42be-42d1-ad2f-2d3639d69464",
-            "tracks_promoted": 1,
-            "object_key": "aby/aud/01/paniagua/musique-de-la-grece-antique/01-Anakrousis, Orestes Stasimo.mp3",
-            "cover_url": "https://i.discogs.com/1ThpEbQEhX2F26mFlWSBdTVCIiRGwTRaKbjWwJhMCHM/rs:fit/g:sm/q:90/h:528/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTIwMDk3/NTUtMTI4MzQ0NjA4/Mi5qcGVn.jpeg",
-            "discogs_url": "https://www.discogs.com/release/2009755-Atrium-Musicæ-De-Madrid-Gregorio-Paniagua-Musique-De-La-Grèce-Antique",
-            "credits_count": 14
-          }
-        },
-        {
-          "source": "ref/01/Synaula - La Musica Della Antica Roma - 03 - Etruria.mp3",
-          "migrated_at": "2026-12-30T13:08:51.468237+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "27963c47-b647-4483-9615-50d46be354a3",
-            "album_id": "49e4bac7-56f2-42be-a823-0a6247fe391a",
-            "asset_id": "67c0d704-865f-427e-bf86-a6cd6ca3bb5d",
-            "tracks_promoted": 1,
-            "object_key": "aby/aud/01/synaulia/la-musica-dell-antica-roma-volume-1-strumenti-a-fiato/Synaula - La Musica Della Antica Roma - 03 - Etruria.mp3",
-            "cover_url": null,
-            "discogs_url": null,
-            "credits_count": 0
-          }
-        }
-      ],
-      "notes": ""
-    },
-    "urban": {
-      "status": "migrated_verified",
-      "files": 4,
-      "bytes": 23653358,
-      "audio_files": 4,
-      "pdf_files": 0,
-      "video_files": 0,
-      "util_patch_files": 0,
-      "migrated_items": [
-        {
-          "source": "ref/urban/Eminem/Álbum desconocido/Cleaning out my closet.mp3",
-          "migrated_at": "2026-12-30T13:45:35.500155+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "fa24b9ba-03c9-423f-8707-a7bcaebeae50",
-            "album_id": "6c73c07f-e7d6-4695-83d5-c3d40df5b49b",
-            "asset_id": "40bf7391-0f5d-48c1-a4bb-44dc491f5f2f",
-            "tracks_promoted": 3,
-            "object_key": "aby/aud/urban/eminem/album-desconocido/Cleaning out my closet.mp3",
-            "cover_url": "https://i.discogs.com/C9pmsoMG3BwNOxgc8mQIhwvZCDVNGcISdbBTk0t3Uu8/rs:fit/g:sm/q:90/h:494/w:500/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTUxOTE5/MjktMTM4NzAzNTE4/MC00NDA1LmpwZWc.jpeg",
-            "cover_authority": "discogs",
-            "discogs_url": "https://www.discogs.com/release/5191929-Eminem-The-Eminem-Show",
-            "credits_count": 27
-          }
-        },
-        {
-          "source": "ref/urban/Eminem/Lose Yourself (CDS)/02 Lose yourself.mp3",
-          "migrated_at": "2026-12-30T13:45:35.500155+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "b7353ce6-10d8-4447-b9e6-15bc80dbba74",
-            "album_id": "bd74fcde-c9ab-4b48-a3a3-80d7b50d4153",
-            "asset_id": "25b83ace-7003-4b91-b883-13ea8cafd0c3",
-            "tracks_promoted": 1,
-            "object_key": "aby/aud/urban/eminem/lose-yourself-cds/02-Lose yourself.mp3",
-            "cover_url": "https://i.discogs.com/-Kn-fbXuHBOyZBEyDjxTELs2GWe1-1vWS3fx_cRzWSk/rs:fit/g:sm/q:90/h:600/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTMxMDA0/Ni0xNjIzNzc0MDQ4/LTc1OTMuanBlZw.jpeg",
-            "cover_authority": "discogs",
-            "discogs_url": "https://www.discogs.com/release/310046-Eminem-Lose-Yourself",
-            "credits_count": 1
-          }
-        }
-      ],
-      "notes": ""
-    },
     "11": {
       "status": "migrated_verified",
       "files": 22,
@@ -145,310 +59,6 @@
             "cover_url": "https://i.discogs.com/Pf7ih_li3RwV7aNn3_BLvyNOO7X5i9E0KP6SpMpXkr0/rs:fit/g:sm/q:90/h:590/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTgxNTc5/MjMtMTQ1NjIyMzAw/NC00MjUwLmpwZWc.jpeg",
             "discogs_url": "https://www.discogs.com/release/8157923-Chœur-Des-Moines-De-LAbbaye-Saint-Pierre-De-Solesmes-Direction-Dom-Jean-Claire-Pâques",
             "credits_count": 2
-          }
-        }
-      ],
-      "notes": ""
-    },
-    "tec": {
-      "status": "migrated_verified",
-      "files": 44,
-      "bytes": 63043942,
-      "audio_files": 43,
-      "pdf_files": 1,
-      "video_files": 0,
-      "util_patch_files": 0,
-      "migrated_items": [
-        {
-          "source": "ref/tec/Bregman - Auditory Scene Analysis/Track01.mp3",
-          "migrated_at": "2026-12-30T13:08:51.468237+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "465fd565-f996-40ca-a44e-833c8b504e03",
-            "album_id": "b4b34836-ed5d-4253-a66b-d9fa162aeac0",
-            "asset_id": "e0c5e6d0-740c-4e07-8116-b770342db98a",
-            "tracks_promoted": 43,
-            "object_key": "aby/aud/tec/bregman/bregman-auditory-scene-analysis/Track01.mp3",
-            "cover_url": null,
-            "discogs_url": null,
-            "credits_count": 0
-          }
-        },
-        {
-          "source": "ref/tec/Bregman - Auditory Scene Analysis/ASA-Demo-Booklet9V4.pdf",
-          "migrated_at": "2026-12-30T13:08:51.468237+00:00",
-          "status": "migrated_verified",
-          "libros_zotero_seshat": [
-            {
-              "title": "Auditory Scene Analysis: Demonstrations Booklet",
-              "drive_path": "04 s123/percepción musical/Bregman_Auditory_Scene_Analysis_Demo_Booklet.pdf",
-              "zotero_item_key": "ZX2EIXAX",
-              "zotero_attachment_key": "3TC4FTFU"
-            }
-          ]
-        }
-      ],
-      "notes": ""
-    },
-    "Impro": {
-      "status": "migrated_verified",
-      "files": 25,
-      "bytes": 156223351,
-      "audio_files": 24,
-      "pdf_files": 0,
-      "video_files": 0,
-      "util_patch_files": 0,
-      "migrated_items": [
-        {
-          "source": "ref/Impro/Lucio Capece, Axel Dörner & Ro/Kammerlärm/01 Track  1.mp3",
-          "migrated_at": "2026-12-30T13:45:35.500155+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "0bb34f2a-c19d-4a35-af33-0aea8a2426ee",
-            "album_id": "4acb7d7a-3e79-44fb-8277-3b16ea66865c",
-            "asset_id": "81698863-00dd-447b-a96b-81803c5ab1d8",
-            "tracks_promoted": 1,
-            "object_key": "aby/aud/impro/luciocapece/kammerl-rm/01-1.mp3",
-            "cover_url": "https://i.discogs.com/dbOgqNniGL6CRdnV1n2slIGnstmMLZZpYQqjdd7eZAY/rs:fit/g:sm/q:90/h:247/w:261/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTEzMTY5/MzQtMTIwOTEyODM1/Ni5qcGVn.jpeg",
-            "cover_authority": "discogs",
-            "discogs_url": "https://www.discogs.com/release/1316934-Lucio-Capece-Axel-Dörner-Robin-Hayward-Kammerlärm",
-            "credits_count": 3
-          }
-        },
-        {
-          "source": "ref/Impro/Lucio Capece, Axel Dörner & Robin Hayward/Kammerlärm/03 Track  3.mp3",
-          "migrated_at": "2026-12-30T13:45:35.500155+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "131ff2f1-d4b0-42d0-ba00-9ca73fa96ccc",
-            "album_id": "12865e2b-717d-4438-b616-a6e5ad4b8f47",
-            "asset_id": "ff69f969-2af0-44e5-83a1-cd29411a9dc6",
-            "tracks_promoted": 1,
-            "object_key": "aby/aud/impro/luciocapece/kammerlarm/03-3.mp3",
-            "cover_url": "https://i.discogs.com/dbOgqNniGL6CRdnV1n2slIGnstmMLZZpYQqjdd7eZAY/rs:fit/g:sm/q:90/h:247/w:261/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTEzMTY5/MzQtMTIwOTEyODM1/Ni5qcGVn.jpeg",
-            "cover_authority": "discogs",
-            "discogs_url": "https://www.discogs.com/release/1316934-Lucio-Capece-Axel-Dörner-Robin-Hayward-Kammerlärm",
-            "credits_count": 3
-          }
-        }
-      ],
-      "notes": ""
-    },
-    "opera": {
-      "status": "migrated_verified",
-      "files": 32,
-      "bytes": 160894495,
-      "audio_files": 32,
-      "pdf_files": 0,
-      "video_files": 0,
-      "util_patch_files": 0,
-      "migrated_items": [
-        {
-          "source": "ref/opera/40 Most Beautiful Arias/1-02 Georges Bizet - Carmen_ Habanera.mp3",
-          "migrated_at": "2026-12-30T13:45:35.500155+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "b8765bf0-6945-4ade-b5cd-92a093591e58",
-            "album_id": "bd6ececf-862a-48ec-8383-9a0128e8080c",
-            "asset_id": "78f551ab-5788-4e36-ac3a-a25382da5f06",
-            "tracks_promoted": 32,
-            "object_key": "aby/aud/opera/artists/40-most-beautiful-arias/01-02 Georges Bizet - Carmen_ Habanera.mp3",
-            "cover_url": "https://i.discogs.com/aSoBsCenrRFAWHcK2F5cBbAt3cwAzWgzzMsz5CZBcOE/rs:fit/g:sm/q:90/h:590/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTg0OTM5/MjAtMTcyODQyMTE1/NS02MTA0LmpwZWc.jpeg",
-            "cover_authority": "discogs",
-            "discogs_url": "https://www.discogs.com/release/8493920-Various-40-Most-Beautiful-Arias",
-            "credits_count": 0
-          }
-        }
-      ],
-      "notes": ""
-    },
-    "españa": {
-      "status": "migrated_verified",
-      "files": 82,
-      "bytes": 217994014,
-      "audio_files": 76,
-      "pdf_files": 0,
-      "video_files": 0,
-      "util_patch_files": 0,
-      "migrated_items": [
-        {
-          "source": "ref/españa/Canciones de la guerra Civil Española/01 Pista 01.m4a",
-          "migrated_at": "2026-12-30T13:45:35.500155+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "718e6209-0f59-4df1-aac1-2a4d1fd329b2",
-            "album_id": "a6c9f579-ea25-41d1-92cd-22fc27df83ac",
-            "asset_id": "c6fdc1ce-c0df-40ff-a2f6-4c6b2f685020",
-            "tracks_promoted": 32,
-            "object_key": "aby/aud/espana/artists/canciones-de-la-guerra-civil-espanola/01-Pista 01.m4a",
-            "cover_url": "https://i.discogs.com/uqQOTEe0bV-eQhqUc_t6u4PGx3RDL7_GSlhqw8WM_7E/rs:fit/g:sm/q:90/h:450/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTEwMzQ4/NjkyLTE0OTU3Njk3/MTItODg5OC5qcGVn.jpeg",
-            "cover_authority": "discogs",
-            "discogs_url": "https://www.discogs.com/release/10348692-Rolando-Alarcon-Canciones-De-La-Guerra-Civil-Española",
-            "credits_count": 3
-          }
-        },
-        {
-          "source": "ref/españa/Canciones de la guerra Civil Española 1/1-01 Pista 01.m4a",
-          "migrated_at": "2026-12-30T13:45:35.500155+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "4b7c08ba-6878-4657-8690-a49e007f48c4",
-            "album_id": "66b9e265-3f2e-49fa-9c00-1a0ae0fdd24e",
-            "asset_id": "4d320532-db1d-4ce2-83ce-41f0688406e5",
-            "tracks_promoted": 29,
-            "object_key": "aby/aud/espana/artists/canciones-de-la-guerra-civil-espanola-1/01-01 Pista 01.m4a",
-            "cover_url": "https://i.discogs.com/ZsvtREEkFfyeRf5hg-WAAxeGG5nbFms-ygjkIououXs/rs:fit/g:sm/q:90/h:592/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTI4MzQx/MzMxLTE2OTUyMjAy/MjktNjcwNC5qcGVn.jpeg",
-            "cover_authority": "discogs",
-            "discogs_url": "https://www.discogs.com/release/28341331-Rolando-Alarcon-Canciones-De-La-Guerra-Civil-Espanola-Vol-2",
-            "credits_count": 0
-          }
-        },
-        {
-          "source": "ref/españa/Homenaje a Lorca 2/01 paco ibañez -  el lagarto está llorando.mp3",
-          "migrated_at": "2026-12-30T13:45:35.500155+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "d58349c0-2d86-4064-b7be-a56f10497835",
-            "album_id": "a77c0b50-a5c7-40a1-add8-0fe7573bb45d",
-            "asset_id": "affa8e8d-fc4f-4dfb-a343-3a7bfe29b406",
-            "tracks_promoted": 15,
-            "object_key": "aby/aud/espana/ibanez/poemas-de-garcia-lorca-y-gongora/01-paco ibañez - el lagarto está llorando.mp3",
-            "cover_url": "https://aby.zztt.org/aby/aud/espana/ibanez/poemas-de-garcia-lorca-y-gongora/cover.jpg",
-            "cover_authority": "manual-upload",
-            "discogs_url": null,
-            "credits_count": 0
-          }
-        }
-      ],
-      "notes": ""
-    },
-    "mus.in": {
-      "status": "migrated_verified",
-      "files": 2,
-      "bytes": 271500570,
-      "audio_files": 2,
-      "pdf_files": 0,
-      "video_files": 0,
-      "util_patch_files": 0,
-      "migrated_items": [
-        {
-          "source": "ref/mus.in/4416Marton Illes 2ndEdit.wav",
-          "migrated_at": "2026-12-30T13:45:35.500155+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "6e9e8203-afb0-4a62-a37e-9feb16f49e17",
-            "album_id": "3829f6d9-884a-4ed0-8d39-2e1f16f94752",
-            "asset_id": "68c5aac2-3e57-4222-85d9-f19da09ecb01",
-            "tracks_promoted": 2,
-            "object_key": "aby/aud/21E/illes/mus-in/4416Marton Illes 2ndEdit.wav",
-            "cover_url": null,
-            "cover_authority": null,
-            "discogs_url": null,
-            "credits_count": 0
-          }
-        }
-      ],
-      "notes": ""
-    },
-    "disnovation": {
-      "status": "migrated_verified",
-      "files": 17,
-      "bytes": 289586498,
-      "audio_files": 1,
-      "pdf_files": 0,
-      "video_files": 0,
-      "util_patch_files": 0,
-      "migrated_items": [
-        {
-          "source": "ref/disnovation/Helsinki Window - Finnish Baroque Orchestra - 2019/Helsinki Window.cue",
-          "migrated_at": "2026-12-30T13:45:35.500155+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "b45a54fe-1264-4b08-bed6-46189a638581",
-            "album_id": "d8d63ff0-c910-46d1-add0-8b33ffc2021f",
-            "asset_id": "8daaebc7-6c0f-4461-b832-737016b08be1",
-            "tracks_promoted": 4,
-            "object_key": "aby/aud/21E/orchestra/helsinki-window/01-jukka-tiensuu-innuo.flac",
-            "cover_url": "https://i.discogs.com/EoNjsSJRcBS6Fl0ligrWL2wZ1hW4UTpy1Y5vJ-MiqwQ/rs:fit/g:sm/q:90/h:271/w:300/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTEzNzYz/NDA0LTE1NjA1OTk5/NTEtNDU1My5qcGVn.jpeg",
-            "cover_authority": "discogs",
-            "discogs_url": "https://www.discogs.com/release/13763404-Finnish-Baroque-Orchestra-Helsinki-Window",
-            "credits_count": 3
-          }
-        }
-      ],
-      "notes": ""
-    },
-    "funk": {
-      "status": "migrated_verified",
-      "files": 62,
-      "bytes": 305504459,
-      "audio_files": 58,
-      "pdf_files": 0,
-      "video_files": 0,
-      "util_patch_files": 0,
-      "migrated_items": [
-        {
-          "source": "ref/funk/Stevie Wonder/A Greatest Hits Collection (Disk 1)/1-01 Isn't She Lovely.mp3",
-          "migrated_at": "2026-12-30T13:45:35.500155+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "346a242e-470e-4aae-992c-693e5f3005e3",
-            "album_id": "5bcad30e-75df-44f7-81c8-ec5a3b60acc9",
-            "asset_id": "a21440eb-b06a-4402-bfc6-cf8ec217d852",
-            "tracks_promoted": 20,
-            "object_key": "aby/aud/funk/wonder/a-greatest-hits-collection-disk-1/01-01 Isn't She Lovely.mp3",
-            "cover_url": "https://i.discogs.com/oG9TSf50SRKqfUsjQx0-4lYFatPP-fCCPWrHrOLSw2w/rs:fit/g:sm/q:90/h:524/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTIxMDUx/NjItMTM5NDU2MDQ0/OS05Mzc3LmpwZWc.jpeg",
-            "cover_authority": "discogs",
-            "discogs_url": "https://www.discogs.com/release/2105162-Various-The-Definitive-Disco-Music-Collection",
-            "credits_count": 1
-          }
-        },
-        {
-          "source": "ref/funk/Stevie Wonder/A Greatest Hits Collection (Disk 2)/2-01 Free.mp3",
-          "migrated_at": "2026-12-30T13:45:35.500155+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "dbc25028-d03d-4d27-8dce-fd835def0da1",
-            "album_id": "6dbb2749-f253-468b-9f0c-1db6263dfa3d",
-            "asset_id": "0c6e328e-605a-473b-82d9-0bf8b281ece2",
-            "tracks_promoted": 20,
-            "object_key": "aby/aud/funk/wonder/a-greatest-hits-collection-disk-2/02-01 Free.mp3",
-            "cover_url": "https://i.discogs.com/oG9TSf50SRKqfUsjQx0-4lYFatPP-fCCPWrHrOLSw2w/rs:fit/g:sm/q:90/h:524/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTIxMDUx/NjItMTM5NDU2MDQ0/OS05Mzc3LmpwZWc.jpeg",
-            "cover_authority": "discogs",
-            "discogs_url": "https://www.discogs.com/release/2105162-Various-The-Definitive-Disco-Music-Collection",
-            "credits_count": 1
-          }
-        },
-        {
-          "source": "ref/funk/Stevie Wonder/In The key of life Vol 1/01 Love_s in need of love today.mp3",
-          "migrated_at": "2026-12-30T13:45:35.500155+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "6e91093d-588f-4dc3-9cee-ab430a86c6ca",
-            "album_id": "cefb9585-ef56-403a-b2d3-fc2bb079593a",
-            "asset_id": "1abeee36-05f1-448e-8080-00ed03a2b2b2",
-            "tracks_promoted": 12,
-            "object_key": "aby/aud/funk/wonder/in-the-key-of-life-vol-1/01-Love_s in need of love today.mp3",
-            "cover_url": "https://i.discogs.com/YzhtLts7LkthVlFHqcaq5ZNZ59GEwslZA9KCw556CSc/rs:fit/g:sm/q:90/h:600/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTM1NTIz/My0xNDI2MTY2MTc0/LTkwODYuanBlZw.jpeg",
-            "cover_authority": "discogs",
-            "discogs_url": "https://www.discogs.com/release/355233-Stevie-Wonder-Songs-In-The-Key-Of-Life",
-            "credits_count": 9
-          }
-        },
-        {
-          "source": "ref/funk/unicorns/The Unicorns - Jellybones.mp3",
-          "migrated_at": "2026-12-30T13:45:35.500155+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "e6fc54cf-1d8c-4c08-b098-8c523755601b",
-            "album_id": "21f973a8-30a0-467a-a7c1-beb75f5732b9",
-            "asset_id": "03e8a51e-d317-4430-a9d7-0100a56c547f",
-            "tracks_promoted": 6,
-            "object_key": "aby/aud/funk/unicorns/unicorns/The Unicorns - Jellybones.mp3",
-            "cover_url": "https://i.discogs.com/RS_gnCpHdOPwp6uV1h8xeOiO1LMfS_Be3wh0uwF7ITw/rs:fit/g:sm/q:90/h:600/w:597/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTg3Mzk0/ODAtMTQ2NzczMjEz/Mi00NzA0LmpwZWc.jpeg",
-            "cover_authority": "discogs",
-            "discogs_url": "https://www.discogs.com/release/8739480-The-Unicorns-Who-Will-Cut-Our-Hair-When-Were-Gone",
-            "credits_count": 4
           }
         }
       ],
@@ -558,660 +168,6 @@
       ],
       "notes": ""
     },
-    "escuela": {
-      "status": "migrated_verified",
-      "files": 223,
-      "bytes": 489980733,
-      "audio_files": 223,
-      "pdf_files": 0,
-      "video_files": 0,
-      "util_patch_files": 0,
-      "migrated_items": [
-        {
-          "source": "ref/escuela/Cancionero Latinoamericano/1-01 Veinte Ratones.m4a",
-          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "1c1d9ee3-3cfa-461a-a396-4682422eff49",
-            "album_id": "8aea2f64-3a20-4de8-a456-885ffcbfd962",
-            "asset_id": "6d814ec8-9807-4f14-84d5-6707054ab7b8",
-            "tracks_promoted": 18,
-            "object_key": "aby/aud/escuela/artists/cancionero-latinoamericano/01-01 Veinte Ratones.m4a",
-            "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/2f/d9/ff/2fd9fff8-ebe7-8f35-2a05-ff927ccad5d0/7316476474645.jpg/600x600bb.jpg",
-            "cover_authority": "itunes",
-            "discogs_url": null,
-            "credits_count": 0
-          }
-        },
-        {
-          "source": "ref/escuela/Cancionero Latinoamericano/Cancionero Latinoamericano/2-01 Track 01.m4a",
-          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "ea9bc296-f718-4598-aa11-c16844d0e4fe",
-            "album_id": "bc5d9730-666f-462a-8b8d-e6ab82e325a8",
-            "asset_id": "3ef4dc41-666a-46e7-98bb-5bc24e5cee56",
-            "tracks_promoted": 10,
-            "object_key": "aby/aud/escuela/artists/cancionero-latinoamericano/02-01 Track 01.m4a",
-            "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/2f/d9/ff/2fd9fff8-ebe7-8f35-2a05-ff927ccad5d0/7316476474645.jpg/600x600bb.jpg",
-            "cover_authority": "itunes",
-            "discogs_url": null,
-            "credits_count": 0
-          }
-        },
-        {
-          "source": "ref/escuela/Canções de Brincar/01 Ciranda.m4a",
-          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "afa2d54c-ddfc-4b03-bd62-1589f21e2282",
-            "album_id": "6fbab826-9fad-4b8b-b427-36928068669f",
-            "asset_id": "aedd7dd1-14ad-48a1-b024-326f47350f64",
-            "tracks_promoted": 15,
-            "object_key": "aby/aud/escuela/cantada/cancoes-de-brincar/01-Ciranda.m4a",
-            "cover_url": "https://i.discogs.com/ZqDPaH1DQV43gQbRZd4Syo8wYsKC-v_V8EEFSfFVlRc/rs:fit/g:sm/q:90/h:600/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTE1MjYx/NzEzLTE1ODg4NTIw/MzAtOTk4Ny5qcGVn.jpeg",
-            "cover_authority": "discogs",
-            "discogs_url": "https://www.discogs.com/release/15261713-Palavra-Cantada-Canções-De-Brincar",
-            "credits_count": 6
-          }
-        },
-        {
-          "source": "ref/escuela/Con Arte Y Con Parte/01 Cancion Para Despertar A Un Marin.m4a",
-          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "057cc3ec-17aa-4035-be0b-673e1785d500",
-            "album_id": "081bba61-d46b-4c93-8b9d-d21cacc3a8fb",
-            "asset_id": "aba835a9-709d-4e5e-8773-4ccbaa820871",
-            "tracks_promoted": 27,
-            "object_key": "aby/aud/escuela/artists/con-arte-y-con-parte/01-Cancion Para Despertar A Un Marin.m4a",
-            "cover_url": null,
-            "cover_authority": null,
-            "discogs_url": null,
-            "credits_count": 0
-          }
-        },
-        {
-          "source": "ref/escuela/El Grito Sagrado/01 Himno Nacional Argentino.m4a",
-          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "ce3bfcf5-8b85-4788-a654-65a689f81860",
-            "album_id": "7ee06045-f300-47ca-a0d5-56fdd2f16b9c",
-            "asset_id": "f11cae0e-a3c8-4a32-a733-b44298667fa7",
-            "tracks_promoted": 10,
-            "object_key": "aby/aud/escuela/artists/el-grito-sagrado/01-Himno Nacional Argentino.m4a",
-            "cover_url": "https://i.discogs.com/j9-6ruO4fdttD62hSB9Fg9R8tTxsRG0xIxFv2ihcs8Y/rs:fit/g:sm/q:90/h:574/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTEyODk4/NzYxLTE1NDQxMTAw/MTMtNTU0Ni5qcGVn.jpeg",
-            "cover_authority": "discogs",
-            "discogs_url": "https://www.discogs.com/release/12898761-Various-El-Grito-Sagrado-Himnos-Y-Canciones-De-La-Escuela",
-            "credits_count": 1
-          }
-        },
-        {
-          "source": "ref/escuela/Las Marchas de Siempre/01 Aurora.m4a",
-          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "7ef10234-aea0-4eab-95e1-d75d37f3bf8a",
-            "album_id": "908536e0-0df4-4127-9f3b-64a81ce739fb",
-            "asset_id": "cf92624f-3a77-4816-b161-77821a70c65f",
-            "tracks_promoted": 10,
-            "object_key": "aby/aud/escuela/artists/las-marchas-de-siempre/01-Aurora.m4a",
-            "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/3c/2f/47/3c2f47ae-56cf-d45b-8a59-71c28f83aac0/196292168068.jpg/600x600bb.jpg",
-            "cover_authority": "itunes",
-            "discogs_url": null,
-            "credits_count": 0
-          }
-        },
-        {
-          "source": "ref/escuela/Mariana Ingold & Osvaldo Fatoruso/Cancionero Latinoamericano/2-12 Sur.m4a",
-          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "44fbf20c-d92d-4fe0-adc4-5a5c669cab9a",
-            "album_id": "b82969ae-f1e0-4b00-afcf-313272cc2ad2",
-            "asset_id": "b2a4242a-7742-453b-9771-4e1a9f36c7df",
-            "tracks_promoted": 1,
-            "object_key": "aby/aud/escuela/ingold/cancionero-latinoamericano/02-12 Sur.m4a",
-            "cover_url": null,
-            "cover_authority": null,
-            "discogs_url": null,
-            "credits_count": 0
-          }
-        },
-        {
-          "source": "ref/escuela/Mariana y los Pandiya/Hoy es mañana/01 Casi lo digo.m4a",
-          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "92461f89-4852-4648-80f8-e898418b9fd7",
-            "album_id": "adcab650-3a4f-4491-843e-ea25a13f83a9",
-            "asset_id": "7c1b99e0-b851-4e8f-b17e-bc0fbd496f6c",
-            "tracks_promoted": 3,
-            "object_key": "aby/aud/escuela/mariana/hoy-es-manana/01-Casi lo digo.m4a",
-            "cover_url": "https://i.discogs.com/2-UvkMl848JaKncSPlgb2USfvMA-9UbaAzcncpNhjNg/rs:fit/g:sm/q:90/h:591/w:375/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTU4Mzk2/MTYtMTcwNTQ5NDE1/OS01NjAyLmpwZWc.jpeg",
-            "cover_authority": "discogs",
-            "discogs_url": "https://www.discogs.com/release/5839616-Anahí-Hoy-Es-Mañana",
-            "credits_count": 1
-          }
-        },
-        {
-          "source": "ref/escuela/Mariana y los Pandiya/Mariana y los Pandiya/01 Track 01.m4a",
-          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "8e52626d-f3d2-4650-bec9-6094c3161c31",
-            "album_id": "16d7f155-a536-4f7c-9ad2-2f2ca5ff101b",
-            "asset_id": "75ed9f83-16b7-40ac-b1aa-7fa61fe57cb8",
-            "tracks_promoted": 13,
-            "object_key": "aby/aud/escuela/mariana/mariana-y-los-pandiya/01-1.m4a",
-            "cover_url": "https://i.discogs.com/IxJOmOR1K72TL4CGq57_9zelCDG_Usck_f8ORPckxDw/rs:fit/g:sm/q:90/h:594/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTM0MjEz/NDgzLTE3NDk0MTM2/MjQtNjEwMi5qcGVn.jpeg",
-            "cover_authority": "discogs",
-            "discogs_url": "https://www.discogs.com/release/34213483-Mariana-Cincunegui-Mariana-Y-Los-Pandiya",
-            "credits_count": 0
-          }
-        },
-        {
-          "source": "ref/escuela/Piojos y Piojitos/Aequalis 2004/01 Negrito Jose.m4a",
-          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "169a1eed-1012-428e-9197-a30e5a5edad4",
-            "album_id": "43233635-e9b7-4fa6-ba19-69edc75b62de",
-            "asset_id": "1d41fe64-0c08-4e9c-989a-d9bcaa5149e5",
-            "tracks_promoted": 10,
-            "object_key": "aby/aud/escuela/piojos/aequalis-2004/01-Negrito Jose.m4a",
-            "cover_url": null,
-            "cover_authority": null,
-            "discogs_url": null,
-            "credits_count": 0
-          }
-        },
-        {
-          "source": "ref/escuela/Piojos y Piojitos/Del Jardín De La Esquina/01 Piojos Y Piojitos.m4a",
-          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "a39155a2-283f-4de1-b305-c0019ea41c59",
-            "album_id": "d8af5b24-8d47-4c88-b4c1-5889718f7e99",
-            "asset_id": "30d8b9cf-3288-4edf-a6c5-cbfd22498a42",
-            "tracks_promoted": 15,
-            "object_key": "aby/aud/escuela/piojos/del-jardin-de-la-esquina/01-Piojos Y Piojitos.m4a",
-            "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/98/cc/3d/98cc3d00-e563-7591-970d-2f86c81b8a96/743216501021.jpg/600x600bb.jpg",
-            "cover_authority": "itunes",
-            "discogs_url": null,
-            "credits_count": 0
-          }
-        },
-        {
-          "source": "ref/escuela/Piojos y Piojitos/Piojos Y Piojitos 2/01 Abrete Candado pista.m4a",
-          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "f578fe91-2020-4fab-8084-43868f32f8bf",
-            "album_id": "9d1305d1-b86c-4f40-9e35-9f424a56658f",
-            "asset_id": "760594fa-919b-468b-bbf8-186451721c4f",
-            "tracks_promoted": 19,
-            "object_key": "aby/aud/escuela/piojos/piojos-y-piojitos-2/01-Abrete Candado pista.m4a",
-            "cover_url": "https://st.discogs.com/8adbea2f8785227531e2e6a9f3bc56bbb356fb61/images/spacer.gif",
-            "cover_authority": "discogs",
-            "discogs_url": "https://www.discogs.com/release/24057353-El-Jardín-De-La-Esquina-Aequalis-2-Piojos-Y-Piojitos-2",
-            "credits_count": 0
-          }
-        },
-        {
-          "source": "ref/escuela/Rita Del Prado/Reunión De Magos/01 Reunión De Magos.m4a",
-          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "11bf136a-3696-4c55-a3c9-019c2f258f53",
-            "album_id": "bdbb7c64-aaf0-4a64-9725-4dfa61ed0c54",
-            "asset_id": "402632db-725b-4a0e-add5-d8b947129812",
-            "tracks_promoted": 15,
-            "object_key": "aby/aud/escuela/prado/reunion-de-magos/01-Reunión De Magos.m4a",
-            "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/d9/70/56/d97056e7-14c2-4cc5-bf01-6f8547c577ee/799285203212.jpg/600x600bb.jpg",
-            "cover_authority": "itunes",
-            "discogs_url": null,
-            "credits_count": 0
-          }
-        },
-        {
-          "source": "ref/escuela/Susana Bosch/Saliendo Del Pentagrama/01 El Ratoncito.m4a",
-          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "89112453-a593-43a7-88c3-e320da329689",
-            "album_id": "a618ad2b-31de-4b79-95e5-5cf5f5a9333c",
-            "asset_id": "c146ee51-9aec-43dd-ad07-9831554bef0f",
-            "tracks_promoted": 18,
-            "object_key": "aby/aud/escuela/bosch/saliendo-del-pentagrama/01-El Ratoncito.m4a",
-            "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music127/v4/f5/03/ed/f503ed96-6189-21c5-0f1a-7041512e6c1f/7729366002437.jpg/600x600bb.jpg",
-            "cover_authority": "itunes",
-            "discogs_url": null,
-            "credits_count": 0
-          }
-        },
-        {
-          "source": "ref/escuela/Teresa Usandivras/Jugamos a cantar/01 Introduccion.m4a",
-          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "bc71f1f4-d437-4fc9-b352-1eb992cc73bd",
-            "album_id": "4e2ff86f-0b67-4919-b939-d458e6ebef05",
-            "asset_id": "5df23e39-ba8c-452b-b32d-62151533fc00",
-            "tracks_promoted": 39,
-            "object_key": "aby/aud/escuela/usandivaras/jugamos-a-cantar/01-Introduccion.m4a",
-            "cover_url": "https://i.discogs.com/CFSZ9yscemghspO13k8vmDCQDlsIDl5XpJDT6JZktUY/rs:fit/g:sm/q:90/h:531/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTI5NzI1/NDc0LTE3MDczMTkw/NDYtNDA4NS5qcGVn.jpeg",
-            "cover_authority": "discogs",
-            "discogs_url": "https://www.discogs.com/release/29725474-Teresa-Usandivaras-Jugamos-A-Cantar",
-            "credits_count": 0
-          }
-        }
-      ],
-      "notes": ""
-    },
-    "16": {
-      "status": "migrated_verified",
-      "files": 174,
-      "bytes": 982705199,
-      "audio_files": 141,
-      "pdf_files": 4,
-      "video_files": 0,
-      "util_patch_files": 0,
-      "migrated_items": [
-        {
-          "source": "ref/16/Nicolas Gombert/Missa media vita in morte sumus (The Hilliard Ensemble)/01 Media vita in morte sumus.m4a",
-          "migrated_at": "2026-12-30T13:08:51.468237+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "3a39322a-e0c1-445e-879c-bb39f8784161",
-            "album_id": "77baad29-c6a9-4693-8adc-eb069c40d0d2",
-            "asset_id": "dad16f09-c525-4d61-941f-00cc765fdf8b",
-            "tracks_promoted": 11,
-            "object_key": "aby/aud/16/gombert/missa-media-vita-in-morte-sumus/01-Media vita in morte sumus.m4a",
-            "cover_url": "https://i.discogs.com/aYYuuooORvxq-F0AqhICFk8p9Sdw5U1krlA09DcfUzk/rs:fit/g:sm/q:90/h:594/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTE1OTM3/NTM3LTE2MDA1MzU2/MzEtNzA0MC5qcGVn.jpeg",
-            "discogs_url": "https://www.discogs.com/release/15937537-Nicolas-Gombert-The-Hilliard-Ensemble-Missa-Media-Vita-In-Morte-Sumus",
-            "credits_count": 12
-          }
-        },
-        {
-          "source": "ref/16/Medioevo e Rinascimento nella Corte Mantovana - 11 - Tromboncino - Virgine bella.mp3",
-          "migrated_at": "2026-12-30T13:08:51.468237+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "15c75f03-60f1-4c1d-90d9-5f0b0ba2d141",
-            "album_id": "7f472bb0-abc0-4737-9244-2c05d6b4854a",
-            "asset_id": "ceba1856-a040-45b1-a7e6-25b3160abc26",
-            "tracks_promoted": 6,
-            "object_key": "aby/aud/16/tromboncino/medioevo-rinascimento-a-mantua-ferrara/Medioevo e Rinascimento nella Corte Mantovana - 11 - Tromboncino - Virgine bella.mp3",
-            "cover_url": null,
-            "discogs_url": null,
-            "credits_count": 0
-          }
-        },
-        {
-          "source": "ref/16/Florilegium Musicae - Armonia Antiqua_LUXURIA  frottole,danze e canti carnacialeschi @/various artists - 01 - Pavana ~descorda~ (Capirola).mp3",
-          "migrated_at": "2026-12-30T13:08:51.468237+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "4156db47-1ef1-44d0-87ce-1900c95bbc2b",
-            "album_id": "a2ba7c7e-0a91-4410-88f6-1c341ffcd447",
-            "asset_id": "aecc0482-dafd-491c-9d02-1eb655a07995",
-            "tracks_promoted": 18,
-            "object_key": "aby/aud/16/musicae/luxuria-frottole-danze-e-canti-carnascialeschi-del-rinascimento-italiano/various artists - 01 - Pavana ~descorda~ (Capirola).mp3",
-            "cover_url": null,
-            "discogs_url": null,
-            "credits_count": 0
-          }
-        },
-        {
-          "source": "ref/16/Seicento Italiano (Accademia Bizantina)/01 - Kapsberger, Giovanni Girolamo (1580-1651) - Sinfonia XVII.mp3",
-          "migrated_at": "2026-12-30T13:08:51.468237+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "7ba54359-9b5d-4279-b71b-5e62d57649de",
-            "album_id": "2f1d31dc-5026-494f-a239-f0d3fffe7ea6",
-            "asset_id": "f5d93e6b-f0ee-4e85-8f32-2782478d4e75",
-            "tracks_promoted": 21,
-            "object_key": "aby/aud/16/bizantina/seicento-italiano/01-Kapsberger, Giovanni Girolamo (1580-1651) - Sinfonia XVII.mp3",
-            "cover_url": "https://i.discogs.com/jkR8AmBnPYed9u7ICAkm_uzV8jcvceOU9GiisziCefs/rs:fit/g:sm/q:90/h:599/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTE5NjA3/NTc4LTE2MjcxMzU5/NTgtNTU5OC5qcGVn.jpeg",
-            "discogs_url": "https://www.discogs.com/release/19607578-Frescobaldi-Picchi-Merula-Marini-Castello-Kapsberger-Trabaci-Falconiero-Bounamente-Storace-Accademia",
-            "credits_count": 15
-          }
-        },
-        {
-          "source": "ref/16/XVI Renacimiento Kohan/Renacimiento - CD I/01. Ciconia-Et in terra pax.mp3",
-          "migrated_at": "2026-12-30T13:08:51.468237+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "553be9b0-b51a-4e66-bea4-4c44b7a02fee",
-            "album_id": "95c7c3a9-9a7b-4da0-9508-8d6c3ac83bd6",
-            "asset_id": "8fcebed3-bb51-4f50-be51-94baf9b43eaa",
-            "tracks_promoted": 17,
-            "object_key": "aby/aud/16/artists/renacimiento-cd-1/01-Ciconia-Et in terra pax.mp3",
-            "cover_url": null,
-            "discogs_url": null,
-            "credits_count": 0
-          }
-        },
-        {
-          "source": "ref/16/XVI Renacimiento Kohan/Renacimiento - CD 2/18. Ockeghem - Missa Lhomme armÇ Kyrie.mp3",
-          "migrated_at": "2026-12-30T13:08:51.468237+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "6e592d44-f6b8-4436-b970-1e5fd8010873",
-            "album_id": "ac7002eb-b3c0-4709-82b5-7742c6711aed",
-            "asset_id": "9f54f5c2-4cf0-4f26-80ce-02fc2ee431d5",
-            "tracks_promoted": 15,
-            "object_key": "aby/aud/16/artists/kyrie-classical-music-for-reflection-and-meditation/18-Ockeghem - Missa Lhomme armÇ Kyrie.mp3",
-            "cover_url": "https://i.discogs.com/Xj-j6hzCXyRFSj4xSaCf0mZiOF_fnD3sho1N9f27Qzw/rs:fit/g:sm/q:90/h:499/w:500/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTY3MjU1/ODktMTQ0NjU2NTkz/Mi0yNDgyLmpwZWc.jpeg",
-            "discogs_url": "https://www.discogs.com/release/6725589-Various-Kyrie-Classical-Music-For-Reflection-And-Meditation",
-            "credits_count": 2
-          }
-        },
-        {
-          "source": "ref/16/XVI Renacimiento Kohan/Renacimiento-CD3/33. Isaac - Innsbruck, Ich muss dich lassen.mp3",
-          "migrated_at": "2026-12-30T13:08:51.468237+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "8753cbfc-7110-4a6b-9fad-aed6793f16a0",
-            "album_id": "fbf4c54c-25a4-44fd-b6a5-a0dc8234d1a3",
-            "asset_id": "fc10d6a8-6acb-4388-8bf5-a58c1033efb5",
-            "tracks_promoted": 23,
-            "object_key": "aby/aud/16/artists/renacimiento-cd-3/33-Isaac - Innsbruck, Ich muss dich lassen.mp3",
-            "cover_url": null,
-            "discogs_url": null,
-            "credits_count": 0
-          }
-        },
-        {
-          "source": "ref/16/XVI Renacimiento Kohan/Renacimiento-CD-4/56. LeJeune - D'une coline m'i promenant.mp3",
-          "migrated_at": "2026-12-30T13:08:51.468237+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "338e4bcf-a9a0-41e7-a488-47349b86bdfc",
-            "album_id": "e6be5adf-5efd-40d0-88f1-05ab1f2b64c7",
-            "asset_id": "e57b6bfa-a633-4b9c-a312-6aa603aa4b60",
-            "tracks_promoted": 10,
-            "object_key": "aby/aud/16/artists/renacimiento-cd-4/56-LeJeune - D'une coline m'i promenant.mp3",
-            "cover_url": null,
-            "discogs_url": null,
-            "credits_count": 0
-          }
-        },
-        {
-          "source": "ref/16/XVI Renacimiento Kohan/Renacimiento-CD-5/66. Byrd - Christ Rising again.mp3",
-          "migrated_at": "2026-12-30T13:08:51.468237+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "36f8db8b-b7dd-44ef-b8fe-97f9fe79c042",
-            "album_id": "d5488f37-45f9-493e-83eb-f21636fb5afd",
-            "asset_id": "f1c468b4-e29c-4951-aaf0-84d2fc5dce47",
-            "tracks_promoted": 20,
-            "object_key": "aby/aud/16/artists/renacimiento-cd-5/66-Byrd - Christ Rising again.mp3",
-            "cover_url": null,
-            "discogs_url": null,
-            "credits_count": 0
-          }
-        },
-        {
-          "source": "ref/16 PDFs (Orlando di Lasso x3 + Música del Renacimiento Antología)",
-          "migrated_at": "2026-12-30T13:08:51.468237+00:00",
-          "status": "migrated_verified",
-          "libros_zotero_seshat": [
-            {
-              "title": "Matona mia cara",
-              "drive_path": "06 scores/16 17 18E/Lasso_Matona_mia_cara.pdf",
-              "zotero_item_key": "VE59JUQ2",
-              "zotero_attachment_key": "UU4GC5PQ",
-              "extra": "type: musical_score"
-            },
-            {
-              "title": "Lagrime di San Pietro",
-              "drive_path": "06 scores/16 17 18E/Lasso_Lagrime_di_San_Pietro.pdf",
-              "zotero_item_key": "VZRN8UIJ",
-              "zotero_attachment_key": "T579D8SK",
-              "extra": "type: musical_score"
-            },
-            {
-              "title": "Stabat Mater",
-              "drive_path": "06 scores/16 17 18E/Lasso_Stabat_Mater.pdf",
-              "zotero_item_key": "DTIHCGJD",
-              "zotero_attachment_key": "SAKA8KHZ",
-              "extra": "type: musical_score"
-            },
-            {
-              "title": "Música del Renacimiento: Antología",
-              "drive_path": "06 scores/16 17 18E/Musica_del_Renacimiento_Antologia.pdf",
-              "zotero_item_key": "GHH28J5V",
-              "zotero_attachment_key": "S64JCD5A",
-              "extra": "type: musical_score"
-            }
-          ]
-        }
-      ],
-      "notes": ""
-    },
-    "antropología": {
-      "status": "migrated_verified",
-      "files": 362,
-      "bytes": 1216568630,
-      "audio_files": 362,
-      "pdf_files": 0,
-      "video_files": 0,
-      "util_patch_files": 0,
-      "migrated_items": [
-        {
-          "source": "ref/antropología/Dead and gone 1/Trauermärsche/PisteAudio 01.mp3",
-          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "916e2158-d714-4feb-9e5f-c405ad434a54",
-            "album_id": "9e780f24-8c8e-4c19-bda3-5ff46e35df20",
-            "asset_id": "12274799-2e93-4d6e-a608-973f5c3fa45a",
-            "tracks_promoted": 19,
-            "object_key": "aby/aud/antropologia/artists/trauermarsche/PisteAudio 01.mp3",
-            "cover_url": "https://i.discogs.com/nTFbwW-jb2dMV9Ec3vDhk4FENnlfxrEtk1ATgup_HsQ/rs:fit/g:sm/q:90/h:533/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTgxNjQ0/MDItMTQ3MTg4NzE3/NC01NDE1LmpwZWc.jpeg",
-            "cover_authority": "discogs",
-            "discogs_url": "https://www.discogs.com/release/8164402-Various-Dead-Gone-1-Trauermärsche-Funeral-Marches",
-            "credits_count": 0
-          }
-        },
-        {
-          "source": "ref/antropología/Musica de las tierras Altas de Bolivia A/01 Track 01.m4a",
-          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "4a79eb16-b186-42ca-bb88-262ae395da73",
-            "album_id": "9f060ad9-06d6-4349-a494-bad30f75a3b4",
-            "asset_id": "662073b1-0aa6-4301-bf01-844d5d3394ac",
-            "tracks_promoted": 17,
-            "object_key": "aby/aud/antropologia/artists/musica-de-las-tierras-altas-de-bolivia-altiplano-y-cordillera/01-1.m4a",
-            "cover_url": null,
-            "cover_authority": null,
-            "discogs_url": null,
-            "credits_count": 0
-          }
-        },
-        {
-          "source": "ref/antropología/Musica de las tierras altas de Bolivia V/01 Track 01.m4a",
-          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "7f142b90-63ce-46ea-a3f3-eb5d1e213325",
-            "album_id": "adf9d182-f12d-483d-ac36-7beea4e0fe8c",
-            "asset_id": "10235815-0a24-4b11-b1e4-41ce837f8c19",
-            "tracks_promoted": 19,
-            "object_key": "aby/aud/antropologia/artists/musica-de-las-tierras-altas-de-bolivia-valles-y-yungas/01-1.m4a",
-            "cover_url": null,
-            "cover_authority": null,
-            "discogs_url": null,
-            "credits_count": 0
-          }
-        },
-        {
-          "source": "ref/antropología/Musica de las tierras bajas de Bolivia/01 Track 01 1.m4a",
-          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "f40373f4-e748-42a8-b2a6-8d7ae48fa37d",
-            "album_id": "58824730-f9ee-4662-991b-92813ce1fa8a",
-            "asset_id": "a4b3f5c6-5ef0-4a3a-8bef-24fc20f0a1f2",
-            "tracks_promoted": 23,
-            "object_key": "aby/aud/antropologia/artists/musica-de-las-tierras-bajas-de-bolivia/01-Track 01 1.m4a",
-            "cover_url": null,
-            "cover_authority": null,
-            "discogs_url": null,
-            "credits_count": 0
-          }
-        },
-        {
-          "source": "ref/antropología/Musique du Monde Candombe/01 Cuareim...armando la llamada.m4a",
-          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "2f78a017-70c4-49da-bbc4-8ea72220c730",
-            "album_id": "99ad7014-ff4a-409a-93d8-1c60596e8974",
-            "asset_id": "40ad271f-aaa0-4690-9b80-7209a796cf3f",
-            "tracks_promoted": 14,
-            "object_key": "aby/aud/antropologia/artists/musique-du-monde-candombe/01-Cuareim...armando la llamada.m4a",
-            "cover_url": null,
-            "cover_authority": null,
-            "discogs_url": null,
-            "credits_count": 0
-          }
-        },
-        {
-          "source": "ref/antropología/Tehuelches y Mapuches/01 Pista 01.m4a",
-          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "fd7a0655-7c53-40ea-80ca-29be6058485d",
-            "album_id": "346357de-ca52-477e-b100-93f8b1e92c19",
-            "asset_id": "3a0ca857-e398-4456-ae05-3cce780573cf",
-            "tracks_promoted": 52,
-            "object_key": "aby/aud/antropologia/artists/tehuelches-y-mapuches/01-Pista 01.m4a",
-            "cover_url": null,
-            "cover_authority": null,
-            "discogs_url": null,
-            "credits_count": 0
-          }
-        },
-        {
-          "source": "ref/antropología/The Berlin Phonogramm Archiv/N1 67- 2000/01-PisteAudio 01.mp3",
-          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "47e016b6-a8e9-4150-93ef-f158b4dce96e",
-            "album_id": "ad0b9442-d4f4-4b17-914b-bc605ba88927",
-            "asset_id": "0ec60867-0a3d-4035-a0b9-086f023e92da",
-            "tracks_promoted": 18,
-            "object_key": "aby/aud/antropologia/phonogrammarchiv/67-2000/01-PisteAudio 01.mp3",
-            "cover_url": null,
-            "cover_authority": null,
-            "discogs_url": null,
-            "credits_count": 0
-          }
-        },
-        {
-          "source": "ref/antropología/The Berlin Phonogramm Archiv/N2 73 - 2000/01-PisteAudio 01.mp3",
-          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "7f49f5c1-25ce-4fa0-9b4d-223dda0a71ef",
-            "album_id": "8d894045-152b-473b-bc74-75ab9371a7b2",
-            "asset_id": "4ac9bfce-3338-45be-a7d0-e946f08d8f7f",
-            "tracks_promoted": 12,
-            "object_key": "aby/aud/antropologia/phonogrammarchiv/73-2000/01-PisteAudio 01.mp3",
-            "cover_url": null,
-            "cover_authority": null,
-            "discogs_url": null,
-            "credits_count": 0
-          }
-        },
-        {
-          "source": "ref/antropología/The Berlin Phonogramm Archiv/N3/01-PisteAudio 01.mp3",
-          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "f3394d15-2052-4c05-97dc-eb09f083efcf",
-            "album_id": "607ba948-35fd-428b-b799-78d118c23844",
-            "asset_id": "1f047e22-3999-4805-8122-d07486dc5dee",
-            "tracks_promoted": 28,
-            "object_key": "aby/aud/antropologia/phonogrammarchiv/south-america-europe/01-PisteAudio 01.mp3",
-            "cover_url": null,
-            "cover_authority": null,
-            "discogs_url": null,
-            "credits_count": 0
-          }
-        },
-        {
-          "source": "ref/antropología/The Berlin Phonogramm Archiv/N4/01-PisteAudio 01.mp3",
-          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "0cd0750b-acdd-473e-a57e-2e91c722a637",
-            "album_id": "f54349d5-efa0-4bf2-8452-e4f077b4b588",
-            "asset_id": "e0bf9066-252c-4929-963a-077941fc55e6",
-            "tracks_promoted": 42,
-            "object_key": "aby/aud/antropologia/phonogrammarchiv/pas-de-titre/01-PisteAudio 01.mp3",
-            "cover_url": null,
-            "cover_authority": null,
-            "discogs_url": null,
-            "credits_count": 0
-          }
-        },
-        {
-          "source": "ref/antropología/Voix de femmes/pas de titre/01-PisteAudio 01.mp3",
-          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "e32cd296-01a0-443c-95ad-74b261112ac3",
-            "album_id": "9252780b-0747-4cc8-adc0-76b12cf80785",
-            "asset_id": "b8b2b8b9-ef10-45c6-81a7-1ca7e2376ec2",
-            "tracks_promoted": 11,
-            "object_key": "aby/aud/antropologia/artists/pas-de-titre/01-PisteAudio 01.mp3",
-            "cover_url": "https://i.discogs.com/LZ-5i6oGYo2IU3jkLBF01ZVG39W2h8eDysLPMlwYhmE/rs:fit/g:sm/q:90/h:600/w:599/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTEzNDA1/Njk2LTE2NTQ4MzA3/MTctODIxOC5qcGVn.jpeg",
-            "cover_authority": "discogs",
-            "discogs_url": "https://www.discogs.com/release/13405696-Troubadour-Ô-Feminin-Voix-De-Femmes",
-            "credits_count": 10
-          }
-        },
-        {
-          "source": "ref/antropología/Voix du Monde/1-01 Rituel des Origines du Monde - Paraguay (Tomaraho).m4a",
-          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "801621bb-2980-4e85-8d18-eb82981c9b59",
-            "album_id": "01e7cf50-c570-47bb-9105-41e7895d62ed",
-            "asset_id": "10c87771-1994-411b-9438-d0a88411053b",
-            "tracks_promoted": 83,
-            "object_key": "aby/aud/antropologia/artists/les-voix-du-monde-une-anthologie-des-expressions-vocales/01-01 Rituel des Origines du Monde - Paraguay (Tomaraho).m4a",
-            "cover_url": "https://i.discogs.com/F3LHoLZl63pkyscnZHoWb7U92yXOUZuEQacu4mxE2Kg/rs:fit/g:sm/q:90/h:536/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTEyMjA2/NTE3LTE1MzA0NzM2/MDAtOTM5NC5qcGVn.jpeg",
-            "cover_authority": "discogs",
-            "discogs_url": "https://www.discogs.com/release/12206517-Various-Les-Voix-Du-Monde",
-            "credits_count": 1
-          }
-        },
-        {
-          "source": "ref/antropología/chants de résistance/03-PisteAudio 03.mp3",
-          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "3e1e23ff-d65f-4fc1-9523-13f9bef6d387",
-            "album_id": "e7178456-9565-4127-badf-2c5e17578824",
-            "asset_id": "d97bf4c7-56a1-4046-94af-75ae31f325cc",
-            "tracks_promoted": 24,
-            "object_key": "aby/aud/antropologia/artists/chants-de-resistance/03-PisteAudio 03.mp3",
-            "cover_url": "https://i.discogs.com/_GEoSby6RXK0zbBvOyLTOZPgiL-MPreIbtabMd3AElA/rs:fit/g:sm/q:90/h:585/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTk0NzM4/MzEtMTQ4MTIwNzUy/OC0xMTIyLmpwZWc.jpeg",
-            "cover_authority": "discogs",
-            "discogs_url": "https://www.discogs.com/release/9473831-Hélène-Martin-Chants-De-Résistance",
-            "credits_count": 3
-          }
-        }
-      ],
-      "notes": ""
-    },
     "14": {
       "status": "migrated_verified",
       "files": 98,
@@ -1303,306 +259,6 @@
         }
       ],
       "notes": ""
-    },
-    "hablado": {
-      "status": "migrated_verified",
-      "files": 529,
-      "bytes": 2124618137,
-      "audio_files": 518,
-      "pdf_files": 1,
-      "video_files": 0,
-      "util_patch_files": 7,
-      "migrated_items": [
-        {
-          "source": "ref/hablado/01_sollers_rimbaud.mp3",
-          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "f73e2828-e4a3-4888-923a-8f25c3645fe8",
-            "album_id": "ad556b93-14ec-4cef-8138-ccdc1bf7f0d5",
-            "asset_id": "58c64730-561e-4f31-b38f-f15c97e8427b",
-            "tracks_promoted": 31,
-            "object_key": "aby/aud/hablado/hablado/la-parole-de-rimbaud/01-sollers_rimbaud.mp3",
-            "cover_url": "https://i.discogs.com/V0KwxOMe_5oXu4GrW-E3Hcms9pQECdoLooR09qtqHqY/rs:fit/g:sm/q:90/h:600/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTM3NDgw/NDA0LTE3ODAwOTI3/OTAtMjU3NS5qcGVn.jpeg",
-            "cover_authority": "discogs",
-            "discogs_url": "https://www.discogs.com/release/37480404-Bad-Mouth-5-Mal-Hablado",
-            "credits_count": 0
-          }
-        },
-        {
-          "source": "ref/hablado/Audiard_repliques/01-Track 1.MP3",
-          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "54b7e795-b4b2-4151-a116-38324572217d",
-            "album_id": "c77e4d6c-e52c-4e4d-a75f-8421903afe8d",
-            "asset_id": "1a9c9f35-7a15-4ec1-89fe-63520ed51398",
-            "tracks_promoted": 37,
-            "object_key": "aby/aud/hablado/audiardrepliques/audiard-repliques/01-1.mp3",
-            "cover_url": null,
-            "cover_authority": null,
-            "discogs_url": null,
-            "credits_count": 0
-          }
-        },
-        {
-          "source": "ref/hablado/Audiolibro/El Perfume (Patrick Suskind)/El Perfume-01.mp3",
-          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "e9898083-7426-46aa-aef6-ce5d5b45b688",
-            "album_id": "31c59076-cf93-4fa8-8209-38088fe6dd81",
-            "asset_id": "b04deea0-1b41-4baf-b7eb-e8b6e1ce2d0c",
-            "tracks_promoted": 17,
-            "object_key": "aby/aud/hablado/audiolibro/el-perfume-patrick-suskind/El Perfume-01.mp3",
-            "cover_url": "https://i.discogs.com/_FsLmSbFkRb3HWCte7wW4kGxo44skbaC2x-wssDKhQg/rs:fit/g:sm/q:90/h:590/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTg5OTM0/Ny0xMTcwODczNjM0/LmpwZWc.jpeg",
-            "cover_authority": "discogs",
-            "discogs_url": "https://www.discogs.com/release/899347-Patrick-Süskind-Read-By-Sean-Barrett-Perfume",
-            "credits_count": 1
-          }
-        },
-        {
-          "source": "ref/hablado/Audiolibro/Nicolas Maquiavelo. El Principe/el principe 01.mp3",
-          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "80ccb565-752b-464f-acd5-be0cc64d7cd6",
-            "album_id": "0b7ae38c-fe4e-4a2e-a397-9d7eed32d80c",
-            "asset_id": "6bae6dff-9f27-4f2c-83e8-b24a978f3c92",
-            "tracks_promoted": 6,
-            "object_key": "aby/aud/hablado/audiolibro/created-21-09-2006-15-44-11/el principe 01.mp3",
-            "cover_url": null,
-            "cover_authority": null,
-            "discogs_url": null,
-            "credits_count": 0
-          }
-        },
-        {
-          "source": "ref/hablado/Eduardo Galeano/Álbum desconocido/El Mundo.mp3",
-          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "14d22976-1ce7-488e-bbec-19ffd6c93343",
-            "album_id": "d06db572-ca69-4d14-bc54-d3c41024997d",
-            "asset_id": "3d80ce4d-696d-484e-a74e-c0acaa9cdbee",
-            "tracks_promoted": 1,
-            "object_key": "aby/aud/hablado/galeano/album-desconocido/El Mundo.mp3",
-            "cover_url": "https://i.discogs.com/r-NlK8TPsC0mxlFdeEAhMnIeMOSSkJMw2NIy8IEpNu4/rs:fit/g:sm/q:90/h:591/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTEzMDk2/NjI0LTE1NDc5OTY2/NTQtMTg5My5qcGVn.jpeg",
-            "cover_authority": "discogs",
-            "discogs_url": "https://www.discogs.com/release/13096624-Lavanda-Fulton-Álbum-Desconocido",
-            "credits_count": 0
-          }
-        },
-        {
-          "source": "ref/hablado/Eduardo Galeano/Galeano I - Hora 25/01 Ventana sobre la palabra (II).mp3",
-          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "035c518f-f939-4bf5-9c4c-f87ab12fd985",
-            "album_id": "f7b96d68-f4c7-4754-891d-8a37721aa9f1",
-            "asset_id": "6cea73a6-837a-4dfb-9bac-705aa0f77a29",
-            "tracks_promoted": 15,
-            "object_key": "aby/aud/hablado/galeano/galeano-i-hora-25/01-Ventana sobre la palabra (II).mp3",
-            "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/23/04/ad/2304adad-a54b-6134-a607-3748d5e245c9/0.jpg/600x600bb.jpg",
-            "cover_authority": "itunes",
-            "discogs_url": null,
-            "credits_count": 0
-          }
-        },
-        {
-          "source": "ref/hablado/Eduardo Galeano/Galeano II - Hora 25/25 Ventana sobre la palabra (III).mp3",
-          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "e5ce48e8-be51-4763-a604-34bb51a5f48d",
-            "album_id": "12b2e3c4-fffc-42a7-acda-5dec85cb9951",
-            "asset_id": "1dec129f-38e9-4814-b0d1-0e53f4697648",
-            "tracks_promoted": 7,
-            "object_key": "aby/aud/hablado/galeano/galeano-ii-hora-25/25-Ventana sobre la palabra (III).mp3",
-            "cover_url": "https://aby.zztt.org/aby/aud/hablado/galeano/galeano-ii-hora-25/cover.jpg",
-            "cover_authority": "manual-upload",
-            "discogs_url": null,
-            "credits_count": 0
-          }
-        },
-        {
-          "source": "ref/hablado/Eduardo Galeano/Gelman y Galeano/32 Para la Cátedra de Historia.mp3",
-          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "c00cfeb0-ace7-4271-b93e-50fdf80c8736",
-            "album_id": "6ebbe2d8-68aa-475b-bbfb-10d7e41d189e",
-            "asset_id": "4c767462-4e79-48f1-aff4-bf67ca9eb422",
-            "tracks_promoted": 14,
-            "object_key": "aby/aud/hablado/galeano/gelman-y-galeano/32-Para la Cátedra de Historia.mp3",
-            "cover_url": "https://aby.zztt.org/aby/aud/hablado/galeano/gelman-y-galeano/cover.jpg",
-            "cover_authority": "manual-upload",
-            "discogs_url": null,
-            "credits_count": 0
-          }
-        },
-        {
-          "source": "ref/hablado/Filosofos/Schellin.wav",
-          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "6c5646ed-5980-4e30-9bcb-7bab33180841",
-            "album_id": "eb13b658-8c57-4e9a-ad67-87b44e39df07",
-            "asset_id": "6f6513b1-1420-481d-8f63-1a97435d0c96",
-            "tracks_promoted": 327,
-            "object_key": "aby/aud/hablado/filosofos/filosofos/Schellin.wav",
-            "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/08/c7/fe/08c7fe86-5e76-ecaf-a432-21479f0fca39/23UMGIM87479.rgb.jpg/600x600bb.jpg",
-            "cover_authority": "itunes",
-            "discogs_url": null,
-            "credits_count": 0
-          }
-        },
-        {
-          "source": "ref/hablado/Jorge Luis Borges/Borges por el mismo/02 Poema conjetural.mp3",
-          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "91548f68-7232-4a0e-8ebf-05038fe86bb6",
-            "album_id": "3460b286-d693-4ffa-b20f-b405eeae054e",
-            "asset_id": "b06f9b28-3d12-492b-8868-e6128b6197e0",
-            "tracks_promoted": 26,
-            "object_key": "aby/aud/hablado/borges/borges-por-el-mismo/02-Poema conjetural.mp3",
-            "cover_url": "https://aby.zztt.org/aby/aud/hablado/borges/borges-por-el-mismo/cover.jpg",
-            "cover_authority": "manual-upload",
-            "discogs_url": null,
-            "credits_count": 0
-          }
-        },
-        {
-          "source": "ref/hablado/Salvador Dali/L'apôtre du dollar.mp3",
-          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "0e6b573a-846a-499f-95f6-8e1a3059e2ae",
-            "album_id": null,
-            "asset_id": "81dbbef9-ab9b-43bb-9254-a9bd3e23b921",
-            "tracks_promoted": 1,
-            "object_key": "aby/aud/hablado/dali/salvador-dali/L'apôtre du dollar.mp3",
-            "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/fa/dd/f0/faddf06a-a721-2ef8-8035-b85989a71d7e/artwork.jpg/600x600bb.jpg",
-            "cover_authority": "itunes",
-            "discogs_url": null,
-            "credits_count": 0
-          }
-        },
-        {
-          "source": "ref/hablado/Salvador Dali/Radioscopie de Jacques Chancel (4 janvier 1971)/PisteAudio 01.mp3",
-          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
-          "status": "migrated_verified",
-          "aby": {
-            "work_id": "eef12cfb-c72e-45eb-9998-527bdc49d007",
-            "album_id": "a6fca9f7-fd72-4d70-afd9-2f125cb476ef",
-            "asset_id": "035ca71a-f650-4c42-a313-2bd23e702881",
-            "tracks_promoted": 18,
-            "object_key": "aby/aud/hablado/dali/radioscopie-de-jacques-chancel-4-janvier-1971/PisteAudio 01.mp3",
-            "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music5/v4/af/d5/63/afd5631c-a484-99a7-8c49-b4eea1fee71c/9782904965296_cover.jpg/600x600bb.jpg",
-            "cover_authority": "itunes",
-            "discogs_url": null,
-            "credits_count": 0
-          }
-        },
-        {
-          "source": "ref/hablado/Audiolibro/El Perfume (Patrick Suskind)/Texto/Suskind, Patrick - El Perfume.pdf",
-          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
-          "status": "migrated_verified",
-          "libros_zotero_seshat_count": 1
-        }
-      ],
-      "notes": ""
-    },
-    "21 refvid": {
-      "status": "pending",
-      "files": 12,
-      "bytes": 2180863881,
-      "audio_files": 0,
-      "pdf_files": 0,
-      "video_files": 12,
-      "util_patch_files": 0,
-      "migrated_items": [],
-      "notes": ""
-    },
-    "autres": {
-      "status": "migrated_verified",
-      "files": 325,
-      "bytes": 2617491338,
-      "audio_files": 316,
-      "pdf_files": 0,
-      "video_files": 0,
-      "util_patch_files": 0,
-      "migrated_items": [],
-      "notes": "Batch 5 (2026-12-31): 25 albums, 293 tracks, 24/25 covers; 1 duplicate Hommage a Brassens & 1 already-registered Roland Dyens Vol. 1 skipped.",
-      "migrated_at": "2026-12-31T19:22:20.751894+00:00",
-      "batch": 5,
-      "summary": {
-        "albums": 25,
-        "tracks": 293,
-        "covers": 24,
-        "note": "Batch 5 (2026-12-31): 25 albums, 293 tracks, 24/25 covers; 1 duplicate Hommage a Brassens & 1 already-registered Roland Dyens Vol. 1 skipped."
-      }
-    },
-    "caribe": {
-      "status": "migrated_verified",
-      "files": 655,
-      "bytes": 3066467267,
-      "audio_files": 649,
-      "pdf_files": 0,
-      "video_files": 0,
-      "util_patch_files": 1,
-      "migrated_items": [],
-      "notes": "Batch 5 (2026-12-31): 40/40 albums, 649 tracks, 34/40 covers.",
-      "migrated_at": "2026-12-31T19:22:20.751894+00:00",
-      "batch": 5,
-      "summary": {
-        "albums": 40,
-        "tracks": 649,
-        "covers": 34,
-        "note": "Batch 5 (2026-12-31): 40/40 albums, 649 tracks, 34/40 covers."
-      }
-    },
-    "tango": {
-      "status": "migrated_verified",
-      "files": 1048,
-      "bytes": 3149943235,
-      "audio_files": 1037,
-      "pdf_files": 2,
-      "video_files": 0,
-      "util_patch_files": 1,
-      "migrated_items": [],
-      "notes": "Batch 5 (2026-12-31): 74 albums, 1,297 tracks, 65/74 covers; 27 Los Clasicos Argentinos volumes grouped into albumSet; 2 scores in 06 scores/21LAT/ + Zotero; 1 unsupported Ruben Juarez WMA pending retry.",
-      "migrated_at": "2026-12-31T19:22:20.751894+00:00",
-      "batch": 5,
-      "summary": {
-        "albums": 74,
-        "tracks": 1297,
-        "covers": 65,
-        "note": "Batch 5 (2026-12-31): 74 albums, 1,297 tracks, 65/74 covers; 27 Los Clasicos Argentinos volumes grouped into albumSet; 2 scores in 06 scores/21LAT/ + Zotero; 1 unsupported Ruben Juarez WMA pending retry."
-      }
-    },
-    "brasil": {
-      "status": "pending",
-      "files": 724,
-      "bytes": 3238595758,
-      "audio_files": 701,
-      "pdf_files": 0,
-      "video_files": 0,
-      "util_patch_files": 0,
-      "migrated_items": [],
-      "notes": ""
-    },
-    "21 works with patches and samples": {
-      "status": "backed_up",
-      "files": 278,
-      "bytes": 3526247401,
-      "audio_files": 141,
-      "pdf_files": 29,
-      "video_files": 9,
-      "util_patch_files": 67,
-      "migrated_items": [],
-      "notes": "Movida a wasabi:untref-licmusica/zzttuntref/back/21 works with patches and samples (ya existe copia en Google Drive)."
     },
     "15": {
       "status": "migrated_verified",
@@ -2003,26 +659,186 @@
       ],
       "notes": ""
     },
-    "soundtrack": {
-      "status": "pending",
-      "files": 826,
-      "bytes": 5333865459,
-      "audio_files": 761,
-      "pdf_files": 50,
+    "16": {
+      "status": "migrated_verified",
+      "files": 174,
+      "bytes": 982705199,
+      "audio_files": 141,
+      "pdf_files": 4,
       "video_files": 0,
       "util_patch_files": 0,
-      "migrated_items": [],
-      "notes": ""
-    },
-    "21 lat": {
-      "status": "pending",
-      "files": 731,
-      "bytes": 6503138021,
-      "audio_files": 288,
-      "pdf_files": 279,
-      "video_files": 2,
-      "util_patch_files": 7,
-      "migrated_items": [],
+      "migrated_items": [
+        {
+          "source": "ref/16/Nicolas Gombert/Missa media vita in morte sumus (The Hilliard Ensemble)/01 Media vita in morte sumus.m4a",
+          "migrated_at": "2026-12-30T13:08:51.468237+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "3a39322a-e0c1-445e-879c-bb39f8784161",
+            "album_id": "77baad29-c6a9-4693-8adc-eb069c40d0d2",
+            "asset_id": "dad16f09-c525-4d61-941f-00cc765fdf8b",
+            "tracks_promoted": 11,
+            "object_key": "aby/aud/16/gombert/missa-media-vita-in-morte-sumus/01-Media vita in morte sumus.m4a",
+            "cover_url": "https://i.discogs.com/aYYuuooORvxq-F0AqhICFk8p9Sdw5U1krlA09DcfUzk/rs:fit/g:sm/q:90/h:594/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTE1OTM3/NTM3LTE2MDA1MzU2/MzEtNzA0MC5qcGVn.jpeg",
+            "discogs_url": "https://www.discogs.com/release/15937537-Nicolas-Gombert-The-Hilliard-Ensemble-Missa-Media-Vita-In-Morte-Sumus",
+            "credits_count": 12
+          }
+        },
+        {
+          "source": "ref/16/Medioevo e Rinascimento nella Corte Mantovana - 11 - Tromboncino - Virgine bella.mp3",
+          "migrated_at": "2026-12-30T13:08:51.468237+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "15c75f03-60f1-4c1d-90d9-5f0b0ba2d141",
+            "album_id": "7f472bb0-abc0-4737-9244-2c05d6b4854a",
+            "asset_id": "ceba1856-a040-45b1-a7e6-25b3160abc26",
+            "tracks_promoted": 6,
+            "object_key": "aby/aud/16/tromboncino/medioevo-rinascimento-a-mantua-ferrara/Medioevo e Rinascimento nella Corte Mantovana - 11 - Tromboncino - Virgine bella.mp3",
+            "cover_url": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/16/Florilegium Musicae - Armonia Antiqua_LUXURIA  frottole,danze e canti carnacialeschi @/various artists - 01 - Pavana ~descorda~ (Capirola).mp3",
+          "migrated_at": "2026-12-30T13:08:51.468237+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "4156db47-1ef1-44d0-87ce-1900c95bbc2b",
+            "album_id": "a2ba7c7e-0a91-4410-88f6-1c341ffcd447",
+            "asset_id": "aecc0482-dafd-491c-9d02-1eb655a07995",
+            "tracks_promoted": 18,
+            "object_key": "aby/aud/16/musicae/luxuria-frottole-danze-e-canti-carnascialeschi-del-rinascimento-italiano/various artists - 01 - Pavana ~descorda~ (Capirola).mp3",
+            "cover_url": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/16/Seicento Italiano (Accademia Bizantina)/01 - Kapsberger, Giovanni Girolamo (1580-1651) - Sinfonia XVII.mp3",
+          "migrated_at": "2026-12-30T13:08:51.468237+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "7ba54359-9b5d-4279-b71b-5e62d57649de",
+            "album_id": "2f1d31dc-5026-494f-a239-f0d3fffe7ea6",
+            "asset_id": "f5d93e6b-f0ee-4e85-8f32-2782478d4e75",
+            "tracks_promoted": 21,
+            "object_key": "aby/aud/16/bizantina/seicento-italiano/01-Kapsberger, Giovanni Girolamo (1580-1651) - Sinfonia XVII.mp3",
+            "cover_url": "https://i.discogs.com/jkR8AmBnPYed9u7ICAkm_uzV8jcvceOU9GiisziCefs/rs:fit/g:sm/q:90/h:599/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTE5NjA3/NTc4LTE2MjcxMzU5/NTgtNTU5OC5qcGVn.jpeg",
+            "discogs_url": "https://www.discogs.com/release/19607578-Frescobaldi-Picchi-Merula-Marini-Castello-Kapsberger-Trabaci-Falconiero-Bounamente-Storace-Accademia",
+            "credits_count": 15
+          }
+        },
+        {
+          "source": "ref/16/XVI Renacimiento Kohan/Renacimiento - CD I/01. Ciconia-Et in terra pax.mp3",
+          "migrated_at": "2026-12-30T13:08:51.468237+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "553be9b0-b51a-4e66-bea4-4c44b7a02fee",
+            "album_id": "95c7c3a9-9a7b-4da0-9508-8d6c3ac83bd6",
+            "asset_id": "8fcebed3-bb51-4f50-be51-94baf9b43eaa",
+            "tracks_promoted": 17,
+            "object_key": "aby/aud/16/artists/renacimiento-cd-1/01-Ciconia-Et in terra pax.mp3",
+            "cover_url": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/16/XVI Renacimiento Kohan/Renacimiento - CD 2/18. Ockeghem - Missa Lhomme armÇ Kyrie.mp3",
+          "migrated_at": "2026-12-30T13:08:51.468237+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "6e592d44-f6b8-4436-b970-1e5fd8010873",
+            "album_id": "ac7002eb-b3c0-4709-82b5-7742c6711aed",
+            "asset_id": "9f54f5c2-4cf0-4f26-80ce-02fc2ee431d5",
+            "tracks_promoted": 15,
+            "object_key": "aby/aud/16/artists/kyrie-classical-music-for-reflection-and-meditation/18-Ockeghem - Missa Lhomme armÇ Kyrie.mp3",
+            "cover_url": "https://i.discogs.com/Xj-j6hzCXyRFSj4xSaCf0mZiOF_fnD3sho1N9f27Qzw/rs:fit/g:sm/q:90/h:499/w:500/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTY3MjU1/ODktMTQ0NjU2NTkz/Mi0yNDgyLmpwZWc.jpeg",
+            "discogs_url": "https://www.discogs.com/release/6725589-Various-Kyrie-Classical-Music-For-Reflection-And-Meditation",
+            "credits_count": 2
+          }
+        },
+        {
+          "source": "ref/16/XVI Renacimiento Kohan/Renacimiento-CD3/33. Isaac - Innsbruck, Ich muss dich lassen.mp3",
+          "migrated_at": "2026-12-30T13:08:51.468237+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "8753cbfc-7110-4a6b-9fad-aed6793f16a0",
+            "album_id": "fbf4c54c-25a4-44fd-b6a5-a0dc8234d1a3",
+            "asset_id": "fc10d6a8-6acb-4388-8bf5-a58c1033efb5",
+            "tracks_promoted": 23,
+            "object_key": "aby/aud/16/artists/renacimiento-cd-3/33-Isaac - Innsbruck, Ich muss dich lassen.mp3",
+            "cover_url": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/16/XVI Renacimiento Kohan/Renacimiento-CD-4/56. LeJeune - D'une coline m'i promenant.mp3",
+          "migrated_at": "2026-12-30T13:08:51.468237+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "338e4bcf-a9a0-41e7-a488-47349b86bdfc",
+            "album_id": "e6be5adf-5efd-40d0-88f1-05ab1f2b64c7",
+            "asset_id": "e57b6bfa-a633-4b9c-a312-6aa603aa4b60",
+            "tracks_promoted": 10,
+            "object_key": "aby/aud/16/artists/renacimiento-cd-4/56-LeJeune - D'une coline m'i promenant.mp3",
+            "cover_url": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/16/XVI Renacimiento Kohan/Renacimiento-CD-5/66. Byrd - Christ Rising again.mp3",
+          "migrated_at": "2026-12-30T13:08:51.468237+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "36f8db8b-b7dd-44ef-b8fe-97f9fe79c042",
+            "album_id": "d5488f37-45f9-493e-83eb-f21636fb5afd",
+            "asset_id": "f1c468b4-e29c-4951-aaf0-84d2fc5dce47",
+            "tracks_promoted": 20,
+            "object_key": "aby/aud/16/artists/renacimiento-cd-5/66-Byrd - Christ Rising again.mp3",
+            "cover_url": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/16 PDFs (Orlando di Lasso x3 + Música del Renacimiento Antología)",
+          "migrated_at": "2026-12-30T13:08:51.468237+00:00",
+          "status": "migrated_verified",
+          "libros_zotero_seshat": [
+            {
+              "title": "Matona mia cara",
+              "drive_path": "06 scores/16 17 18E/Lasso_Matona_mia_cara.pdf",
+              "zotero_item_key": "VE59JUQ2",
+              "zotero_attachment_key": "UU4GC5PQ",
+              "extra": "type: musical_score"
+            },
+            {
+              "title": "Lagrime di San Pietro",
+              "drive_path": "06 scores/16 17 18E/Lasso_Lagrime_di_San_Pietro.pdf",
+              "zotero_item_key": "VZRN8UIJ",
+              "zotero_attachment_key": "T579D8SK",
+              "extra": "type: musical_score"
+            },
+            {
+              "title": "Stabat Mater",
+              "drive_path": "06 scores/16 17 18E/Lasso_Stabat_Mater.pdf",
+              "zotero_item_key": "DTIHCGJD",
+              "zotero_attachment_key": "SAKA8KHZ",
+              "extra": "type: musical_score"
+            },
+            {
+              "title": "Música del Renacimiento: Antología",
+              "drive_path": "06 scores/16 17 18E/Musica_del_Renacimiento_Antologia.pdf",
+              "zotero_item_key": "GHH28J5V",
+              "zotero_attachment_key": "S64JCD5A",
+              "extra": "type: musical_score"
+            }
+          ]
+        }
+      ],
       "notes": ""
     },
     "17": {
@@ -2923,6 +1739,1213 @@
       ],
       "notes": ""
     },
+    "18": {
+      "status": "pending",
+      "files": 2371,
+      "bytes": 17498337110,
+      "audio_files": 1397,
+      "pdf_files": 949,
+      "video_files": 0,
+      "util_patch_files": 0,
+      "migrated_items": [],
+      "notes": ""
+    },
+    "19": {
+      "status": "pending",
+      "files": 5320,
+      "bytes": 34811127326,
+      "audio_files": 1881,
+      "pdf_files": 2444,
+      "video_files": 1,
+      "util_patch_files": 1,
+      "migrated_items": [],
+      "notes": ""
+    },
+    "01": {
+      "status": "migrated_verified",
+      "files": 2,
+      "bytes": 5241152,
+      "audio_files": 2,
+      "pdf_files": 0,
+      "video_files": 0,
+      "util_patch_files": 0,
+      "migrated_items": [
+        {
+          "source": "ref/01/Atrium Musicae de Madrid & Paniagua/01 Anakrousis, Orestes Stasimo.mp3",
+          "migrated_at": "2026-12-30T13:08:51.468237+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "030f5495-56f9-4855-95a2-ae23c40ce61c",
+            "album_id": "40b2f503-966e-40e5-8528-149b6a90b354",
+            "asset_id": "f0ca0532-42be-42d1-ad2f-2d3639d69464",
+            "tracks_promoted": 1,
+            "object_key": "aby/aud/01/paniagua/musique-de-la-grece-antique/01-Anakrousis, Orestes Stasimo.mp3",
+            "cover_url": "https://i.discogs.com/1ThpEbQEhX2F26mFlWSBdTVCIiRGwTRaKbjWwJhMCHM/rs:fit/g:sm/q:90/h:528/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTIwMDk3/NTUtMTI4MzQ0NjA4/Mi5qcGVn.jpeg",
+            "discogs_url": "https://www.discogs.com/release/2009755-Atrium-Musicæ-De-Madrid-Gregorio-Paniagua-Musique-De-La-Grèce-Antique",
+            "credits_count": 14
+          }
+        },
+        {
+          "source": "ref/01/Synaula - La Musica Della Antica Roma - 03 - Etruria.mp3",
+          "migrated_at": "2026-12-30T13:08:51.468237+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "27963c47-b647-4483-9615-50d46be354a3",
+            "album_id": "49e4bac7-56f2-42be-a823-0a6247fe391a",
+            "asset_id": "67c0d704-865f-427e-bf86-a6cd6ca3bb5d",
+            "tracks_promoted": 1,
+            "object_key": "aby/aud/01/synaulia/la-musica-dell-antica-roma-volume-1-strumenti-a-fiato/Synaula - La Musica Della Antica Roma - 03 - Etruria.mp3",
+            "cover_url": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        }
+      ],
+      "notes": ""
+    },
+    "urban": {
+      "status": "migrated_verified",
+      "files": 4,
+      "bytes": 23653358,
+      "audio_files": 4,
+      "pdf_files": 0,
+      "video_files": 0,
+      "util_patch_files": 0,
+      "migrated_items": [
+        {
+          "source": "ref/urban/Eminem/Álbum desconocido/Cleaning out my closet.mp3",
+          "migrated_at": "2026-12-30T13:45:35.500155+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "fa24b9ba-03c9-423f-8707-a7bcaebeae50",
+            "album_id": "6c73c07f-e7d6-4695-83d5-c3d40df5b49b",
+            "asset_id": "40bf7391-0f5d-48c1-a4bb-44dc491f5f2f",
+            "tracks_promoted": 3,
+            "object_key": "aby/aud/urban/eminem/album-desconocido/Cleaning out my closet.mp3",
+            "cover_url": "https://i.discogs.com/C9pmsoMG3BwNOxgc8mQIhwvZCDVNGcISdbBTk0t3Uu8/rs:fit/g:sm/q:90/h:494/w:500/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTUxOTE5/MjktMTM4NzAzNTE4/MC00NDA1LmpwZWc.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/5191929-Eminem-The-Eminem-Show",
+            "credits_count": 27
+          }
+        },
+        {
+          "source": "ref/urban/Eminem/Lose Yourself (CDS)/02 Lose yourself.mp3",
+          "migrated_at": "2026-12-30T13:45:35.500155+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "b7353ce6-10d8-4447-b9e6-15bc80dbba74",
+            "album_id": "bd74fcde-c9ab-4b48-a3a3-80d7b50d4153",
+            "asset_id": "25b83ace-7003-4b91-b883-13ea8cafd0c3",
+            "tracks_promoted": 1,
+            "object_key": "aby/aud/urban/eminem/lose-yourself-cds/02-Lose yourself.mp3",
+            "cover_url": "https://i.discogs.com/-Kn-fbXuHBOyZBEyDjxTELs2GWe1-1vWS3fx_cRzWSk/rs:fit/g:sm/q:90/h:600/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTMxMDA0/Ni0xNjIzNzc0MDQ4/LTc1OTMuanBlZw.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/310046-Eminem-Lose-Yourself",
+            "credits_count": 1
+          }
+        }
+      ],
+      "notes": ""
+    },
+    "tec": {
+      "status": "migrated_verified",
+      "files": 44,
+      "bytes": 63043942,
+      "audio_files": 43,
+      "pdf_files": 1,
+      "video_files": 0,
+      "util_patch_files": 0,
+      "migrated_items": [
+        {
+          "source": "ref/tec/Bregman - Auditory Scene Analysis/Track01.mp3",
+          "migrated_at": "2026-12-30T13:08:51.468237+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "465fd565-f996-40ca-a44e-833c8b504e03",
+            "album_id": "b4b34836-ed5d-4253-a66b-d9fa162aeac0",
+            "asset_id": "e0c5e6d0-740c-4e07-8116-b770342db98a",
+            "tracks_promoted": 43,
+            "object_key": "aby/aud/tec/bregman/bregman-auditory-scene-analysis/Track01.mp3",
+            "cover_url": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/tec/Bregman - Auditory Scene Analysis/ASA-Demo-Booklet9V4.pdf",
+          "migrated_at": "2026-12-30T13:08:51.468237+00:00",
+          "status": "migrated_verified",
+          "libros_zotero_seshat": [
+            {
+              "title": "Auditory Scene Analysis: Demonstrations Booklet",
+              "drive_path": "04 s123/percepción musical/Bregman_Auditory_Scene_Analysis_Demo_Booklet.pdf",
+              "zotero_item_key": "ZX2EIXAX",
+              "zotero_attachment_key": "3TC4FTFU"
+            }
+          ]
+        }
+      ],
+      "notes": ""
+    },
+    "Impro": {
+      "status": "migrated_verified",
+      "files": 25,
+      "bytes": 156223351,
+      "audio_files": 24,
+      "pdf_files": 0,
+      "video_files": 0,
+      "util_patch_files": 0,
+      "migrated_items": [
+        {
+          "source": "ref/Impro/Lucio Capece, Axel Dörner & Ro/Kammerlärm/01 Track  1.mp3",
+          "migrated_at": "2026-12-30T13:45:35.500155+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "0bb34f2a-c19d-4a35-af33-0aea8a2426ee",
+            "album_id": "4acb7d7a-3e79-44fb-8277-3b16ea66865c",
+            "asset_id": "81698863-00dd-447b-a96b-81803c5ab1d8",
+            "tracks_promoted": 1,
+            "object_key": "aby/aud/impro/luciocapece/kammerl-rm/01-1.mp3",
+            "cover_url": "https://i.discogs.com/dbOgqNniGL6CRdnV1n2slIGnstmMLZZpYQqjdd7eZAY/rs:fit/g:sm/q:90/h:247/w:261/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTEzMTY5/MzQtMTIwOTEyODM1/Ni5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/1316934-Lucio-Capece-Axel-Dörner-Robin-Hayward-Kammerlärm",
+            "credits_count": 3
+          }
+        },
+        {
+          "source": "ref/Impro/Lucio Capece, Axel Dörner & Robin Hayward/Kammerlärm/03 Track  3.mp3",
+          "migrated_at": "2026-12-30T13:45:35.500155+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "131ff2f1-d4b0-42d0-ba00-9ca73fa96ccc",
+            "album_id": "12865e2b-717d-4438-b616-a6e5ad4b8f47",
+            "asset_id": "ff69f969-2af0-44e5-83a1-cd29411a9dc6",
+            "tracks_promoted": 1,
+            "object_key": "aby/aud/impro/luciocapece/kammerlarm/03-3.mp3",
+            "cover_url": "https://i.discogs.com/dbOgqNniGL6CRdnV1n2slIGnstmMLZZpYQqjdd7eZAY/rs:fit/g:sm/q:90/h:247/w:261/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTEzMTY5/MzQtMTIwOTEyODM1/Ni5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/1316934-Lucio-Capece-Axel-Dörner-Robin-Hayward-Kammerlärm",
+            "credits_count": 3
+          }
+        }
+      ],
+      "notes": ""
+    },
+    "opera": {
+      "status": "migrated_verified",
+      "files": 32,
+      "bytes": 160894495,
+      "audio_files": 32,
+      "pdf_files": 0,
+      "video_files": 0,
+      "util_patch_files": 0,
+      "migrated_items": [
+        {
+          "source": "ref/opera/40 Most Beautiful Arias/1-02 Georges Bizet - Carmen_ Habanera.mp3",
+          "migrated_at": "2026-12-30T13:45:35.500155+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "b8765bf0-6945-4ade-b5cd-92a093591e58",
+            "album_id": "bd6ececf-862a-48ec-8383-9a0128e8080c",
+            "asset_id": "78f551ab-5788-4e36-ac3a-a25382da5f06",
+            "tracks_promoted": 32,
+            "object_key": "aby/aud/opera/artists/40-most-beautiful-arias/01-02 Georges Bizet - Carmen_ Habanera.mp3",
+            "cover_url": "https://i.discogs.com/aSoBsCenrRFAWHcK2F5cBbAt3cwAzWgzzMsz5CZBcOE/rs:fit/g:sm/q:90/h:590/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTg0OTM5/MjAtMTcyODQyMTE1/NS02MTA0LmpwZWc.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/8493920-Various-40-Most-Beautiful-Arias",
+            "credits_count": 0
+          }
+        }
+      ],
+      "notes": ""
+    },
+    "españa": {
+      "status": "migrated_verified",
+      "files": 82,
+      "bytes": 217994014,
+      "audio_files": 76,
+      "pdf_files": 0,
+      "video_files": 0,
+      "util_patch_files": 0,
+      "migrated_items": [
+        {
+          "source": "ref/españa/Canciones de la guerra Civil Española/01 Pista 01.m4a",
+          "migrated_at": "2026-12-30T13:45:35.500155+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "718e6209-0f59-4df1-aac1-2a4d1fd329b2",
+            "album_id": "a6c9f579-ea25-41d1-92cd-22fc27df83ac",
+            "asset_id": "c6fdc1ce-c0df-40ff-a2f6-4c6b2f685020",
+            "tracks_promoted": 32,
+            "object_key": "aby/aud/espana/artists/canciones-de-la-guerra-civil-espanola/01-Pista 01.m4a",
+            "cover_url": "https://i.discogs.com/uqQOTEe0bV-eQhqUc_t6u4PGx3RDL7_GSlhqw8WM_7E/rs:fit/g:sm/q:90/h:450/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTEwMzQ4/NjkyLTE0OTU3Njk3/MTItODg5OC5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/10348692-Rolando-Alarcon-Canciones-De-La-Guerra-Civil-Española",
+            "credits_count": 3
+          }
+        },
+        {
+          "source": "ref/españa/Canciones de la guerra Civil Española 1/1-01 Pista 01.m4a",
+          "migrated_at": "2026-12-30T13:45:35.500155+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "4b7c08ba-6878-4657-8690-a49e007f48c4",
+            "album_id": "66b9e265-3f2e-49fa-9c00-1a0ae0fdd24e",
+            "asset_id": "4d320532-db1d-4ce2-83ce-41f0688406e5",
+            "tracks_promoted": 29,
+            "object_key": "aby/aud/espana/artists/canciones-de-la-guerra-civil-espanola-1/01-01 Pista 01.m4a",
+            "cover_url": "https://i.discogs.com/ZsvtREEkFfyeRf5hg-WAAxeGG5nbFms-ygjkIououXs/rs:fit/g:sm/q:90/h:592/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTI4MzQx/MzMxLTE2OTUyMjAy/MjktNjcwNC5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/28341331-Rolando-Alarcon-Canciones-De-La-Guerra-Civil-Espanola-Vol-2",
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/españa/Homenaje a Lorca 2/01 paco ibañez -  el lagarto está llorando.mp3",
+          "migrated_at": "2026-12-30T13:45:35.500155+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "d58349c0-2d86-4064-b7be-a56f10497835",
+            "album_id": "a77c0b50-a5c7-40a1-add8-0fe7573bb45d",
+            "asset_id": "affa8e8d-fc4f-4dfb-a343-3a7bfe29b406",
+            "tracks_promoted": 15,
+            "object_key": "aby/aud/espana/ibanez/poemas-de-garcia-lorca-y-gongora/01-paco ibañez - el lagarto está llorando.mp3",
+            "cover_url": "https://aby.zztt.org/aby/aud/espana/ibanez/poemas-de-garcia-lorca-y-gongora/cover.jpg",
+            "cover_authority": "manual-upload",
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        }
+      ],
+      "notes": ""
+    },
+    "mus.in": {
+      "status": "migrated_verified",
+      "files": 2,
+      "bytes": 271500570,
+      "audio_files": 2,
+      "pdf_files": 0,
+      "video_files": 0,
+      "util_patch_files": 0,
+      "migrated_items": [
+        {
+          "source": "ref/mus.in/4416Marton Illes 2ndEdit.wav",
+          "migrated_at": "2026-12-30T13:45:35.500155+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "6e9e8203-afb0-4a62-a37e-9feb16f49e17",
+            "album_id": "3829f6d9-884a-4ed0-8d39-2e1f16f94752",
+            "asset_id": "68c5aac2-3e57-4222-85d9-f19da09ecb01",
+            "tracks_promoted": 2,
+            "object_key": "aby/aud/21E/illes/mus-in/4416Marton Illes 2ndEdit.wav",
+            "cover_url": null,
+            "cover_authority": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        }
+      ],
+      "notes": ""
+    },
+    "disnovation": {
+      "status": "migrated_verified",
+      "files": 17,
+      "bytes": 289586498,
+      "audio_files": 1,
+      "pdf_files": 0,
+      "video_files": 0,
+      "util_patch_files": 0,
+      "migrated_items": [
+        {
+          "source": "ref/disnovation/Helsinki Window - Finnish Baroque Orchestra - 2019/Helsinki Window.cue",
+          "migrated_at": "2026-12-30T13:45:35.500155+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "b45a54fe-1264-4b08-bed6-46189a638581",
+            "album_id": "d8d63ff0-c910-46d1-add0-8b33ffc2021f",
+            "asset_id": "8daaebc7-6c0f-4461-b832-737016b08be1",
+            "tracks_promoted": 4,
+            "object_key": "aby/aud/21E/orchestra/helsinki-window/01-jukka-tiensuu-innuo.flac",
+            "cover_url": "https://i.discogs.com/EoNjsSJRcBS6Fl0ligrWL2wZ1hW4UTpy1Y5vJ-MiqwQ/rs:fit/g:sm/q:90/h:271/w:300/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTEzNzYz/NDA0LTE1NjA1OTk5/NTEtNDU1My5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/13763404-Finnish-Baroque-Orchestra-Helsinki-Window",
+            "credits_count": 3
+          }
+        }
+      ],
+      "notes": ""
+    },
+    "funk": {
+      "status": "migrated_verified",
+      "files": 62,
+      "bytes": 305504459,
+      "audio_files": 58,
+      "pdf_files": 0,
+      "video_files": 0,
+      "util_patch_files": 0,
+      "migrated_items": [
+        {
+          "source": "ref/funk/Stevie Wonder/A Greatest Hits Collection (Disk 1)/1-01 Isn't She Lovely.mp3",
+          "migrated_at": "2026-12-30T13:45:35.500155+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "346a242e-470e-4aae-992c-693e5f3005e3",
+            "album_id": "5bcad30e-75df-44f7-81c8-ec5a3b60acc9",
+            "asset_id": "a21440eb-b06a-4402-bfc6-cf8ec217d852",
+            "tracks_promoted": 20,
+            "object_key": "aby/aud/funk/wonder/a-greatest-hits-collection-disk-1/01-01 Isn't She Lovely.mp3",
+            "cover_url": "https://i.discogs.com/oG9TSf50SRKqfUsjQx0-4lYFatPP-fCCPWrHrOLSw2w/rs:fit/g:sm/q:90/h:524/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTIxMDUx/NjItMTM5NDU2MDQ0/OS05Mzc3LmpwZWc.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/2105162-Various-The-Definitive-Disco-Music-Collection",
+            "credits_count": 1
+          }
+        },
+        {
+          "source": "ref/funk/Stevie Wonder/A Greatest Hits Collection (Disk 2)/2-01 Free.mp3",
+          "migrated_at": "2026-12-30T13:45:35.500155+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "dbc25028-d03d-4d27-8dce-fd835def0da1",
+            "album_id": "6dbb2749-f253-468b-9f0c-1db6263dfa3d",
+            "asset_id": "0c6e328e-605a-473b-82d9-0bf8b281ece2",
+            "tracks_promoted": 20,
+            "object_key": "aby/aud/funk/wonder/a-greatest-hits-collection-disk-2/02-01 Free.mp3",
+            "cover_url": "https://i.discogs.com/oG9TSf50SRKqfUsjQx0-4lYFatPP-fCCPWrHrOLSw2w/rs:fit/g:sm/q:90/h:524/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTIxMDUx/NjItMTM5NDU2MDQ0/OS05Mzc3LmpwZWc.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/2105162-Various-The-Definitive-Disco-Music-Collection",
+            "credits_count": 1
+          }
+        },
+        {
+          "source": "ref/funk/Stevie Wonder/In The key of life Vol 1/01 Love_s in need of love today.mp3",
+          "migrated_at": "2026-12-30T13:45:35.500155+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "6e91093d-588f-4dc3-9cee-ab430a86c6ca",
+            "album_id": "cefb9585-ef56-403a-b2d3-fc2bb079593a",
+            "asset_id": "1abeee36-05f1-448e-8080-00ed03a2b2b2",
+            "tracks_promoted": 12,
+            "object_key": "aby/aud/funk/wonder/in-the-key-of-life-vol-1/01-Love_s in need of love today.mp3",
+            "cover_url": "https://i.discogs.com/YzhtLts7LkthVlFHqcaq5ZNZ59GEwslZA9KCw556CSc/rs:fit/g:sm/q:90/h:600/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTM1NTIz/My0xNDI2MTY2MTc0/LTkwODYuanBlZw.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/355233-Stevie-Wonder-Songs-In-The-Key-Of-Life",
+            "credits_count": 9
+          }
+        },
+        {
+          "source": "ref/funk/unicorns/The Unicorns - Jellybones.mp3",
+          "migrated_at": "2026-12-30T13:45:35.500155+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "e6fc54cf-1d8c-4c08-b098-8c523755601b",
+            "album_id": "21f973a8-30a0-467a-a7c1-beb75f5732b9",
+            "asset_id": "03e8a51e-d317-4430-a9d7-0100a56c547f",
+            "tracks_promoted": 6,
+            "object_key": "aby/aud/funk/unicorns/unicorns/The Unicorns - Jellybones.mp3",
+            "cover_url": "https://i.discogs.com/RS_gnCpHdOPwp6uV1h8xeOiO1LMfS_Be3wh0uwF7ITw/rs:fit/g:sm/q:90/h:600/w:597/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTg3Mzk0/ODAtMTQ2NzczMjEz/Mi00NzA0LmpwZWc.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/8739480-The-Unicorns-Who-Will-Cut-Our-Hair-When-Were-Gone",
+            "credits_count": 4
+          }
+        }
+      ],
+      "notes": ""
+    },
+    "escuela": {
+      "status": "migrated_verified",
+      "files": 223,
+      "bytes": 489980733,
+      "audio_files": 223,
+      "pdf_files": 0,
+      "video_files": 0,
+      "util_patch_files": 0,
+      "migrated_items": [
+        {
+          "source": "ref/escuela/Cancionero Latinoamericano/1-01 Veinte Ratones.m4a",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "1c1d9ee3-3cfa-461a-a396-4682422eff49",
+            "album_id": "8aea2f64-3a20-4de8-a456-885ffcbfd962",
+            "asset_id": "6d814ec8-9807-4f14-84d5-6707054ab7b8",
+            "tracks_promoted": 18,
+            "object_key": "aby/aud/escuela/artists/cancionero-latinoamericano/01-01 Veinte Ratones.m4a",
+            "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/2f/d9/ff/2fd9fff8-ebe7-8f35-2a05-ff927ccad5d0/7316476474645.jpg/600x600bb.jpg",
+            "cover_authority": "itunes",
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/escuela/Cancionero Latinoamericano/Cancionero Latinoamericano/2-01 Track 01.m4a",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "ea9bc296-f718-4598-aa11-c16844d0e4fe",
+            "album_id": "bc5d9730-666f-462a-8b8d-e6ab82e325a8",
+            "asset_id": "3ef4dc41-666a-46e7-98bb-5bc24e5cee56",
+            "tracks_promoted": 10,
+            "object_key": "aby/aud/escuela/artists/cancionero-latinoamericano/02-01 Track 01.m4a",
+            "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/2f/d9/ff/2fd9fff8-ebe7-8f35-2a05-ff927ccad5d0/7316476474645.jpg/600x600bb.jpg",
+            "cover_authority": "itunes",
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/escuela/Canções de Brincar/01 Ciranda.m4a",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "afa2d54c-ddfc-4b03-bd62-1589f21e2282",
+            "album_id": "6fbab826-9fad-4b8b-b427-36928068669f",
+            "asset_id": "aedd7dd1-14ad-48a1-b024-326f47350f64",
+            "tracks_promoted": 15,
+            "object_key": "aby/aud/escuela/cantada/cancoes-de-brincar/01-Ciranda.m4a",
+            "cover_url": "https://i.discogs.com/ZqDPaH1DQV43gQbRZd4Syo8wYsKC-v_V8EEFSfFVlRc/rs:fit/g:sm/q:90/h:600/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTE1MjYx/NzEzLTE1ODg4NTIw/MzAtOTk4Ny5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/15261713-Palavra-Cantada-Canções-De-Brincar",
+            "credits_count": 6
+          }
+        },
+        {
+          "source": "ref/escuela/Con Arte Y Con Parte/01 Cancion Para Despertar A Un Marin.m4a",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "057cc3ec-17aa-4035-be0b-673e1785d500",
+            "album_id": "081bba61-d46b-4c93-8b9d-d21cacc3a8fb",
+            "asset_id": "aba835a9-709d-4e5e-8773-4ccbaa820871",
+            "tracks_promoted": 27,
+            "object_key": "aby/aud/escuela/artists/con-arte-y-con-parte/01-Cancion Para Despertar A Un Marin.m4a",
+            "cover_url": null,
+            "cover_authority": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/escuela/El Grito Sagrado/01 Himno Nacional Argentino.m4a",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "ce3bfcf5-8b85-4788-a654-65a689f81860",
+            "album_id": "7ee06045-f300-47ca-a0d5-56fdd2f16b9c",
+            "asset_id": "f11cae0e-a3c8-4a32-a733-b44298667fa7",
+            "tracks_promoted": 10,
+            "object_key": "aby/aud/escuela/artists/el-grito-sagrado/01-Himno Nacional Argentino.m4a",
+            "cover_url": "https://i.discogs.com/j9-6ruO4fdttD62hSB9Fg9R8tTxsRG0xIxFv2ihcs8Y/rs:fit/g:sm/q:90/h:574/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTEyODk4/NzYxLTE1NDQxMTAw/MTMtNTU0Ni5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/12898761-Various-El-Grito-Sagrado-Himnos-Y-Canciones-De-La-Escuela",
+            "credits_count": 1
+          }
+        },
+        {
+          "source": "ref/escuela/Las Marchas de Siempre/01 Aurora.m4a",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "7ef10234-aea0-4eab-95e1-d75d37f3bf8a",
+            "album_id": "908536e0-0df4-4127-9f3b-64a81ce739fb",
+            "asset_id": "cf92624f-3a77-4816-b161-77821a70c65f",
+            "tracks_promoted": 10,
+            "object_key": "aby/aud/escuela/artists/las-marchas-de-siempre/01-Aurora.m4a",
+            "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/3c/2f/47/3c2f47ae-56cf-d45b-8a59-71c28f83aac0/196292168068.jpg/600x600bb.jpg",
+            "cover_authority": "itunes",
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/escuela/Mariana Ingold & Osvaldo Fatoruso/Cancionero Latinoamericano/2-12 Sur.m4a",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "44fbf20c-d92d-4fe0-adc4-5a5c669cab9a",
+            "album_id": "b82969ae-f1e0-4b00-afcf-313272cc2ad2",
+            "asset_id": "b2a4242a-7742-453b-9771-4e1a9f36c7df",
+            "tracks_promoted": 1,
+            "object_key": "aby/aud/escuela/ingold/cancionero-latinoamericano/02-12 Sur.m4a",
+            "cover_url": null,
+            "cover_authority": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/escuela/Mariana y los Pandiya/Hoy es mañana/01 Casi lo digo.m4a",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "92461f89-4852-4648-80f8-e898418b9fd7",
+            "album_id": "adcab650-3a4f-4491-843e-ea25a13f83a9",
+            "asset_id": "7c1b99e0-b851-4e8f-b17e-bc0fbd496f6c",
+            "tracks_promoted": 3,
+            "object_key": "aby/aud/escuela/mariana/hoy-es-manana/01-Casi lo digo.m4a",
+            "cover_url": "https://i.discogs.com/2-UvkMl848JaKncSPlgb2USfvMA-9UbaAzcncpNhjNg/rs:fit/g:sm/q:90/h:591/w:375/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTU4Mzk2/MTYtMTcwNTQ5NDE1/OS01NjAyLmpwZWc.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/5839616-Anahí-Hoy-Es-Mañana",
+            "credits_count": 1
+          }
+        },
+        {
+          "source": "ref/escuela/Mariana y los Pandiya/Mariana y los Pandiya/01 Track 01.m4a",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "8e52626d-f3d2-4650-bec9-6094c3161c31",
+            "album_id": "16d7f155-a536-4f7c-9ad2-2f2ca5ff101b",
+            "asset_id": "75ed9f83-16b7-40ac-b1aa-7fa61fe57cb8",
+            "tracks_promoted": 13,
+            "object_key": "aby/aud/escuela/mariana/mariana-y-los-pandiya/01-1.m4a",
+            "cover_url": "https://i.discogs.com/IxJOmOR1K72TL4CGq57_9zelCDG_Usck_f8ORPckxDw/rs:fit/g:sm/q:90/h:594/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTM0MjEz/NDgzLTE3NDk0MTM2/MjQtNjEwMi5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/34213483-Mariana-Cincunegui-Mariana-Y-Los-Pandiya",
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/escuela/Piojos y Piojitos/Aequalis 2004/01 Negrito Jose.m4a",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "169a1eed-1012-428e-9197-a30e5a5edad4",
+            "album_id": "43233635-e9b7-4fa6-ba19-69edc75b62de",
+            "asset_id": "1d41fe64-0c08-4e9c-989a-d9bcaa5149e5",
+            "tracks_promoted": 10,
+            "object_key": "aby/aud/escuela/piojos/aequalis-2004/01-Negrito Jose.m4a",
+            "cover_url": null,
+            "cover_authority": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/escuela/Piojos y Piojitos/Del Jardín De La Esquina/01 Piojos Y Piojitos.m4a",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "a39155a2-283f-4de1-b305-c0019ea41c59",
+            "album_id": "d8af5b24-8d47-4c88-b4c1-5889718f7e99",
+            "asset_id": "30d8b9cf-3288-4edf-a6c5-cbfd22498a42",
+            "tracks_promoted": 15,
+            "object_key": "aby/aud/escuela/piojos/del-jardin-de-la-esquina/01-Piojos Y Piojitos.m4a",
+            "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/98/cc/3d/98cc3d00-e563-7591-970d-2f86c81b8a96/743216501021.jpg/600x600bb.jpg",
+            "cover_authority": "itunes",
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/escuela/Piojos y Piojitos/Piojos Y Piojitos 2/01 Abrete Candado pista.m4a",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "f578fe91-2020-4fab-8084-43868f32f8bf",
+            "album_id": "9d1305d1-b86c-4f40-9e35-9f424a56658f",
+            "asset_id": "760594fa-919b-468b-bbf8-186451721c4f",
+            "tracks_promoted": 19,
+            "object_key": "aby/aud/escuela/piojos/piojos-y-piojitos-2/01-Abrete Candado pista.m4a",
+            "cover_url": "https://st.discogs.com/8adbea2f8785227531e2e6a9f3bc56bbb356fb61/images/spacer.gif",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/24057353-El-Jardín-De-La-Esquina-Aequalis-2-Piojos-Y-Piojitos-2",
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/escuela/Rita Del Prado/Reunión De Magos/01 Reunión De Magos.m4a",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "11bf136a-3696-4c55-a3c9-019c2f258f53",
+            "album_id": "bdbb7c64-aaf0-4a64-9725-4dfa61ed0c54",
+            "asset_id": "402632db-725b-4a0e-add5-d8b947129812",
+            "tracks_promoted": 15,
+            "object_key": "aby/aud/escuela/prado/reunion-de-magos/01-Reunión De Magos.m4a",
+            "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/d9/70/56/d97056e7-14c2-4cc5-bf01-6f8547c577ee/799285203212.jpg/600x600bb.jpg",
+            "cover_authority": "itunes",
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/escuela/Susana Bosch/Saliendo Del Pentagrama/01 El Ratoncito.m4a",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "89112453-a593-43a7-88c3-e320da329689",
+            "album_id": "a618ad2b-31de-4b79-95e5-5cf5f5a9333c",
+            "asset_id": "c146ee51-9aec-43dd-ad07-9831554bef0f",
+            "tracks_promoted": 18,
+            "object_key": "aby/aud/escuela/bosch/saliendo-del-pentagrama/01-El Ratoncito.m4a",
+            "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music127/v4/f5/03/ed/f503ed96-6189-21c5-0f1a-7041512e6c1f/7729366002437.jpg/600x600bb.jpg",
+            "cover_authority": "itunes",
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/escuela/Teresa Usandivras/Jugamos a cantar/01 Introduccion.m4a",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "bc71f1f4-d437-4fc9-b352-1eb992cc73bd",
+            "album_id": "4e2ff86f-0b67-4919-b939-d458e6ebef05",
+            "asset_id": "5df23e39-ba8c-452b-b32d-62151533fc00",
+            "tracks_promoted": 39,
+            "object_key": "aby/aud/escuela/usandivaras/jugamos-a-cantar/01-Introduccion.m4a",
+            "cover_url": "https://i.discogs.com/CFSZ9yscemghspO13k8vmDCQDlsIDl5XpJDT6JZktUY/rs:fit/g:sm/q:90/h:531/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTI5NzI1/NDc0LTE3MDczMTkw/NDYtNDA4NS5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/29725474-Teresa-Usandivaras-Jugamos-A-Cantar",
+            "credits_count": 0
+          }
+        }
+      ],
+      "notes": ""
+    },
+    "antropología": {
+      "status": "migrated_verified",
+      "files": 362,
+      "bytes": 1216568630,
+      "audio_files": 362,
+      "pdf_files": 0,
+      "video_files": 0,
+      "util_patch_files": 0,
+      "migrated_items": [
+        {
+          "source": "ref/antropología/Dead and gone 1/Trauermärsche/PisteAudio 01.mp3",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "916e2158-d714-4feb-9e5f-c405ad434a54",
+            "album_id": "9e780f24-8c8e-4c19-bda3-5ff46e35df20",
+            "asset_id": "12274799-2e93-4d6e-a608-973f5c3fa45a",
+            "tracks_promoted": 19,
+            "object_key": "aby/aud/antropologia/artists/trauermarsche/PisteAudio 01.mp3",
+            "cover_url": "https://i.discogs.com/nTFbwW-jb2dMV9Ec3vDhk4FENnlfxrEtk1ATgup_HsQ/rs:fit/g:sm/q:90/h:533/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTgxNjQ0/MDItMTQ3MTg4NzE3/NC01NDE1LmpwZWc.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/8164402-Various-Dead-Gone-1-Trauermärsche-Funeral-Marches",
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/antropología/Musica de las tierras Altas de Bolivia A/01 Track 01.m4a",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "4a79eb16-b186-42ca-bb88-262ae395da73",
+            "album_id": "9f060ad9-06d6-4349-a494-bad30f75a3b4",
+            "asset_id": "662073b1-0aa6-4301-bf01-844d5d3394ac",
+            "tracks_promoted": 17,
+            "object_key": "aby/aud/antropologia/artists/musica-de-las-tierras-altas-de-bolivia-altiplano-y-cordillera/01-1.m4a",
+            "cover_url": null,
+            "cover_authority": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/antropología/Musica de las tierras altas de Bolivia V/01 Track 01.m4a",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "7f142b90-63ce-46ea-a3f3-eb5d1e213325",
+            "album_id": "adf9d182-f12d-483d-ac36-7beea4e0fe8c",
+            "asset_id": "10235815-0a24-4b11-b1e4-41ce837f8c19",
+            "tracks_promoted": 19,
+            "object_key": "aby/aud/antropologia/artists/musica-de-las-tierras-altas-de-bolivia-valles-y-yungas/01-1.m4a",
+            "cover_url": null,
+            "cover_authority": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/antropología/Musica de las tierras bajas de Bolivia/01 Track 01 1.m4a",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "f40373f4-e748-42a8-b2a6-8d7ae48fa37d",
+            "album_id": "58824730-f9ee-4662-991b-92813ce1fa8a",
+            "asset_id": "a4b3f5c6-5ef0-4a3a-8bef-24fc20f0a1f2",
+            "tracks_promoted": 23,
+            "object_key": "aby/aud/antropologia/artists/musica-de-las-tierras-bajas-de-bolivia/01-Track 01 1.m4a",
+            "cover_url": null,
+            "cover_authority": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/antropología/Musique du Monde Candombe/01 Cuareim...armando la llamada.m4a",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "2f78a017-70c4-49da-bbc4-8ea72220c730",
+            "album_id": "99ad7014-ff4a-409a-93d8-1c60596e8974",
+            "asset_id": "40ad271f-aaa0-4690-9b80-7209a796cf3f",
+            "tracks_promoted": 14,
+            "object_key": "aby/aud/antropologia/artists/musique-du-monde-candombe/01-Cuareim...armando la llamada.m4a",
+            "cover_url": null,
+            "cover_authority": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/antropología/Tehuelches y Mapuches/01 Pista 01.m4a",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "fd7a0655-7c53-40ea-80ca-29be6058485d",
+            "album_id": "346357de-ca52-477e-b100-93f8b1e92c19",
+            "asset_id": "3a0ca857-e398-4456-ae05-3cce780573cf",
+            "tracks_promoted": 52,
+            "object_key": "aby/aud/antropologia/artists/tehuelches-y-mapuches/01-Pista 01.m4a",
+            "cover_url": null,
+            "cover_authority": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/antropología/The Berlin Phonogramm Archiv/N1 67- 2000/01-PisteAudio 01.mp3",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "47e016b6-a8e9-4150-93ef-f158b4dce96e",
+            "album_id": "ad0b9442-d4f4-4b17-914b-bc605ba88927",
+            "asset_id": "0ec60867-0a3d-4035-a0b9-086f023e92da",
+            "tracks_promoted": 18,
+            "object_key": "aby/aud/antropologia/phonogrammarchiv/67-2000/01-PisteAudio 01.mp3",
+            "cover_url": null,
+            "cover_authority": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/antropología/The Berlin Phonogramm Archiv/N2 73 - 2000/01-PisteAudio 01.mp3",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "7f49f5c1-25ce-4fa0-9b4d-223dda0a71ef",
+            "album_id": "8d894045-152b-473b-bc74-75ab9371a7b2",
+            "asset_id": "4ac9bfce-3338-45be-a7d0-e946f08d8f7f",
+            "tracks_promoted": 12,
+            "object_key": "aby/aud/antropologia/phonogrammarchiv/73-2000/01-PisteAudio 01.mp3",
+            "cover_url": null,
+            "cover_authority": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/antropología/The Berlin Phonogramm Archiv/N3/01-PisteAudio 01.mp3",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "f3394d15-2052-4c05-97dc-eb09f083efcf",
+            "album_id": "607ba948-35fd-428b-b799-78d118c23844",
+            "asset_id": "1f047e22-3999-4805-8122-d07486dc5dee",
+            "tracks_promoted": 28,
+            "object_key": "aby/aud/antropologia/phonogrammarchiv/south-america-europe/01-PisteAudio 01.mp3",
+            "cover_url": null,
+            "cover_authority": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/antropología/The Berlin Phonogramm Archiv/N4/01-PisteAudio 01.mp3",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "0cd0750b-acdd-473e-a57e-2e91c722a637",
+            "album_id": "f54349d5-efa0-4bf2-8452-e4f077b4b588",
+            "asset_id": "e0bf9066-252c-4929-963a-077941fc55e6",
+            "tracks_promoted": 42,
+            "object_key": "aby/aud/antropologia/phonogrammarchiv/pas-de-titre/01-PisteAudio 01.mp3",
+            "cover_url": null,
+            "cover_authority": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/antropología/Voix de femmes/pas de titre/01-PisteAudio 01.mp3",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "e32cd296-01a0-443c-95ad-74b261112ac3",
+            "album_id": "9252780b-0747-4cc8-adc0-76b12cf80785",
+            "asset_id": "b8b2b8b9-ef10-45c6-81a7-1ca7e2376ec2",
+            "tracks_promoted": 11,
+            "object_key": "aby/aud/antropologia/artists/pas-de-titre/01-PisteAudio 01.mp3",
+            "cover_url": "https://i.discogs.com/LZ-5i6oGYo2IU3jkLBF01ZVG39W2h8eDysLPMlwYhmE/rs:fit/g:sm/q:90/h:600/w:599/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTEzNDA1/Njk2LTE2NTQ4MzA3/MTctODIxOC5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/13405696-Troubadour-Ô-Feminin-Voix-De-Femmes",
+            "credits_count": 10
+          }
+        },
+        {
+          "source": "ref/antropología/Voix du Monde/1-01 Rituel des Origines du Monde - Paraguay (Tomaraho).m4a",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "801621bb-2980-4e85-8d18-eb82981c9b59",
+            "album_id": "01e7cf50-c570-47bb-9105-41e7895d62ed",
+            "asset_id": "10c87771-1994-411b-9438-d0a88411053b",
+            "tracks_promoted": 83,
+            "object_key": "aby/aud/antropologia/artists/les-voix-du-monde-une-anthologie-des-expressions-vocales/01-01 Rituel des Origines du Monde - Paraguay (Tomaraho).m4a",
+            "cover_url": "https://i.discogs.com/F3LHoLZl63pkyscnZHoWb7U92yXOUZuEQacu4mxE2Kg/rs:fit/g:sm/q:90/h:536/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTEyMjA2/NTE3LTE1MzA0NzM2/MDAtOTM5NC5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/12206517-Various-Les-Voix-Du-Monde",
+            "credits_count": 1
+          }
+        },
+        {
+          "source": "ref/antropología/chants de résistance/03-PisteAudio 03.mp3",
+          "migrated_at": "2026-12-31T10:02:50.074287+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "3e1e23ff-d65f-4fc1-9523-13f9bef6d387",
+            "album_id": "e7178456-9565-4127-badf-2c5e17578824",
+            "asset_id": "d97bf4c7-56a1-4046-94af-75ae31f325cc",
+            "tracks_promoted": 24,
+            "object_key": "aby/aud/antropologia/artists/chants-de-resistance/03-PisteAudio 03.mp3",
+            "cover_url": "https://i.discogs.com/_GEoSby6RXK0zbBvOyLTOZPgiL-MPreIbtabMd3AElA/rs:fit/g:sm/q:90/h:585/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTk0NzM4/MzEtMTQ4MTIwNzUy/OC0xMTIyLmpwZWc.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/9473831-Hélène-Martin-Chants-De-Résistance",
+            "credits_count": 3
+          }
+        }
+      ],
+      "notes": ""
+    },
+    "hablado": {
+      "status": "migrated_verified",
+      "files": 529,
+      "bytes": 2124618137,
+      "audio_files": 518,
+      "pdf_files": 1,
+      "video_files": 0,
+      "util_patch_files": 7,
+      "migrated_items": [
+        {
+          "source": "ref/hablado/01_sollers_rimbaud.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "f73e2828-e4a3-4888-923a-8f25c3645fe8",
+            "album_id": "ad556b93-14ec-4cef-8138-ccdc1bf7f0d5",
+            "asset_id": "58c64730-561e-4f31-b38f-f15c97e8427b",
+            "tracks_promoted": 31,
+            "object_key": "aby/aud/hablado/hablado/la-parole-de-rimbaud/01-sollers_rimbaud.mp3",
+            "cover_url": "https://i.discogs.com/V0KwxOMe_5oXu4GrW-E3Hcms9pQECdoLooR09qtqHqY/rs:fit/g:sm/q:90/h:600/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTM3NDgw/NDA0LTE3ODAwOTI3/OTAtMjU3NS5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/37480404-Bad-Mouth-5-Mal-Hablado",
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/hablado/Audiard_repliques/01-Track 1.MP3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "54b7e795-b4b2-4151-a116-38324572217d",
+            "album_id": "c77e4d6c-e52c-4e4d-a75f-8421903afe8d",
+            "asset_id": "1a9c9f35-7a15-4ec1-89fe-63520ed51398",
+            "tracks_promoted": 37,
+            "object_key": "aby/aud/hablado/audiardrepliques/audiard-repliques/01-1.mp3",
+            "cover_url": null,
+            "cover_authority": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/hablado/Audiolibro/El Perfume (Patrick Suskind)/El Perfume-01.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "e9898083-7426-46aa-aef6-ce5d5b45b688",
+            "album_id": "31c59076-cf93-4fa8-8209-38088fe6dd81",
+            "asset_id": "b04deea0-1b41-4baf-b7eb-e8b6e1ce2d0c",
+            "tracks_promoted": 17,
+            "object_key": "aby/aud/hablado/audiolibro/el-perfume-patrick-suskind/El Perfume-01.mp3",
+            "cover_url": "https://i.discogs.com/_FsLmSbFkRb3HWCte7wW4kGxo44skbaC2x-wssDKhQg/rs:fit/g:sm/q:90/h:590/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTg5OTM0/Ny0xMTcwODczNjM0/LmpwZWc.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/899347-Patrick-Süskind-Read-By-Sean-Barrett-Perfume",
+            "credits_count": 1
+          }
+        },
+        {
+          "source": "ref/hablado/Audiolibro/Nicolas Maquiavelo. El Principe/el principe 01.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "80ccb565-752b-464f-acd5-be0cc64d7cd6",
+            "album_id": "0b7ae38c-fe4e-4a2e-a397-9d7eed32d80c",
+            "asset_id": "6bae6dff-9f27-4f2c-83e8-b24a978f3c92",
+            "tracks_promoted": 6,
+            "object_key": "aby/aud/hablado/audiolibro/created-21-09-2006-15-44-11/el principe 01.mp3",
+            "cover_url": null,
+            "cover_authority": null,
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/hablado/Eduardo Galeano/Álbum desconocido/El Mundo.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "14d22976-1ce7-488e-bbec-19ffd6c93343",
+            "album_id": "d06db572-ca69-4d14-bc54-d3c41024997d",
+            "asset_id": "3d80ce4d-696d-484e-a74e-c0acaa9cdbee",
+            "tracks_promoted": 1,
+            "object_key": "aby/aud/hablado/galeano/album-desconocido/El Mundo.mp3",
+            "cover_url": "https://i.discogs.com/r-NlK8TPsC0mxlFdeEAhMnIeMOSSkJMw2NIy8IEpNu4/rs:fit/g:sm/q:90/h:591/w:600/czM6Ly9kaXNjb2dz/LWRhdGFiYXNlLWlt/YWdlcy9SLTEzMDk2/NjI0LTE1NDc5OTY2/NTQtMTg5My5qcGVn.jpeg",
+            "cover_authority": "discogs",
+            "discogs_url": "https://www.discogs.com/release/13096624-Lavanda-Fulton-Álbum-Desconocido",
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/hablado/Eduardo Galeano/Galeano I - Hora 25/01 Ventana sobre la palabra (II).mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "035c518f-f939-4bf5-9c4c-f87ab12fd985",
+            "album_id": "f7b96d68-f4c7-4754-891d-8a37721aa9f1",
+            "asset_id": "6cea73a6-837a-4dfb-9bac-705aa0f77a29",
+            "tracks_promoted": 15,
+            "object_key": "aby/aud/hablado/galeano/galeano-i-hora-25/01-Ventana sobre la palabra (II).mp3",
+            "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/23/04/ad/2304adad-a54b-6134-a607-3748d5e245c9/0.jpg/600x600bb.jpg",
+            "cover_authority": "itunes",
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/hablado/Eduardo Galeano/Galeano II - Hora 25/25 Ventana sobre la palabra (III).mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "e5ce48e8-be51-4763-a604-34bb51a5f48d",
+            "album_id": "12b2e3c4-fffc-42a7-acda-5dec85cb9951",
+            "asset_id": "1dec129f-38e9-4814-b0d1-0e53f4697648",
+            "tracks_promoted": 7,
+            "object_key": "aby/aud/hablado/galeano/galeano-ii-hora-25/25-Ventana sobre la palabra (III).mp3",
+            "cover_url": "https://aby.zztt.org/aby/aud/hablado/galeano/galeano-ii-hora-25/cover.jpg",
+            "cover_authority": "manual-upload",
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/hablado/Eduardo Galeano/Gelman y Galeano/32 Para la Cátedra de Historia.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "c00cfeb0-ace7-4271-b93e-50fdf80c8736",
+            "album_id": "6ebbe2d8-68aa-475b-bbfb-10d7e41d189e",
+            "asset_id": "4c767462-4e79-48f1-aff4-bf67ca9eb422",
+            "tracks_promoted": 14,
+            "object_key": "aby/aud/hablado/galeano/gelman-y-galeano/32-Para la Cátedra de Historia.mp3",
+            "cover_url": "https://aby.zztt.org/aby/aud/hablado/galeano/gelman-y-galeano/cover.jpg",
+            "cover_authority": "manual-upload",
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/hablado/Filosofos/Schellin.wav",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "6c5646ed-5980-4e30-9bcb-7bab33180841",
+            "album_id": "eb13b658-8c57-4e9a-ad67-87b44e39df07",
+            "asset_id": "6f6513b1-1420-481d-8f63-1a97435d0c96",
+            "tracks_promoted": 327,
+            "object_key": "aby/aud/hablado/filosofos/filosofos/Schellin.wav",
+            "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/08/c7/fe/08c7fe86-5e76-ecaf-a432-21479f0fca39/23UMGIM87479.rgb.jpg/600x600bb.jpg",
+            "cover_authority": "itunes",
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/hablado/Jorge Luis Borges/Borges por el mismo/02 Poema conjetural.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "91548f68-7232-4a0e-8ebf-05038fe86bb6",
+            "album_id": "3460b286-d693-4ffa-b20f-b405eeae054e",
+            "asset_id": "b06f9b28-3d12-492b-8868-e6128b6197e0",
+            "tracks_promoted": 26,
+            "object_key": "aby/aud/hablado/borges/borges-por-el-mismo/02-Poema conjetural.mp3",
+            "cover_url": "https://aby.zztt.org/aby/aud/hablado/borges/borges-por-el-mismo/cover.jpg",
+            "cover_authority": "manual-upload",
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/hablado/Salvador Dali/L'apôtre du dollar.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "0e6b573a-846a-499f-95f6-8e1a3059e2ae",
+            "album_id": null,
+            "asset_id": "81dbbef9-ab9b-43bb-9254-a9bd3e23b921",
+            "tracks_promoted": 1,
+            "object_key": "aby/aud/hablado/dali/salvador-dali/L'apôtre du dollar.mp3",
+            "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/fa/dd/f0/faddf06a-a721-2ef8-8035-b85989a71d7e/artwork.jpg/600x600bb.jpg",
+            "cover_authority": "itunes",
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/hablado/Salvador Dali/Radioscopie de Jacques Chancel (4 janvier 1971)/PisteAudio 01.mp3",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "aby": {
+            "work_id": "eef12cfb-c72e-45eb-9998-527bdc49d007",
+            "album_id": "a6fca9f7-fd72-4d70-afd9-2f125cb476ef",
+            "asset_id": "035ca71a-f650-4c42-a313-2bd23e702881",
+            "tracks_promoted": 18,
+            "object_key": "aby/aud/hablado/dali/radioscopie-de-jacques-chancel-4-janvier-1971/PisteAudio 01.mp3",
+            "cover_url": "https://is1-ssl.mzstatic.com/image/thumb/Music5/v4/af/d5/63/afd5631c-a484-99a7-8c49-b4eea1fee71c/9782904965296_cover.jpg/600x600bb.jpg",
+            "cover_authority": "itunes",
+            "discogs_url": null,
+            "credits_count": 0
+          }
+        },
+        {
+          "source": "ref/hablado/Audiolibro/El Perfume (Patrick Suskind)/Texto/Suskind, Patrick - El Perfume.pdf",
+          "migrated_at": "2026-12-31T17:58:39.510364+00:00",
+          "status": "migrated_verified",
+          "libros_zotero_seshat_count": 1
+        }
+      ],
+      "notes": ""
+    },
+    "21 refvid": {
+      "status": "pending",
+      "files": 12,
+      "bytes": 2180863881,
+      "audio_files": 0,
+      "pdf_files": 0,
+      "video_files": 12,
+      "util_patch_files": 0,
+      "migrated_items": [],
+      "notes": ""
+    },
+    "autres": {
+      "status": "migrated_verified",
+      "files": 325,
+      "bytes": 2617491338,
+      "audio_files": 316,
+      "pdf_files": 0,
+      "video_files": 0,
+      "util_patch_files": 0,
+      "migrated_items": [],
+      "notes": "Batch 5 (2026-12-31): 25 albums, 293 tracks, 24/25 covers; 1 duplicate Hommage a Brassens & 1 already-registered Roland Dyens Vol. 1 skipped.",
+      "migrated_at": "2026-12-31T19:22:20.751894+00:00",
+      "batch": 5,
+      "summary": {
+        "albums": 25,
+        "tracks": 293,
+        "covers": 24,
+        "note": "Batch 5 (2026-12-31): 25 albums, 293 tracks, 24/25 covers; 1 duplicate Hommage a Brassens & 1 already-registered Roland Dyens Vol. 1 skipped."
+      }
+    },
+    "caribe": {
+      "status": "migrated_verified",
+      "files": 655,
+      "bytes": 3066467267,
+      "audio_files": 649,
+      "pdf_files": 0,
+      "video_files": 0,
+      "util_patch_files": 1,
+      "migrated_items": [],
+      "notes": "Batch 5 (2026-12-31): 40/40 albums, 649 tracks, 34/40 covers.",
+      "migrated_at": "2026-12-31T19:22:20.751894+00:00",
+      "batch": 5,
+      "summary": {
+        "albums": 40,
+        "tracks": 649,
+        "covers": 34,
+        "note": "Batch 5 (2026-12-31): 40/40 albums, 649 tracks, 34/40 covers."
+      }
+    },
+    "tango": {
+      "status": "migrated_verified",
+      "files": 1048,
+      "bytes": 3149943235,
+      "audio_files": 1037,
+      "pdf_files": 2,
+      "video_files": 0,
+      "util_patch_files": 1,
+      "migrated_items": [],
+      "notes": "Batch 5 (2026-12-31): 74 albums, 1,297 tracks, 65/74 covers; 27 Los Clasicos Argentinos volumes grouped into albumSet; 2 scores in 06 scores/21LAT/ + Zotero; 1 unsupported Ruben Juarez WMA pending retry.",
+      "migrated_at": "2026-12-31T19:22:20.751894+00:00",
+      "batch": 5,
+      "summary": {
+        "albums": 74,
+        "tracks": 1297,
+        "covers": 65,
+        "note": "Batch 5 (2026-12-31): 74 albums, 1,297 tracks, 65/74 covers; 27 Los Clasicos Argentinos volumes grouped into albumSet; 2 scores in 06 scores/21LAT/ + Zotero; 1 unsupported Ruben Juarez WMA pending retry."
+      }
+    },
+    "brasil": {
+      "status": "pending",
+      "files": 724,
+      "bytes": 3238595758,
+      "audio_files": 701,
+      "pdf_files": 0,
+      "video_files": 0,
+      "util_patch_files": 0,
+      "migrated_items": [],
+      "notes": ""
+    },
+    "21 works with patches and samples": {
+      "status": "backed_up",
+      "files": 278,
+      "bytes": 3526247401,
+      "audio_files": 141,
+      "pdf_files": 29,
+      "video_files": 9,
+      "util_patch_files": 67,
+      "migrated_items": [],
+      "notes": "Movida a wasabi:untref-licmusica/zzttuntref/back/21 works with patches and samples (ya existe copia en Google Drive)."
+    },
+    "soundtrack": {
+      "status": "pending",
+      "files": 826,
+      "bytes": 5333865459,
+      "audio_files": 761,
+      "pdf_files": 50,
+      "video_files": 0,
+      "util_patch_files": 0,
+      "migrated_items": [],
+      "notes": ""
+    },
+    "21 lat": {
+      "status": "migrated_verified",
+      "files": 731,
+      "bytes": 6503138021,
+      "audio_files": 288,
+      "pdf_files": 279,
+      "video_files": 2,
+      "util_patch_files": 7,
+      "migrated_items": [],
+      "notes": "Batch 6 completo: Vía 1 -> 55 álbumes / 269 tracks en aby/aud/21LAT/ (incluye 8 carpetas .aif/.aiff de Luis Naón convertidas lossless a FLAC); Vía 2 -> 249 partituras en My Drive/libros/06 scores/21LAT/ (Extra: type: musical_score) + 39 escritos en 04 s123/compositores/, 288/288 catalogados en Zotero linked_file + updateseshat 3/3 OK (+303 artefactos); Vía 3 -> 155 archivos (1.402 GiB: patches Max/MSP, Pro Tools Duel3, .sib, videos) en glip/21-lat/.",
+      "migrated_at": "2027-01-01T13:37:43.886Z"
+    },
     "francia": {
       "status": "pending",
       "files": 1869,
@@ -3022,17 +3045,6 @@
       "migrated_items": [],
       "notes": ""
     },
-    "18": {
-      "status": "pending",
-      "files": 2371,
-      "bytes": 17498337110,
-      "audio_files": 1397,
-      "pdf_files": 949,
-      "video_files": 0,
-      "util_patch_files": 0,
-      "migrated_items": [],
-      "notes": ""
-    },
     "interpretes": {
       "status": "pending",
       "files": 612,
@@ -3063,17 +3075,6 @@
       "pdf_files": 1469,
       "video_files": 0,
       "util_patch_files": 7,
-      "migrated_items": [],
-      "notes": ""
-    },
-    "19": {
-      "status": "pending",
-      "files": 5320,
-      "bytes": 34811127326,
-      "audio_files": 1881,
-      "pdf_files": 2444,
-      "video_files": 1,
-      "util_patch_files": 1,
       "migrated_items": [],
       "notes": ""
     },
