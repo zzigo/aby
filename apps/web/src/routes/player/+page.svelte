@@ -1230,6 +1230,51 @@
 
           <span class="header-divider" aria-hidden="true"></span>
 
+          <label class="catalog-search-inline" class:has-query={Boolean(catalogQuery)}>
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
+            </svg>
+            <input
+              bind:value={catalogQuery}
+              type="search"
+              placeholder="FILTER"
+              aria-label="Filter catalog"
+              onkeydown={(e) => {
+                if (e.key === 'Escape') {
+                  e.stopPropagation();
+                  if (catalogQuery) catalogQuery = '';
+                  else filterOpen = false;
+                }
+              }}
+            />
+            {#if catalogQuery || filterOpen}
+              <button
+                type="button"
+                class="filter-close-btn"
+                onclick={() => { catalogQuery = ''; filterOpen = false; }}
+                aria-label="Clear filter"
+                title="Clear filter"
+              >×</button>
+            {/if}
+          </label>
+
+          <button
+            type="button"
+            class="filter-toggle-btn mobile-only"
+            onclick={() => {
+              filterOpen = true;
+              requestAnimationFrame(() => document.querySelector<HTMLInputElement>('.catalog-search-inline input')?.focus());
+            }}
+            aria-label="Open filter (F)"
+            title="Filter (F)"
+          >
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
+            </svg>
+          </button>
+
+          <span class="header-divider" aria-hidden="true"></span>
+
           <div class="folder-strip" aria-label="Favorite Aby collections">
             <button type="button" class:active={activeFolder === null} onclick={() => selectFolder(null)}>All</button>
             {#each shortcutFolders as folder (folder)}
@@ -1237,49 +1282,6 @@
             {/each}
             <button type="button" class="folder-add-btn" class:active={folderTreeOpen} onclick={() => folderTreeOpen = !folderTreeOpen} aria-label="Choose favorite Aby folders" title="Favorite collections">+</button>
           </div>
-
-          {#if filterOpen || catalogQuery}
-            <label class="catalog-search-inline">
-              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
-              </svg>
-              <input
-                bind:value={catalogQuery}
-                type="search"
-                placeholder="FILTER"
-                aria-label="Filter catalog"
-                onkeydown={(e) => {
-                  if (e.key === 'Escape') {
-                    e.stopPropagation();
-                    if (catalogQuery) catalogQuery = '';
-                    else filterOpen = false;
-                  }
-                }}
-              />
-              <button
-                type="button"
-                class="filter-close-btn"
-                onclick={() => { catalogQuery = ''; filterOpen = false; }}
-                aria-label="Close filter"
-                title="Close filter"
-              >×</button>
-            </label>
-          {:else}
-            <button
-              type="button"
-              class="filter-toggle-btn"
-              onclick={() => {
-                filterOpen = true;
-                requestAnimationFrame(() => document.querySelector<HTMLInputElement>('.catalog-search-inline input')?.focus());
-              }}
-              aria-label="Open filter (F)"
-              title="Filter (F)"
-            >
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
-              </svg>
-            </button>
-          {/if}
         </div>
       {/if}
 
@@ -1428,17 +1430,22 @@
   .header-divider{width:1px;height:16px;background:var(--line);flex:0 0 auto}
   .catalog-sort{display:inline-flex;align-items:center;gap:2px;flex:0 0 auto}
   .catalog-sort select{height:28px;padding:0 6px;border:1px solid var(--line);border-radius:4px;background:#171916;color:#f2f3ef;font:10px ui-monospace,monospace;outline:0;cursor:pointer}
-  .folder-strip{flex:1 1 80px;min-width:60px;display:flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none}.folder-strip::-webkit-scrollbar{display:none}
+  .folder-strip{flex:0 1 auto;min-width:60px;display:flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none}.folder-strip::-webkit-scrollbar{display:none}
   .folder-strip button{flex:0 0 auto;height:28px;padding:0 8px;border:0;border-radius:4px;background:transparent;color:var(--muted);font:10px ui-monospace,monospace;cursor:pointer;white-space:nowrap}
   .folder-strip button:hover{color:#fff;background:rgba(255,255,255,.05)}
   .folder-strip button.active{color:var(--signal);background:rgba(198,255,82,.08)}
   .folder-strip .folder-add-btn{color:#fff;font-size:15px;padding:0 7px}
-  .catalog-search-inline{flex:0 1 200px;min-width:120px;height:30px;display:flex;align-items:center;gap:6px;padding:0 6px;border-bottom:1px solid var(--signal);color:var(--muted)}
-  .catalog-search-inline input{width:100%;min-width:0;border:0;background:transparent;color:#fff;outline:0;font:10px ui-monospace,monospace;letter-spacing:.08em}
+  .catalog-search-inline{flex:1 1 280px;min-width:180px;max-width:440px;height:30px;display:flex;align-items:center;gap:7px;padding:0 8px;border-bottom:1px solid rgba(255,255,255,.18);color:var(--muted);transition:border-color .15s ease}
+  .catalog-search-inline:focus-within,.catalog-search-inline.has-query{border-bottom-color:var(--signal);color:#fff}
+  .catalog-search-inline input{width:100%;min-width:0;border:0;background:transparent;color:#fff;outline:0;font:10.5px ui-monospace,monospace;letter-spacing:.08em}
+  .filter-toggle-btn.mobile-only{display:none}
   .filter-close-btn{width:20px;height:20px;padding:0;border:0;background:transparent;color:var(--muted);font-size:15px;line-height:1;cursor:pointer}.filter-close-btn:hover{color:#fff}
   @media (max-width:760px){
     .bar-counts-compact{display:none}
-    .catalog-bar.unified.filter-expanded .catalog-search-inline{position:absolute;inset:8px 12px;z-index:5;flex:none;width:auto;background:#141513;border:1px solid var(--signal);border-radius:6px;padding:0 10px}
+    .catalog-search-inline{display:none}
+    .filter-toggle-btn.mobile-only{display:inline-grid}
+    .catalog-bar.unified.filter-expanded .filter-toggle-btn.mobile-only{display:none}
+    .catalog-bar.unified.filter-expanded .catalog-search-inline{position:absolute;inset:8px 12px;z-index:5;display:flex;flex:none;width:auto;max-width:none;min-width:0;background:#141513;border:1px solid var(--signal);border-radius:6px;padding:0 10px}
   }
   .catalog-items.gallery-host{overflow:hidden;display:flex;flex-direction:column}
   .expand-toggle{color:var(--muted) !important}.expand-toggle.active,.expand-toggle:hover{color:var(--signal) !important}
