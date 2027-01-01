@@ -1108,7 +1108,7 @@
     {#if $currentPlayback}
       <FloatingCapture capture={lastCapture} busy={captureBusy} oncapture={captureLastSeconds} onlabel={updateCaptureLabel} oncopy={copyCaptureUrl} />
     {/if}
-    {#if tracklistOpen && selected && selectedAlbumItems.length > 0}
+    {#if tracklistOpen && !drawerOpen && selected && selectedAlbumItems.length > 0}
       <aside
         class="album-tracklist-sheet"
         aria-label="Current album tracklist"
@@ -1358,20 +1358,43 @@
         {#if item.segments.length}<div class="catalog-segments">{#each item.segments as segment (segment.id)}<button onclick={() => playSegment(item, segment)}><span>{segment.label ?? 'Segment'}</span><small>{formatDuration(segment.startTimeMs)}–{formatDuration(segment.endTimeMs)}</small></button>{/each}</div>{/if}
       </article>
     {/snippet}
-    <div class="catalog-items" class:gallery-host={catalogView === 'gallery'}>
+    <div class="catalog-items" class:gallery-host={catalogView === 'gallery'} class:with-tracklist={catalogView === 'gallery' && tracklistOpen && Boolean(selected) && selectedAlbumItems.length > 0}>
       {#if catalogView === 'gallery'}
-        <GalleryView
-          items={visibleItems}
-          embedded={true}
-          externalGroupBy={galleryGroupBy}
-          externalSortBy={catalogSortBy}
-          externalSortDescending={catalogSortDesc}
-          onselect={(item) => {
-            selected = item;
-            viewIndex = 0;
-            void playItem(item);
-          }}
-        />
+        <div class="gallery-main">
+          <GalleryView
+            items={visibleItems}
+            embedded={true}
+            externalGroupBy={galleryGroupBy}
+            externalSortBy={catalogSortBy}
+            externalSortDescending={catalogSortDesc}
+            onselect={(item) => {
+              selected = item;
+              viewIndex = 0;
+              void playItem(item);
+            }}
+          />
+        </div>
+        {#if tracklistOpen && selected && selectedAlbumItems.length > 0}
+          <aside class="gallery-tracklist-sidebar" aria-label="Current album tracklist">
+            <button type="button" class="tracklist-close" onclick={() => (tracklistOpen = false)} aria-label="Close tracklist" title="Close tracklist">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                <path d="M18 6 6 18M6 6l12 12" />
+              </svg>
+            </button>
+            <div class="tracklist-sheet-body">
+              {#each selectedAlbumItems as track (track.asset.id)}
+                <button
+                  type="button"
+                  class="tracklist-row"
+                  class:active={selected.asset.id === track.asset.id}
+                  onclick={() => void playItem(track)}
+                >
+                  <span class="trk-title">{displayTrackTitle(track.recordingTitle, track.trackNumber)}</span>
+                </button>
+              {/each}
+            </div>
+          </aside>
+        {/if}
       {:else if catalogMode === 'album'}
         {#each albumGroups as album (album.id)}
           <details class="album-group ontology-root" class:is-playing={album.items.some((it) => it.asset.id === $currentPlayback?.assetId)}>
@@ -1447,7 +1470,12 @@
     .catalog-bar.unified.filter-expanded .filter-toggle-btn.mobile-only{display:none}
     .catalog-bar.unified.filter-expanded .catalog-search-inline{position:absolute;inset:8px 12px;z-index:5;display:flex;flex:none;width:auto;max-width:none;min-width:0;background:#141513;border:1px solid var(--signal);border-radius:6px;padding:0 10px}
   }
-  .catalog-items.gallery-host{overflow:hidden;display:flex;flex-direction:column}
+  .catalog-items.gallery-host{position:relative;overflow:hidden;display:flex;flex-direction:row}
+  .gallery-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;overflow:hidden}
+  .gallery-tracklist-sidebar{flex:0 0 min(320px,30vw);min-width:220px;display:flex;flex-direction:column;padding:14px 16px 56px 18px;border-left:1px solid var(--line);background:rgba(14,15,13,.76);backdrop-filter:blur(22px) saturate(1.2);-webkit-backdrop-filter:blur(22px) saturate(1.2);overflow:hidden}
+  @media (max-width:760px){
+    .gallery-tracklist-sidebar{position:absolute;top:0;right:0;bottom:0;z-index:8;width:min(300px,82vw);flex:none;background:rgba(10,11,10,.88);box-shadow:-12px 0 36px rgba(0,0,0,.55)}
+  }
   .expand-toggle{color:var(--muted) !important}.expand-toggle.active,.expand-toggle:hover{color:var(--signal) !important}
   .stage-actions{margin-top:14px;display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
   .stage-tracklist-btn{height:32px;padding:0 12px;display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.04);color:#f2f3ef;font:10px ui-monospace,monospace;letter-spacing:.05em;cursor:pointer;transition:border-color .15s ease,background .15s ease}
