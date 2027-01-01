@@ -13,6 +13,7 @@
     items,
     onselect,
     ondelete,
+    ontilesizechange,
     embedded = false,
     externalGroupBy,
     externalSortBy,
@@ -21,6 +22,7 @@
     items: CatalogItem[];
     onselect: (item: CatalogItem) => void;
     ondelete?: (item: CatalogItem) => void;
+    ontilesizechange?: (size: GalleryTileSize) => void;
     embedded?: boolean;
     externalGroupBy?: GalleryGroupBy;
     externalSortBy?: GallerySortBy;
@@ -45,6 +47,10 @@
   const activeGroupBy = $derived(externalGroupBy ?? groupBy);
   const activeSortBy = $derived(externalSortBy ?? sortBy);
   const activeSortDescending = $derived(externalSortDescending ?? sortDescending);
+
+  $effect(() => {
+    ontilesizechange?.(tileSize);
+  });
 
   function onAlbumTouchStart(event: TouchEvent, key: string) {
     if (!ondelete) return;

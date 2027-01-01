@@ -20,18 +20,27 @@
   import FloatingCapture from '$lib/components/FloatingCapture.svelte';
   import TrackEditor from '$lib/components/TrackEditor.svelte';
   import AlbumEditor from '$lib/components/AlbumEditor.svelte';
-  import GalleryView, { type GalleryGroupBy, type GallerySortBy } from '$lib/components/GalleryView.svelte';
+  import GalleryView, { type GalleryGroupBy, type GallerySortBy, type GalleryTileSize } from '$lib/components/GalleryView.svelte';
   import { coverFinish, COVER_FINISH_OPTIONS } from '$lib/cover-finish';
 
   const views = ['Cover', 'Waveform', 'Analysis'] as const;
   type CatalogView = 'list' | 'gallery';
   type CatalogMode = 'album' | 'work' | 'creator' | 'folder' | 'tag';
+  type DrawerMode = 'minimized' | 'strip' | 'half' | 'full';
+  const DRAWER_BAR_HEIGHT = 54;
   let { data }: { data: PageData } = $props();
   let items = $state<CatalogItem[]>([]);
   let selected = $state<CatalogItem | null>(null);
   let viewIndex = $state(0);
-  let drawerOpen = $state(false);
-  let drawerExpanded = $state(false);
+  let drawerMode = $state<DrawerMode>('minimized');
+  const drawerOpen = $derived(drawerMode !== 'minimized');
+  const drawerExpanded = $derived(drawerMode === 'full');
+  let galleryTileSize = $state<GalleryTileSize>('medium');
+  let viewportHeight = $state(900);
+  let viewportWidth = $state(1280);
+  let isDraggingDrawer = $state(false);
+  let dragHeightPx = $state<number | null>(null);
+  let drawerAnnouncement = $state('');
   let tracklistOpen = $state(false);
   let loading = $state(true);
   let message = $state('');
@@ -68,7 +77,65 @@
   let itemGesture = { id: '', x: 0, y: 0 };
   let suppressClickId = '';
   let gestureStart = { x: 0, y: 0 };
-  let drawerGestureY = 0;
+  let handleDrag = { active: false, pointerId: -1, startY: 0, startHeight: DRAWER_BAR_HEIGHT, moved: false };
+  let suppressHandleClick = false;
+  let announcementTimer: ReturnType<typeof setTimeout> | null = null;
+
+  const stripAllowed = $derived(!(catalogView === 'gallery' && galleryTileSize === 'huge'));
+  const playbarApproxHeight = $derived($currentPlayback ? (viewportWidth <= 760 ? 68 : 60) : 0);
+  const maxDrawerHeight = $derived(Math.max(DRAWER_BAR_HEIGHT + 120, Math.round(viewportHeight - 64 - playbarApproxHeight)));
+  const stripHeightPx = $derived.by(() => {
+    const cap = Math.round(maxDrawerHeight * 0.44);
+    if (catalogView === 'list') return Math.min(256, Math.max(DRAWER_BAR_HEIGHT + 96, cap));
+    const isNarrow = viewportWidth <= 640;
+    const tileW = galleryTileSize === 'small'
+      ? (isNarrow ? 108 : 132)
+      : galleryTileSize === 'large'
+        ? (isNarrow ? 156 : 276)
+        : (isNarrow ? 150 : 192);
+    // Bar (54) + 1 square cover (tileW) + card meta (~58) + top/bottom padding (~28)
+    return Math.min(cap, Math.max(DRAWER_BAR_HEIGHT + 120, DRAWER_BAR_HEIGHT + tileW + 86));
+  });
+  const halfHeightPx = $derived(Math.max(stripHeightPx + 48, Math.round(maxDrawerHeight * 0.52)));
+  const drawerSnapModes = $derived<DrawerMode[]>(stripAllowed ? ['minimized', 'strip', 'half', 'full'] : ['minimized', 'half', 'full']);
+  const drawerSnapHeight = (mode: DrawerMode): number => {
+    if (mode === 'minimized') return DRAWER_BAR_HEIGHT;
+    if (mode === 'strip') return stripAllowed ? stripHeightPx : halfHeightPx;
+    if (mode === 'half') return halfHeightPx;
+    return maxDrawerHeight;
+  };
+  const activeDrawerHeightPx = $derived(
+    isDraggingDrawer && dragHeightPx !== null ? dragHeightPx : drawerSnapHeight(drawerMode)
+  );
+
+  function setDrawerMode(next: DrawerMode, announce = false) {
+    const resolved: DrawerMode = next === 'strip' && !stripAllowed ? 'half' : next;
+    drawerMode = resolved;
+    if (announce) {
+      const labels: Record<DrawerMode, string> = {
+        minimized: 'Catalog minimized',
+        strip: 'Catalog set to single album row',
+        half: 'Catalog set to half height',
+        full: 'Catalog expanded to full window'
+      };
+      drawerAnnouncement = labels[resolved];
+      if (announcementTimer) clearTimeout(announcementTimer);
+      announcementTimer = setTimeout(() => { drawerAnnouncement = ''; }, 1200);
+    }
+  }
+
+  function cycleDrawerMode() {
+    const modes = drawerSnapModes;
+    const idx = modes.indexOf(drawerMode);
+    const next = modes[(idx + 1) % modes.length] ?? 'minimized';
+    setDrawerMode(next, true);
+  }
+
+  $effect(() => {
+    if (drawerMode === 'strip' && !stripAllowed) {
+      drawerMode = 'half';
+    }
+  });
   const storageSuffix = $derived(data.user?.id ?? 'anonymous');
   const folderOptions = $derived.by(() => {
     const paths: string[] = [];
@@ -402,6 +469,13 @@
         }
         const storedDesc = localStorage.getItem('aby.catalog-sort-desc');
         if (storedDesc === 'true' || storedDesc === 'false') catalogSortDesc = storedDesc === 'true';
+        const storedGallery = localStorage.getItem('aby.gallery-settings');
+        if (storedGallery) {
+          const parsed = JSON.parse(storedGallery);
+          if (parsed?.tileSize === 'small' || parsed?.tileSize === 'medium' || parsed?.tileSize === 'large' || parsed?.tileSize === 'huge') {
+            galleryTileSize = parsed.tileSize;
+          }
+        }
       } catch {
         favoriteFolders = [];
         recentFolders = [];
@@ -420,16 +494,15 @@
       }
       if (urlCatalog === 'gallery' || urlCatalog === 'list') {
         setCatalogView(urlCatalog);
-        drawerOpen = true;
-        drawerExpanded = urlExpand === '1' || urlCatalog === 'gallery';
+        setDrawerMode(urlExpand === '1' || urlCatalog === 'gallery' ? 'full' : 'half');
       } else {
-        drawerOpen = items.length === 0;
+        setDrawerMode(items.length === 0 ? 'half' : 'minimized');
       }
       message = '';
       if (selected?.hasLyrics) await loadLyricsDocument(true);
     } catch (error) {
       message = error instanceof Error ? error.message : 'Catalog could not be loaded';
-      drawerOpen = true;
+      setDrawerMode('half');
     } finally {
       loading = false;
     }
@@ -454,7 +527,7 @@
     };
 
     const focusCatalogSearch = () => {
-      drawerOpen = true;
+      if (drawerMode === 'minimized' || drawerMode === 'strip') setDrawerMode('half');
       filterOpen = true;
       requestAnimationFrame(() => {
         const input = document.querySelector<HTMLInputElement>('.catalog-search-inline input');
@@ -466,20 +539,18 @@
     const handlePlayerAction = (event: Event) => {
       const type = (event as CustomEvent<{ type?: string }>).detail?.type;
       if (type === 'gallery-full') {
-        if (drawerOpen && catalogView === 'gallery' && drawerExpanded) {
-          drawerOpen = false;
+        if (drawerMode === 'full' && catalogView === 'gallery') {
+          setDrawerMode('minimized');
         } else {
           setCatalogView('gallery');
-          drawerOpen = true;
-          drawerExpanded = true;
+          setDrawerMode('full');
         }
       } else if (type === 'list') {
         if (drawerOpen && catalogView === 'list') {
-          drawerOpen = false;
+          setDrawerMode('minimized');
         } else {
           setCatalogView('list');
-          drawerOpen = true;
-          drawerExpanded = false;
+          setDrawerMode('half');
         }
       } else if (type === 'filter') {
         focusCatalogSearch();
@@ -495,7 +566,7 @@
 
       if (event.key === 'Escape') {
         if (tracklistOpen) { tracklistOpen = false; event.preventDefault(); return; }
-        if (drawerOpen) { drawerOpen = false; event.preventDefault(); return; }
+        if (drawerOpen) { setDrawerMode('minimized'); event.preventDefault(); return; }
         if (coverFlipped) { coverFlipped = false; event.preventDefault(); return; }
         return;
       }
@@ -529,14 +600,14 @@
         event.preventDefault();
         catalogSortBy = sortByDigit[event.code]!;
         handleCatalogSortChange();
-        if (!drawerOpen) drawerOpen = true;
+        if (!drawerOpen) setDrawerMode('half');
         return;
       }
 
       if (!event.shiftKey && groupByDigit[event.code]) {
         event.preventDefault();
         catalogMode = groupByDigit[event.code]!;
-        if (!drawerOpen) drawerOpen = true;
+        if (!drawerOpen) setDrawerMode('half');
         return;
       }
 
@@ -553,8 +624,7 @@
         } else if (lower === 'h') {
           event.preventDefault();
           setCatalogView('gallery');
-          drawerOpen = true;
-          drawerExpanded = true;
+          setDrawerMode('full');
           requestAnimationFrame(() => {
             window.dispatchEvent(new CustomEvent('aby:gallery-tile-size', { detail: { size: 'huge' } }));
           });
@@ -617,8 +687,7 @@
       catalogQuery = '';
       filterOpen = false;
       setCatalogView('gallery');
-      drawerOpen = true;
-      drawerExpanded = true;
+      setDrawerMode('full');
     };
     window.addEventListener('aby:smart-find-select', handleSmartFind);
     window.addEventListener('aby:smart-find-collection', handleSmartFindCollection);
@@ -662,6 +731,17 @@
 
   onMount(() => {
     coverFinish.hydrate();
+    const syncViewport = () => {
+      viewportHeight = window.visualViewport?.height ?? window.innerHeight;
+      viewportWidth = window.innerWidth;
+    };
+    syncViewport();
+    window.addEventListener('resize', syncViewport);
+    window.visualViewport?.addEventListener('resize', syncViewport);
+    return () => {
+      window.removeEventListener('resize', syncViewport);
+      window.visualViewport?.removeEventListener('resize', syncViewport);
+    };
   });
 
   function selectView(direction: number) {
@@ -692,13 +772,74 @@
     if (Math.abs(deltaX) > 56 && Math.abs(deltaX) > Math.abs(deltaY)) selectView(deltaX < 0 ? 1 : -1);
   }
 
-  function startDrawerGesture(event: TouchEvent) {
-    drawerGestureY = event.touches[0]?.clientY ?? 0;
+  function handleDrawerPointerDown(event: PointerEvent) {
+    if (event.button !== 0) return;
+    const el = event.currentTarget as HTMLElement;
+    handleDrag = {
+      active: true,
+      pointerId: event.pointerId,
+      startY: event.clientY,
+      startHeight: activeDrawerHeightPx,
+      moved: false
+    };
+    try { el.setPointerCapture(event.pointerId); } catch { /* ignore */ }
   }
 
-  function endDrawerGesture(event: TouchEvent) {
-    const deltaY = (event.changedTouches[0]?.clientY ?? drawerGestureY) - drawerGestureY;
-    if (Math.abs(deltaY) > 48) drawerOpen = deltaY < 0;
+  function handleDrawerPointerMove(event: PointerEvent) {
+    if (!handleDrag.active || event.pointerId !== handleDrag.pointerId) return;
+    const deltaY = handleDrag.startY - event.clientY;
+    if (!handleDrag.moved && Math.abs(deltaY) < 6) return;
+    handleDrag.moved = true;
+    isDraggingDrawer = true;
+    dragHeightPx = Math.max(DRAWER_BAR_HEIGHT, Math.min(maxDrawerHeight, Math.round(handleDrag.startHeight + deltaY)));
+  }
+
+  function finishDrawerDrag(event?: PointerEvent, cancelled = false) {
+    if (!handleDrag.active) return;
+    const wasMoved = handleDrag.moved;
+    const finalHeight = dragHeightPx ?? handleDrag.startHeight;
+    const deltaY = event ? handleDrag.startY - event.clientY : finalHeight - handleDrag.startHeight;
+    handleDrag = { active: false, pointerId: -1, startY: 0, startHeight: DRAWER_BAR_HEIGHT, moved: false };
+    isDraggingDrawer = false;
+    dragHeightPx = null;
+
+    if (!wasMoved || cancelled) return;
+
+    suppressHandleClick = true;
+    requestAnimationFrame(() => { suppressHandleClick = false; });
+
+    const modes = drawerSnapModes;
+    // Slight directional bias so short deliberate drags feel snappy
+    const biased = Math.max(DRAWER_BAR_HEIGHT, Math.min(maxDrawerHeight, finalHeight + Math.sign(deltaY) * Math.min(28, Math.abs(deltaY) * 0.18)));
+    let nearest: DrawerMode = modes[0]!;
+    let minDist = Infinity;
+    for (const mode of modes) {
+      const dist = Math.abs(drawerSnapHeight(mode) - biased);
+      if (dist < minDist) {
+        minDist = dist;
+        nearest = mode;
+      }
+    }
+    setDrawerMode(nearest, true);
+  }
+
+  function handleDrawerClick() {
+    if (suppressHandleClick) {
+      suppressHandleClick = false;
+      return;
+    }
+    cycleDrawerMode();
+  }
+
+  function handleDrawerKeydown(event: KeyboardEvent) {
+    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+    event.preventDefault();
+    const modes = drawerSnapModes;
+    const idx = Math.max(0, modes.indexOf(drawerMode));
+    const nextIdx = event.key === 'ArrowUp'
+      ? Math.min(modes.length - 1, idx + 1)
+      : Math.max(0, idx - 1);
+    setDrawerMode(modes[nextIdx]!, true);
   }
 
   async function playItem(item: CatalogItem) {
@@ -934,7 +1075,11 @@
   class:signal-active={viewIndex === 1 || viewIndex === 2}
   class:lyrics-active={viewIndex === 0 && lyricsOpen && Boolean(lyricsDocument)}
   class:tracklist-open={tracklistOpen && Boolean(selected) && selectedAlbumItems.length > 0}
+  class:drawer-dragging={isDraggingDrawer}
+  class:drawer-compact-stage={drawerMode === 'strip' || drawerMode === 'half'}
   data-cover-finish={$coverFinish}
+  data-drawer-mode={drawerMode}
+  style={`--drawer-h: ${activeDrawerHeightPx}px;`}
   class="instrument-shell"
 >
   <section class="instrument-stage" ontouchstart={startViewGesture} ontouchend={endViewGesture} aria-label={`${views[viewIndex]} visualization`}>
@@ -1141,17 +1286,24 @@
     </div>
   </section>
 
-  <aside class:open={drawerOpen} class:expanded={drawerOpen && drawerExpanded} class="catalog-drawer">
+  <aside class:open={drawerOpen} class:expanded={drawerExpanded} class="catalog-drawer">
+    <div class="sr-only" aria-live="polite">{drawerAnnouncement}</div>
     <div class="catalog-bar unified" class:filter-expanded={drawerOpen && (filterOpen || Boolean(catalogQuery))}>
       <button
+        type="button"
         class="drawer-handle-btn"
         class:compact={drawerOpen}
-        onclick={() => drawerOpen = !drawerOpen}
-        ontouchstart={startDrawerGesture}
-        ontouchend={endDrawerGesture}
+        class:dragging={isDraggingDrawer}
+        onclick={handleDrawerClick}
+        onpointerdown={handleDrawerPointerDown}
+        onpointermove={handleDrawerPointerMove}
+        onpointerup={(e) => finishDrawerDrag(e, false)}
+        onpointercancel={(e) => finishDrawerDrag(e, true)}
+        onlostpointercapture={() => { if (handleDrag.active) finishDrawerDrag(undefined, false); }}
+        onkeydown={handleDrawerKeydown}
         aria-expanded={drawerOpen}
-        aria-label={drawerOpen ? 'Collapse catalog' : 'Open catalog'}
-        title={drawerOpen ? 'Collapse catalog' : 'Open catalog'}
+        aria-label={`Catalog drawer handle (${drawerMode}). Click to cycle height, drag vertically, or use Up and Down arrow keys.`}
+        title="Click to cycle height (minimized · 1 row · half · full) or drag"
       >
         <span class="handle-bars" aria-hidden="true"></span>
         {#if !drawerOpen}
@@ -1304,24 +1456,6 @@
             <span class="bar-trk-count">{selectedTrackIndex >= 0 ? selectedTrackIndex + 1 : 1}/{selectedAlbumItems.length}</span>
           </button>
         {/if}
-        {#if drawerOpen}
-          <button
-            type="button"
-            class="expand-toggle"
-            class:active={drawerExpanded}
-            onclick={() => drawerExpanded = !drawerExpanded}
-            aria-label={drawerExpanded ? 'Compact catalog height' : 'Expand catalog to full height'}
-            title={drawerExpanded ? 'Compact height' : 'Full height'}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              {#if drawerExpanded}
-                <path d="M4 14h6v6M20 10h-6V4M14 10l6-6M10 14l-6 6" />
-              {:else}
-                <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
-              {/if}
-            </svg>
-          </button>
-        {/if}
         <button onclick={() => navigateTrack(-1)} disabled={selectedTrackIndex < 0 || selectedAlbumItems.length < 2} aria-label="Previous track in album" title="Previous track (←)">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14M19 5l-10 7 10 7Z" /></svg>
         </button>
@@ -1367,6 +1501,7 @@
             externalGroupBy={galleryGroupBy}
             externalSortBy={catalogSortBy}
             externalSortDescending={catalogSortDesc}
+            ontilesizechange={(size) => { galleryTileSize = size; }}
             onselect={(item) => {
               selected = item;
               viewIndex = 0;
@@ -1437,11 +1572,15 @@
 {/if}
 
 <style>
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
   .work-group>h3{margin:16px 14px 7px;font:600 11px/1.2 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--signal)}
   .catalog-bar.unified{position:relative;display:flex;align-items:center;gap:6px;height:54px;flex:0 0 54px;padding:0 10px 0 14px;border-bottom:1px solid var(--line);background:#121311}
-  .drawer-handle-btn{height:40px;flex:1 1 auto;min-width:0;padding:0 8px 0 2px;display:flex;align-items:center;gap:12px;border:0;background:transparent;color:#fff;text-align:left;cursor:pointer}
-  .drawer-handle-btn.compact{flex:0 0 auto;width:34px;padding:0;justify-content:center}
-  .handle-bars{width:18px;height:2px;flex:0 0 auto;background:var(--signal);box-shadow:0 -5px 0 #71756d,0 5px 0 #71756d}
+  .drawer-handle-btn{height:44px;flex:1 1 auto;min-width:0;padding:0 8px 0 2px;display:flex;align-items:center;gap:12px;border:0;background:transparent;color:#fff;text-align:left;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
+  .drawer-handle-btn.dragging{cursor:grabbing}
+  .drawer-handle-btn.compact{flex:0 0 auto;width:38px;min-width:38px;padding:0;justify-content:center}
+  @media (pointer:coarse){.drawer-handle-btn.compact{width:44px;min-width:44px}}
+  .handle-bars{width:18px;height:2px;flex:0 0 auto;background:var(--signal);box-shadow:0 -5px 0 #71756d,0 5px 0 #71756d;transition:background .15s ease,box-shadow .15s ease}
+  .drawer-handle-btn:hover .handle-bars,.drawer-handle-btn.dragging .handle-bars{box-shadow:0 -5px 0 var(--signal),0 5px 0 var(--signal)}
   .drawer-handle-btn strong{font-size:12px;text-transform:uppercase;letter-spacing:.12em}
   .bar-counts{margin-left:auto;color:var(--muted);font:11px ui-monospace,monospace;white-space:nowrap}
   .bar-counts-compact{color:var(--muted);font:10px ui-monospace,monospace;white-space:nowrap;padding:0 4px}
@@ -1476,7 +1615,6 @@
   @media (max-width:760px){
     .gallery-tracklist-sidebar{position:absolute;top:0;right:0;bottom:0;z-index:8;width:min(300px,82vw);flex:none;background:rgba(10,11,10,.88);box-shadow:-12px 0 36px rgba(0,0,0,.55)}
   }
-  .expand-toggle{color:var(--muted) !important}.expand-toggle.active,.expand-toggle:hover{color:var(--signal) !important}
   .stage-actions{margin-top:14px;display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
   .stage-tracklist-btn{height:32px;padding:0 12px;display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.04);color:#f2f3ef;font:10px ui-monospace,monospace;letter-spacing:.05em;cursor:pointer;transition:border-color .15s ease,background .15s ease}
   .stage-link-btn small{text-transform:none !important;letter-spacing:.02em}
