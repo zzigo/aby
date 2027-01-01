@@ -1,6 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { SvelteMap, SvelteSet } from 'svelte/reactivity';
+  import { goto } from '$app/navigation';
+  import { currentPlayback, loadPlayback, playbackIsPlaying } from '$lib/player';
 
   type WorkspaceRow = Record<string, any> & {
     id: string;
@@ -293,6 +295,28 @@
     }
   }
 
+  function isPlayableAudio(row: WorkspaceRow): boolean {
+    return row.type === 'asset' && row.media === 'audio';
+  }
+
+  async function playWorkspaceRow(row: WorkspaceRow) {
+    if (isPlayableAudio(row)) {
+      const audio = document.querySelector<HTMLAudioElement>('.persistent-player audio');
+      if ($currentPlayback?.assetId === row.id && audio) {
+        window.dispatchEvent(new Event('aby:toggle-playback'));
+        return;
+      }
+      try {
+        await loadPlayback(row.id, row.title, row.creator || row.work || 'Aby');
+        message = '';
+      } catch (error) {
+        message = error instanceof Error ? error.message : 'Playback failed';
+      }
+    } else if (row.destination?.startsWith('/')) {
+      void goto(row.destination);
+    }
+  }
+
   async function applyBulk() {
     if (!selectedIds.length || !bulkValue.trim()) {
       message = 'Select rows and add a value.';
@@ -472,7 +496,18 @@
               </td>
               {#each visibleColumns as column (column)}
                 <td class:title-col={column === 'title'} class:mono={['year', 'quality', 'durationMs', 'sizeBytes', 'source'].includes(column)} title={display(row, column)}>
-                  {#if column === 'media'}
+                  {#if column === 'title' && isPlayableAudio(row)}
+                    <button
+                      type="button"
+                      class="ws-play-title"
+                      class:is-playing={$currentPlayback?.assetId === row.id}
+                      onclick={() => playWorkspaceRow(row)}
+                      title={`Play ${row.title}`}
+                    >
+                      <span class="play-glyph" aria-hidden="true">{$currentPlayback?.assetId === row.id && $playbackIsPlaying ? '❚❚' : '▶'}</span>
+                      <span>{display(row, column)}</span>
+                    </button>
+                  {:else if column === 'media'}
                     <span class={`badge media-${row.media}`}>{row.media}</span>
                   {:else if column === 'quality' && row.quality}
                     <span class={`badge qual-${row.qualityTier || 'lossy'}`}>{row.quality}</span>
@@ -520,7 +555,18 @@
                   </td>
                   {#each visibleColumns as column (column)}
                     <td class:title-col={column === 'title'} class:mono={['year', 'quality', 'durationMs', 'sizeBytes', 'source'].includes(column)} title={display(row, column)}>
-                      {#if column === 'media'}
+                      {#if column === 'title' && isPlayableAudio(row)}
+                        <button
+                          type="button"
+                          class="ws-play-title"
+                          class:is-playing={$currentPlayback?.assetId === row.id}
+                          onclick={() => playWorkspaceRow(row)}
+                          title={`Play ${row.title}`}
+                        >
+                          <span class="play-glyph" aria-hidden="true">{$currentPlayback?.assetId === row.id && $playbackIsPlaying ? '❚❚' : '▶'}</span>
+                          <span>{display(row, column)}</span>
+                        </button>
+                      {:else if column === 'media'}
                         <span class={`badge media-${row.media}`}>{row.media}</span>
                       {:else if column === 'quality' && row.quality}
                         <span class={`badge qual-${row.qualityTier || 'lossy'}`}>{row.quality}</span>
@@ -982,6 +1028,45 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  .ws-play-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    overflow: hidden;
+  }
+
+  .ws-play-title span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .ws-play-title .play-glyph {
+    flex: 0 0 auto;
+    font-size: 9px;
+    color: var(--signal, #c6ff52);
+    opacity: 0.28;
+    transition: opacity 0.14s ease;
+  }
+
+  .ws-play-title:hover,
+  .ws-play-title.is-playing {
+    color: var(--signal, #c6ff52);
+  }
+
+  .ws-play-title:hover .play-glyph,
+  .ws-play-title.is-playing .play-glyph {
+    opacity: 1;
   }
 
   @media (max-width: 720px) {
