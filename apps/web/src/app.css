@@ -144,7 +144,7 @@ audio { display: none; }
 .spectrogram-error { align-self: start; color: #ff8e78; font: 11px ui-monospace,monospace; }
 .instrument-empty { max-width: 520px; color: var(--muted); text-align: center; font: 36px/1.15 Georgia, serif; }
  
-.catalog-drawer { position: fixed; z-index: 18; left: 0; right: 0; bottom: 0; height: min(62svh, 620px); display: flex; flex-direction: column; overflow: hidden; transform: translateY(calc(100% - 64px)); border: 0; background: rgba(20, 21, 19, .985); box-shadow: none; backdrop-filter: blur(20px); transition: transform .28s cubic-bezier(.2,.8,.2,1), height .24s cubic-bezier(.2,.8,.2,1), bottom .2s; touch-action: pan-y; }
+.catalog-drawer { position: fixed; z-index: 18; left: 0; right: 0; bottom: 0; height: min(62svh, 620px); display: flex; flex-direction: column; overflow: hidden; transform: translateY(calc(100% - 54px)); border: 0; background: rgba(20, 21, 19, .985); box-shadow: none; backdrop-filter: blur(20px); transition: transform .28s cubic-bezier(.2,.8,.2,1), height .24s cubic-bezier(.2,.8,.2,1), bottom .2s; touch-action: pan-y; }
 .transport-active .catalog-drawer { bottom: var(--playbar-height); }
 .catalog-drawer.open { transform: translateY(0); }
 .catalog-drawer.open.expanded { height: calc(100svh - 64px); }
@@ -163,7 +163,7 @@ audio { display: none; }
 .folder-shortcuts button { flex: 0 0 auto; height: 36px; padding: 0 10px; border: 0; background: transparent; color: var(--muted); font: 10px ui-monospace,monospace; }
 .folder-shortcuts button.active { color: var(--signal); }
 .folder-shortcuts .folder-add { margin-left: auto; color: #fff; font-size: 18px; }
-.folder-tree { position: absolute; z-index: 2; top: 160px; right: 0; bottom: 0; left: 0; padding: 8px 24px 32px; overflow-y: auto; background: #141513; }
+.folder-tree { position: absolute; z-index: 6; top: 54px; right: 0; bottom: 0; left: 0; padding: 8px 24px 32px; overflow-y: auto; background: #141513; }
 .folder-tree > div { display: grid; grid-template-columns: minmax(0,1fr) 42px; }
 .folder-tree button { min-height: 42px; padding: 6px 0; overflow: hidden; border: 0; background: transparent; color: var(--muted); text-align: left; text-overflow: ellipsis; white-space: nowrap; }
 .folder-tree button.active { color: var(--signal); }
