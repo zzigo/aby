@@ -1,7 +1,7 @@
 import { error, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = () => redirect(307, '/player');
+export const load: PageServerLoad = () => redirect(307, '/player?launch=1');
 
 export const actions: Actions = {
   signIn: async ({ locals, url }) => {

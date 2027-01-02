@@ -6,6 +6,8 @@
   import KeyboardShortcuts from '$lib/components/KeyboardShortcuts.svelte';
   import PlaybackModeMenu from '$lib/components/PlaybackModeMenu.svelte';
   import SmartFindModal from '$lib/components/SmartFindModal.svelte';
+  import { afterNavigate, goto } from '$app/navigation';
+  import { readInterfaceState, saveInterfaceState, savableRoute, LAUNCH_PARAM } from '$lib/interface-state';
 
   let { data, children } = $props();
   let userMenuOpen = $state(false);
@@ -15,6 +17,25 @@
     if (!src) return '';
     const parts = src.split(/[\s@._-]+/).filter(Boolean);
     return (parts.length >= 2 ? parts[0][0] + parts[1][0] : src.slice(0, 2)).toUpperCase();
+  });
+
+  // Remember the last route, and on app launch (start_url "/") reopen the last route.
+  afterNavigate(({ to }) => {
+    if (!to) return;
+    const route = savableRoute(to.url.pathname);
+    if (!route) return;
+    if (route === '/player' && to.url.searchParams.get(LAUNCH_PARAM) === '1') {
+      const saved = readInterfaceState();
+      const target = saved?.route;
+      if (target && target !== '/player') {
+        void goto(target, { replaceState: true });
+        return;
+      }
+      const clean = new URL(to.url);
+      clean.searchParams.delete(LAUNCH_PARAM);
+      void goto(clean.pathname + clean.search + clean.hash, { replaceState: true, noScroll: true, keepFocus: true });
+    }
+    saveInterfaceState({ route });
   });
 
   function closeOnWindowClick(event: MouseEvent) {

@@ -12,6 +12,7 @@
     standbyPlayback
   } from '$lib/player';
   import { formatDuration } from '$lib/presentation';
+  import { viewVideo } from '$lib/view-video';
 
   let audio = $state<HTMLAudioElement | null>(null);
   let progressBarElement = $state<HTMLElement | null>(null);
@@ -23,6 +24,14 @@
   let rafId = 0;
   let anchorMediaMs = 0;
   let anchorPerfMs = 0;
+
+  // On VIEW, while a movie is open in the theater, this bar becomes the video control bar.
+  const videoMode = $derived(page.url.pathname.startsWith('/view') && $viewVideo !== null);
+  const videoTarget = $derived(videoMode ? $viewVideo : null);
+  let videoTimeMs = $state(0);
+  let videoDurationMs = $state(0);
+  let videoPlaying = $state(false);
+  let videoDragging = $state(false);
 
   const activeDisplay = $derived($currentPlayback ?? (page.url.pathname.startsWith('/player') ? $standbyPlayback : null));
   const effectiveDurationMs = $derived(durationMs > 0 ? durationMs : (!$currentPlayback ? ($standbyPlayback?.durationMs ?? 0) : 0));
@@ -123,6 +132,82 @@
       isPlaying = false;
       playbackIsPlaying.set(false);
     }
+  }
+
+  function syncVideoState() {
+    const v = $viewVideo?.element;
+    if (!v) return;
+    if (!videoDragging) videoTimeMs = (v.currentTime || 0) * 1000;
+    videoDurationMs = Number.isFinite(v.duration) ? v.duration * 1000 : 0;
+    videoPlaying = !v.paused && !v.ended;
+  }
+
+  function toggleVideoPlay() {
+    const v = $viewVideo?.element;
+    if (!v) return;
+    navigator.vibrate?.(10);
+    if (v.paused || v.ended) void v.play().catch(() => {});
+    else v.pause();
+    syncVideoState();
+  }
+
+  $effect(() => {
+    const target = videoTarget;
+    if (!target) return;
+    const v = target.element;
+    // The movie owns the sound: pause any audio that is still playing in the background.
+    const audioEl = audio;
+    if (audioEl && !audioEl.paused) audioEl.pause();
+    const events = ['timeupdate', 'play', 'pause', 'ended', 'durationchange', 'loadedmetadata', 'seeked', 'ratechange'];
+    for (const name of events) v.addEventListener(name, syncVideoState);
+    syncVideoState();
+    return () => {
+      for (const name of events) v.removeEventListener(name, syncVideoState);
+      videoDragging = false;
+    };
+  });
+
+  const videoProgressRatio = $derived(videoDurationMs > 0 ? Math.max(0, Math.min(1, videoTimeMs / videoDurationMs)) : 0);
+
+  function seekVideoToPointer(event: PointerEvent) {
+    const v = $viewVideo?.element;
+    if (!v || !progressBarElement || videoDurationMs <= 0) return;
+    const rect = progressBarElement.getBoundingClientRect();
+    const percent = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+    videoTimeMs = percent * videoDurationMs;
+    try { v.currentTime = videoTimeMs / 1000; } catch { /* not seekable yet */ }
+  }
+
+  function onBarPointerDown(event: PointerEvent) {
+    if (!videoMode) { handleProgressPointerDown(event); return; }
+    if (!progressBarElement) return;
+    event.preventDefault();
+    progressBarElement.setPointerCapture(event.pointerId);
+    videoDragging = true;
+    seekVideoToPointer(event);
+  }
+
+  function onBarPointerMove(event: PointerEvent) {
+    if (!videoMode) { handleProgressPointerMove(event); return; }
+    if (videoDragging) seekVideoToPointer(event);
+  }
+
+  function onBarPointerUp(event: PointerEvent) {
+    if (!videoMode) { handleProgressPointerUp(event); return; }
+    if (!progressBarElement) return;
+    try { progressBarElement.releasePointerCapture(event.pointerId); } catch { /* pointer already released */ }
+    if (videoDragging) seekVideoToPointer(event);
+    videoDragging = false;
+    syncVideoState();
+  }
+
+  function onBarPointerCancel(event: PointerEvent) {
+    if (!videoMode) { handleProgressPointerCancel(event); return; }
+    if (progressBarElement) {
+      try { progressBarElement.releasePointerCapture(event.pointerId); } catch { /* pointer already released */ }
+    }
+    videoDragging = false;
+    syncVideoState();
   }
 
   function togglePlay() {
@@ -308,7 +393,49 @@
   style="display: none;"
 ></audio>
 
-{#if activeDisplay}
+{#if videoMode && videoTarget}
+  <aside class="persistent-player video-mode" aria-label="Video controls">
+    <div
+      bind:this={progressBarElement}
+      onpointerdown={onBarPointerDown}
+      onpointermove={onBarPointerMove}
+      onpointerup={onBarPointerUp}
+      onpointercancel={onBarPointerCancel}
+      role="slider"
+      aria-label="Video progress slider"
+      aria-valuemin="0"
+      aria-valuemax={videoDurationMs}
+      aria-valuenow={videoTimeMs}
+      tabindex="0"
+      style="position: absolute; inset: 0; cursor: ew-resize; display: flex; align-items: center; z-index: 1; touch-action: none;"
+    >
+      <div class="progress-fill" style="transform: scaleX({videoProgressRatio});"></div>
+      <div class="progress-cursor" style="left: {videoProgressRatio * 100}%;"></div>
+    </div>
+
+    <div class="player-content">
+      <button
+        type="button"
+        class="transport-control"
+        class:playing={videoPlaying}
+        onclick={toggleVideoPlay}
+        title={videoPlaying ? 'Pause' : 'Play'}
+        aria-label={videoPlaying ? 'Pause video' : 'Play video'}
+      >
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          {#if videoPlaying}<rect x="8" y="7" width="5" height="18" rx="1" /><rect x="19" y="7" width="5" height="18" rx="1" />{:else}<path d="m11 7 15 9-15 9Z" />{/if}
+        </svg>
+      </button>
+      <div class="track-identity">
+        <strong>{videoTarget.title}</strong><span class="identity-divider" aria-hidden="true">|</span><small>{videoTarget.subtitle}</small>
+      </div>
+      <span class="player-time-display">
+        {formatDuration(videoTimeMs)} / -{formatDuration(Math.max(0, videoDurationMs - videoTimeMs))}
+      </span>
+    </div>
+  </aside>
+{:else if activeDisplay}
+
   <aside 
     class:instrument-mode={page.url.pathname.startsWith('/player')} 
     class="persistent-player" 
@@ -361,7 +488,7 @@
 {/if}
 
 <style>
-  .persistent-player{position:fixed;z-index:60;left:0;right:0;bottom:0;width:100%;height:var(--playbar-height);padding:0;background:#101110f5;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);overflow:hidden;-webkit-user-select:none;user-select:none;transform:translateZ(0)}
+  .persistent-player{position:fixed;z-index:70;left:0;right:0;bottom:0;width:100%;height:var(--playbar-height);padding:0;background:#101110f5;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);overflow:hidden;-webkit-user-select:none;user-select:none;transform:translateZ(0)}
   .progress-fill{position:absolute;inset:0;transform-origin:left center;background:rgba(198,255,82,.16);pointer-events:none;will-change:transform}
   .progress-cursor{position:absolute;top:0;bottom:0;width:2px;background:var(--signal);pointer-events:none;z-index:5;box-shadow:0 0 10px var(--signal);will-change:left}
   .player-content{position:absolute;inset:0;z-index:2;display:flex;align-items:center;gap:clamp(10px,2vw,22px);padding:0 clamp(10px,2vw,20px);pointer-events:none}

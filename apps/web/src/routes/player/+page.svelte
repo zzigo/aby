@@ -23,6 +23,7 @@
   import AlbumEditor from '$lib/components/AlbumEditor.svelte';
   import GalleryView, { type GalleryGroupBy, type GallerySortBy, type GalleryTileSize } from '$lib/components/GalleryView.svelte';
   import { coverFinish, COVER_FINISH_OPTIONS } from '$lib/cover-finish';
+  import { readInterfaceState, saveInterfaceState, DEFAULT_INTERFACE_STATE } from '$lib/interface-state';
 
   const views = ['Cover', 'Waveform', 'Analysis'] as const;
   type CatalogView = 'list' | 'gallery';
@@ -45,8 +46,10 @@
   let tracklistOpen = $state(false);
   let loading = $state(true);
   let message = $state('');
-  let catalogView = $state<CatalogView>('list');
-  let catalogMode = $state<CatalogMode>('album');
+  // Fresh default: Gallery view grouped by folder. Replaced by the saved interface state on mount.
+  let catalogView = $state<CatalogView>(DEFAULT_INTERFACE_STATE.catalogView);
+  let catalogMode = $state<CatalogMode>(DEFAULT_INTERFACE_STATE.catalogMode);
+  let interfaceStateReady = $state(false);
   let catalogSortBy = $state<GallerySortBy>('recent');
   let catalogSortDesc = $state(true);
   let catalogQuery = $state('');
@@ -458,13 +461,17 @@
         editAlbumById(relinkAlbumId);
         autoOpenRelink = true;
       }
+      let savedInterface: ReturnType<typeof readInterfaceState> = null;
       try {
         const storedFavorites: unknown = JSON.parse(localStorage.getItem(`aby.favorite-folders:${storageSuffix}`) ?? '[]');
         const storedRecents: unknown = JSON.parse(localStorage.getItem(`aby.recent-folders:${storageSuffix}`) ?? '[]');
         favoriteFolders = Array.isArray(storedFavorites) ? storedFavorites.filter((value): value is string => typeof value === 'string') : [];
         recentFolders = Array.isArray(storedRecents) ? storedRecents.filter((value): value is string => typeof value === 'string') : [];
-        const storedView = localStorage.getItem('aby.catalog-view');
+        savedInterface = readInterfaceState();
+        const storedView = savedInterface?.catalogView ?? localStorage.getItem('aby.catalog-view');
         if (storedView === 'list' || storedView === 'gallery') catalogView = storedView;
+        if (savedInterface?.catalogMode) catalogMode = savedInterface.catalogMode;
+        if (savedInterface && typeof savedInterface.viewIndex === 'number') viewIndex = savedInterface.viewIndex;
         const storedSort = localStorage.getItem('aby.catalog-sort');
         if (storedSort && ['recent', 'title', 'artist', 'year', 'composer', 'collection', 'set'].includes(storedSort)) {
           catalogSortBy = storedSort as GallerySortBy;
@@ -493,13 +500,21 @@
       if (urlFolder) {
         activeFolder = urlFolder;
         catalogQuery = '';
+      } else if (savedInterface?.activeFolder && items.some((item) => item.asset.objectKey.startsWith(`${savedInterface.activeFolder}/`))) {
+        activeFolder = savedInterface.activeFolder;
       }
       if (urlCatalog === 'gallery' || urlCatalog === 'list') {
         setCatalogView(urlCatalog);
         setDrawerMode(urlExpand === '1' || urlCatalog === 'gallery' ? 'full' : 'half');
+      } else if (savedInterface?.drawerMode) {
+        setDrawerMode(savedInterface.drawerMode);
       } else {
-        setDrawerMode(items.length === 0 ? 'half' : 'minimized');
+        // No saved interface yet: open the Gallery (folder mode) full window.
+        setDrawerMode(DEFAULT_INTERFACE_STATE.drawerMode);
       }
+      if (savedInterface?.filterOpen) filterOpen = true;
+      if (savedInterface?.folderTreeOpen) folderTreeOpen = true;
+      interfaceStateReady = true;
       message = '';
       if (selected?.hasLyrics) await loadLyricsDocument(true);
     } catch (error) {
@@ -699,6 +714,21 @@
       window.removeEventListener('aby:smart-find-select', handleSmartFind);
       window.removeEventListener('aby:smart-find-collection', handleSmartFindCollection);
     };
+  });
+
+  // Persist the interface state whenever the user changes it (after the initial restore).
+  $effect(() => {
+    const snapshot = {
+      catalogView,
+      catalogMode,
+      drawerMode,
+      activeFolder,
+      filterOpen,
+      folderTreeOpen,
+      viewIndex
+    };
+    if (!interfaceStateReady) return;
+    saveInterfaceState(snapshot);
   });
 
   function setCatalogView(next: CatalogView) {

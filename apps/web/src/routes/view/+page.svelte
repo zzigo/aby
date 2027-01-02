@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
+  import { viewVideo } from '$lib/view-video';
 
   interface SubtitleTrack {
     key: string;
@@ -310,6 +311,20 @@
     return h > 0 ? `${h}:${pad(m)}:${pad(r)}` : `${pad(m)}:${pad(r)}`;
   }
 
+  // Expose the theater video so the global bottom bar can act as the video control bar.
+  $effect(() => {
+    if (active && videoEl) {
+      viewVideo.set({
+        element: videoEl,
+        title: active.title,
+        subtitle: [active.year ? String(active.year) : '', active.director ?? ''].filter(Boolean).join(' · ') || 'Video'
+      });
+    } else {
+      viewVideo.set(null);
+    }
+    return () => viewVideo.set(null);
+  });
+
   onMount(async () => {
     try {
       const savedLayout = localStorage.getItem(SUB_LAYOUT_STORAGE_KEY);
@@ -487,6 +502,7 @@
   }
 
   function closeMovie() {
+    viewVideo.set(null);
     clearTimeout(hideTimer);
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => {});
     if (altAudioEl) {
@@ -1431,7 +1447,6 @@
           bind:this={videoEl}
           class="theater-video"
           src={videoUrl}
-          controls
           autoplay
           playsinline
           preload="metadata"
@@ -2360,6 +2375,11 @@
   .cap-jump small { font: 10px ui-monospace, monospace; color: #9a9d96; }
   .cap-del { border: 0; background: transparent; color: #8c8f88; font-size: 16px; cursor: pointer; }
   .cap-del:hover { color: #ff8e78; }
+
+  @media (orientation: portrait) and (max-width: 820px) {
+    .theater { top: var(--site-header-height, 64px); }
+    .theater-video { max-height: calc(100svh - var(--site-header-height, 64px)); }
+  }
 
   @media (max-width: 640px) {
     .poster-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
